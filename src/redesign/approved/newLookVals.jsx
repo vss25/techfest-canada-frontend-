@@ -305,7 +305,7 @@ export function applyNewLook(v, self, opts) {
     if (c.hasCountdown && c.startDate) v.countdown = <Countdown target={countdownTarget(c.startDate, city)} />;
     // Nov 26 2026 (the owner: "redundancy"): the date is in the banner, the countdown and the timeline already,
     // so this strip shows it once, as text with the weekday, beside the same kind of icon as the other facts.
-    if (c.startDate) { const wd = weekdayOf(c.startDate); if (wd && c.date && !String(c.date).startsWith(wd)) v.c = { ...v.c, date: `${wd}, ${c.date}` }; }
+    if (c.startDate) { const wd = weekdayOf(c.startDate), wd2 = c.endDate && c.endDate > c.startDate ? weekdayOf(c.endDate) : ""; const days = wd2 && wd2 !== wd ? `${wd}–${wd2}` : wd; if (days && c.date && !String(c.date).startsWith(wd)) v.c = { ...v.c, date: `${days}, ${c.date}` }; }
     // One page per event (the owner, Nov 27 2026): the whole agenda and every speaker of this event are here.
     if (hasAgenda) v.dayGlance = <DayGlance alt full sessions={rows} id={phone ? "m-agenda" : "ev-agenda"} />;
     // Up to eight of the event's own speakers on its page; with more, "See all speakers" opens its whole list

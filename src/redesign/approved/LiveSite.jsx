@@ -33,7 +33,7 @@ import { findEvent, useEventContent, useEvents } from "../../lib/events";
 import { AGENDA_SOON, toDesignSessions } from "../../data/approvedAgendas";
 import { STAND_IN_DEFAULT_FROM, standInLabel, standInWords } from "../../lib/standIns";
 import {
-  CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_FORM, PAGE_PATH, SCREEN_PATH, cityPath, countdownTo, fieldsNear, fullDate, monthShort, pick, post, routeFor, sendForm, splitName, scrollToSection, eventPagePath,
+  CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_FORM, PAGE_PATH, SCREEN_PATH, cityPath, countdownTo, dateRange, fieldsNear, fullDate, monthShort, pick, post, routeFor, sendForm, splitName, scrollToSection, eventPagePath,
 } from "./liveShared";
 import { fetchTicketTypes, multiCheckout } from "../../lib/ticketsApi";
 
@@ -844,7 +844,7 @@ export default function ApprovedRoute({ fallback = null }) {
         if (ev.venueAddress) c.venueArea = ev.venueAddress;
         if (ev.audience) c.audience = ev.audience;
         // A fixed date shows in full, with a countdown to it; without one, the month (and no countdown).
-        if (ev.startDate) { c.date = fullDate(ev.startDate); c.month = monthShort(ev.startDate); c.startDate = String(ev.startDate).slice(0, 10); }
+        if (ev.startDate) { c.date = dateRange(ev.startDate, ev.endDate); c.month = monthShort(ev.startDate); c.startDate = String(ev.startDate).slice(0, 10); c.endDate = ev.endDate ? String(ev.endDate).slice(0, 10) : ""; }
         Object.assign(c, countdownTo(ev.startDate, id, now));
         if (ev.theme) c.theme = ev.theme;
         if (ev.formatLine) c.format = ev.formatLine;

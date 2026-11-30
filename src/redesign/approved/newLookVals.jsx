@@ -1,5 +1,5 @@
 import React from "react";
-import { AboutTeam, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
+import { AboutTeam, InvitedSection, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
 import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
@@ -9,6 +9,7 @@ import { homeEyebrow } from "../../lib/homeLayout";
 import { SPK_MIN } from "./speakerGrid";
 import { heroStillOnly } from "../../lib/siteFiles";
 import { EventBar, PartnerForm, TopBar } from "./SiteBars";
+import { INVITED_NOTE, VANCOUVER_2027_INVITED } from "../../data/invitedVancouver2027";
 
 /* Fills the boards' new-look slots (tools/newlook_patch2.py) with live data. Shared by the desktop and phone
    layouts: LiveSite.jsx and LivePhone.jsx call it at the end of renderVals().
@@ -215,6 +216,12 @@ export function applyNewLook(v, self, opts) {
   const pages = v.openPage || {};
   // Website review (Nov 30 2026): no "Past events" here (redundant: the post-show report does that job).
   const ttfc = [["About us", pages.about], ["Newsroom", pages.news], ["Contact", pages.contact], ["Get the app", pages.app]].filter((x) => x[1]).map(([label, go]) => ({ label, go }));
+  // Vancouver's partners section (Website review, Nov 30 2026): until it has partners of its own, "Who's invited"
+  // with the organizations from its prospectus, labelled Vancouver 2027 (not Toronto 2026's logos).
+  if (city === "van" && !(p.evPartners && p.evPartners.length) && (eventScreen || s.screen === "event")) {
+    v.evInvited = <InvitedSection groups={VANCOUVER_2027_INVITED} note={INVITED_NOTE} label="Vancouver 2027" />;
+    v.evInvitedTitle = "Who's invited";
+  }
   // The About page's team, from the TTFC speaker records (LiveSite.jsx useTeam).
   if (v.pg && v.pg.about) v.aboutTeam = <AboutTeam people={p.team} />;
   v.topBar = (

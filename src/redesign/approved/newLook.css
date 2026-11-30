@@ -1355,3 +1355,38 @@ html .ap-root .nx-ptile, html[data-site-theme] .ap-root .nx-ptile.nx-ptile { bac
 .ap-phone .ap-root .nl-hero:has(> .nx-tagline) > video { position: relative !important; inset: auto !important; order: 2; width: 100% !important; height: auto !important; object-fit: contain !important; }
 .ap-phone .ap-root .nl-hero:has(> .nx-tagline):has(> video) > img { display: none; }
 .ap-phone .ap-root .nl-hero:has(> .nx-tagline):has(> video) > .nx-tagline { order: 1; margin: 0 auto; padding: 28px 12px 18px; }
+
+/* Tickets not on sale yet (TicketsSoon.jsx): in the ticket drawer (computer) and sheet (phone), the panel replaces
+   the steps, the empty list and the totals. */
+.ap-root .p-drawer:has(.nx-tsoon) > :not(:first-child):not(.nx-tsoon) { display: none !important; }
+.ap-root .m-sheet:has(.nx-tsoon) > :not(:first-child):not(.nx-tsoon) { display: none !important; }
+.ap-root .nx-tsoon { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 26px 28px 30px; box-sizing: border-box; }
+.ap-phone .ap-root .nx-tsoon { padding: 18px 16px 26px; }
+.ap-root .nx-tsoon-art { width: min(260px, 80%); height: auto; overflow: visible; }
+.ap-root .nx-tsoon-ticket { transform-origin: 120px 76px; animation: nx-ts-float 4.2s ease-in-out infinite; }
+.ap-root .nx-tsoon-hand { transform-origin: 168px 79px; animation: nx-ts-tick 6s linear infinite; }
+.ap-root .nx-tsoon-perf { animation: nx-ts-dash 2.4s linear infinite; }
+.ap-root .nx-tsoon-doodle { animation: nx-ts-draw 3.2s ease-in-out infinite alternate; }
+.ap-root .nx-tsoon-spark { transform-box: fill-box; transform-origin: center; animation: nx-ts-twinkle 2.6s ease-in-out infinite; }
+.ap-root .nx-tsoon-spark.s2 { animation-delay: 0.8s; } .ap-root .nx-tsoon-spark.s3 { animation-delay: 1.5s; }
+@keyframes nx-ts-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes nx-ts-tick { to { transform: rotate(360deg); } }
+@keyframes nx-ts-dash { to { stroke-dashoffset: -22; } }
+@keyframes nx-ts-draw { from { stroke-dashoffset: 180; } to { stroke-dashoffset: 0; } }
+@keyframes nx-ts-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.15); } }
+.ap-root .nx-tsoon-h { margin: 4px 0 0; font-size: 22px; line-height: 1.25; font-weight: 800; }
+.ap-root .nx-tsoon-p { margin: 0; max-width: 380px; font-size: 15px; line-height: 1.55; opacity: 0.85; }
+.ap-root .nx-tsoon-form { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; margin-top: 6px; text-align: left; }
+.ap-root .nx-tsoon-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.ap-root .nx-tsoon-form input { height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; font-size: 16px; box-sizing: border-box; }
+.ap-root .nx-tsoon-form input:focus { outline: 2px solid #8259ED; outline-offset: 1px; }
+.ap-root .nx-tsoon-err { margin: 0; color: #FF9CD0; font-size: 13px; font-weight: 600; }
+.ap-root .nx-tsoon-btn { height: 52px; justify-content: center; font-size: 16px; margin-top: 4px; }
+.ap-root .nx-tsoon-form small { font-size: 12px; opacity: 0.6; text-align: center; }
+.ap-root .nx-tsoon-done { display: flex; flex-direction: column; align-items: center; gap: 8px; animation: nx-ts-in 0.5s ease-out both; }
+.ap-root .nx-tsoon-done strong { font-size: 22px; }
+.ap-root .nx-tsoon-done p { margin: 0; max-width: 340px; opacity: 0.85; font-size: 15px; line-height: 1.5; }
+.ap-root .nx-tsoon-tick { stroke-dasharray: 40; stroke-dashoffset: 40; animation: nx-ts-check 0.6s 0.15s ease-out forwards; }
+@keyframes nx-ts-check { to { stroke-dashoffset: 0; } }
+@keyframes nx-ts-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ap-root .nx-tsoon * { animation: none !important; } .ap-root .nx-tsoon-tick { stroke-dashoffset: 0; } }

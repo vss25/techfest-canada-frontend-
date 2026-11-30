@@ -14,7 +14,7 @@ export const CITY_EVENT = {
   ott: { city: "ottawa", year: 2027, type: "briefing" },
   tor: { city: "toronto", year: 2027, type: "main-event" },
 };
-// The record's type is "main-event"; its address is /national-festival (src/lib/events.js).
+// The record's type is "main-event"; its address is /flagship-event (src/lib/events.js).
 export const cityPath = (id) => { const c = CITY_EVENT[id] || CITY_EVENT.van; return `/${c.city}/${c.year}/${c.type === "main-event" ? NATIONAL_SEGMENT : c.type}`; };
 export const cityOfPath = (p) => Object.keys(CITY_EVENT).find((id) => {
   const c = CITY_EVENT[id];

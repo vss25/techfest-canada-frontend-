@@ -471,6 +471,29 @@ const PAST_PHOTOS = [
 ].map(([src, alt], i) => ({ n: i + 1, src, alt }));
 
 /** The 2026 speakers and partners for the Toronto 2026 page (null until loaded or when unreadable). */
+/* The About page's team (Website review, Nov 30 2026): the TTFC people with a speaker record (company "The Tech
+   Festival Canada", a photo), with their professional bio, as on their speaker page. Add someone in Admin ›
+   Speakers with that company and a photo, and they show here. */
+function useTeam(on) {
+  const [team, setTeam] = useState(null);
+  useEffect(() => {
+    if (!on || team) return undefined;
+    let live = true;
+    client.fetch(`*[_type == "speaker" && !(_id in path("drafts.**")) && defined(image.asset) && company match "The Tech Festival Canada"] | order(coalesce(order, 99) asc, name asc){ name, title, bio, linkedin, image }`)
+      .then((list) => {
+        if (!live) return;
+        setTeam((list || []).map((x) => ({
+          name: String(x.name || "").trim(), role: String(x.title || "").trim(), linkedin: /^https?:\/\//i.test(x.linkedin || "") ? x.linkedin : "",
+          bio: typeof x.bio === "string" ? x.bio.trim() : "",
+          img: urlFor(x.image).width(480).height(480).fit("crop").auto("format").url(),
+        })));
+      })
+      .catch(() => { if (live) setTeam([]); });
+    return () => { live = false; };
+  }, [on, team]);
+  return team;
+}
+
 function usePast2026(on) {
   const [past, setPast] = useState(null);
   useEffect(() => {
@@ -697,7 +720,7 @@ export default function ApprovedRoute({ fallback = null }) {
   useEffect(() => {
     if (!onHome || allSessions) return undefined;
     let live = true;
-    client.fetch(`*[_type == "session" && count(events) > 0]{ _id, title, day, time, endTime, type, format, isBreak, description, speakers, moderator, image, mediaUrl, "eventIds": events[]._ref }`)
+    client.fetch(`*[_type == "session" && count(events) > 0]{ _id, title, day, time, endTime, type, format, pillar, isBreak, description, speakers, moderator, image, mediaUrl, "eventIds": events[]._ref }`)
       .then((list) => { if (live) setAllSessions(list || []); })
       .catch(() => { if (live) setAllSessions([]); });
     return () => { live = false; };
@@ -780,6 +803,7 @@ export default function ApprovedRoute({ fallback = null }) {
   }, [content.speakers]);
 
   const past2026 = usePast2026(!!route);
+  const team = useTeam(!!(route && route.screen === "page" && route.page === "about"));
   useNewLookEffects(!!route);
   const speakerDoc = useSpeakerDoc(route && route.screen === "speaker" ? route.slug : "", events);
   const standIns = useStandIns(ev || van, events);
@@ -922,6 +946,7 @@ export default function ApprovedRoute({ fallback = null }) {
       evPartnerCount={evPartnerCount}
       evSpeakers={evSpeakers}
       past2026={past2026}
+      team={team}
       standIns={standIns}
       eventKey={evKey}
       homeCity={homeCity}

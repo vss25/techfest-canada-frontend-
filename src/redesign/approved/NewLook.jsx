@@ -140,12 +140,42 @@ export function SpeakerCard({ sp, onOpen }) {
 }
 
 /** "Who's on stage": up to four speakers, with See all speakers. */
-export function OnStage({ label = "Speakers", title = "Who's on stage", lead, speakers, onAll, alt, id, three }) {
+/** The About page's team: photo, name, role and professional bio (Website review, Nov 30 2026). people = useTeam(). */
+export function AboutTeam({ people }) {
+  if (!people) return <p className="nx-muted">Loading the team…</p>;
+  if (!people.length) return <p className="nx-muted">Team profiles are coming soon.</p>;
+  return (
+    <div className="nx-team">
+      {people.map((x) => <TeamCard key={x.name} x={x} />)}
+    </div>
+  );
+}
+
+function TeamCard({ x }) {
+  const [open, setOpen] = useState(false);
+  const long = x.bio.length > 320;
+  return (
+    <article className="nx-card nx-team-card">
+      <img src={x.img} alt={x.name} loading="lazy" />
+      <div className="nx-team-in">
+        <strong>{x.name}</strong>
+        {x.role ? <span className="nx-team-role">{x.role}</span> : null}
+        {x.bio ? <p className={`nx-muted${long && !open ? " nx-team-clamp" : ""}`}>{x.bio}</p> : null}
+        <span className="nx-team-links">
+          {long ? <button type="button" className="nx-team-more" onClick={() => setOpen(!open)}>{open ? "Show less" : "Read more"}</button> : null}
+          {x.linkedin ? <a href={x.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> : null}
+        </span>
+      </div>
+    </article>
+  );
+}
+
+export function OnStage({ label = "Speakers", title = "Who's on stage", lead, speakers, onAll, alt, id, three, five }) {
   if (!speakers || !speakers.length) return null;
   return (
     <section className={`nx-s${alt ? " nx-alt" : ""}`} id={id}><div className="nx-wrap">
       <Head label={label} title={title} lead={lead} more={onAll ? "See all speakers" : undefined} onMore={onAll} />
-      <div className={three ? "nx-grid3 nx-grid3-sp" : "nx-grid4"}>{speakers.map((sp, i) => <SpeakerCard key={sp.name + i} sp={sp} onOpen={sp.open} />)}</div>
+      <div className={five ? "nx-grid4 nx-grid5" : three ? "nx-grid3 nx-grid3-sp" : "nx-grid4"}>{speakers.map((sp, i) => <SpeakerCard key={sp.name + i} sp={sp} onOpen={sp.open} />)}</div>
     </div></section>
   );
 }
@@ -232,7 +262,7 @@ function SessionRow({ s }) {
       {s.media ? <CardMedia small media={s.media} title={s.title} /> : null}
       <time>{s.time || "Soon"}</time>
       <div>
-        <span className="nx-kind nx-kind-chip">{s.kind}</span>
+        <span className="nx-chips"><span className="nx-kind nx-kind-chip">{s.kind}</span>{s.pillar ? <span className="nx-kind nx-kind-chip nx-pillar-chip">{s.pillar}</span> : null}</span>
         <h3>{s.title}</h3>
         {s.desc ? <p className="nx-muted">{s.desc}</p> : null}
         {s.who ? <p className="nx-who">{s.who}</p> : null}
@@ -260,7 +290,7 @@ export function AgendaHighlights({ events, initial, onAll }) {
           <article key={i} className="nx-card nx-agcard">
             {s.media ? <CardMedia media={s.media} title={s.title} /> : null}
             <span className="nx-agtime">{s.time || "Soon"}</span>
-            <span className="nx-kind nx-kind-chip">{s.kind}</span>
+            <span className="nx-chips"><span className="nx-kind nx-kind-chip">{s.kind}</span>{s.pillar ? <span className="nx-kind nx-kind-chip nx-pillar-chip">{s.pillar}</span> : null}</span>
             <h3>{s.title}</h3>
             {s.who ? <p className="nx-who">{s.who}</p> : null}
           </article>

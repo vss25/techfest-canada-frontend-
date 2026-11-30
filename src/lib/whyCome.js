@@ -11,7 +11,7 @@
 
 export const WHY_DEFAULT_PHOTO = "/ft-audience.webp";
 export const WHY_DEFAULT_ALT = "A full room at The Tech Festival Canada 2026";
-export const VANCOUVER_BODY = "The buy side is in the room: 70 senior people from utilities, LNG and midstream, mining, ports and data centres, alongside the technology, capital and government leaders building BC’s energy corridor. Sessions cover the North Coast Transmission Line, the LNG export chain, critical minerals and the data-centre power question, with curated 1:1 meetings to close the day.";
+export const VANCOUVER_BODY = "The buy side is in the room: 125+ senior people from utilities, LNG and midstream, mining, ports and data centres, alongside the technology, capital and government leaders building BC’s energy corridor. Sessions cover the North Coast Transmission Line, the LNG export chain, critical minerals and the data-centre power question, with curated 1:1 meetings to close the day.";
 
 export const WHY_HEIGHTS = Object.freeze([
   { key: "s", label: "Small", px: 260 },

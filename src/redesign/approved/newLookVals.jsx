@@ -36,6 +36,15 @@ const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
 const AGENDA_IDS = ["van", "mtl", "cgy", "tob", "ott", "tor"];
 const AGENDA_NAMES = { van: "Vancouver", mtl: "Montreal", cgy: "Calgary", tob: "Toronto City Briefing", ott: "Ottawa", tor: "Toronto Flagship" };
 
+
+/* Header 1's cities (Website review, Nov 30 2026): each shows its month under its name, so the two Toronto events
+   read as two ("Toronto · Jun" and the Flagship · Nov), in this order: Toronto's June briefing before Calgary's. */
+const CITY_ORDER = ["van", "mtl", "tob", "cgy", "ott"];
+const monthOf = (when) => {
+  const m = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/i.exec(String(when || ""));
+  return m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : "";
+};
+
 export const speakerPath = (name) => `/speakers/${speakerSlug(name)}`;
 
 /** "Wednesday" for "2027-02-24" (the date as written, no time zone shift); "" when it isn't a full date. */
@@ -197,8 +206,9 @@ export function applyNewLook(v, self, opts) {
   const ttfc = [["About us", pages.about], ["Newsroom", pages.news], ["Past events", v.goPast], ["Contact", pages.contact], ["Get the app", pages.app]].filter((x) => x[1]).map(([label, go]) => ({ label, go }));
   v.topBar = (
     <TopBar phone={phone} ttfc={ttfc} isHome={siteLevel} goHome={v.goHome} here={siteLevel || s.screen === "past" ? null : ctx}
-      cities={stops.filter((x) => x.id !== "tor").map((x) => ({ id: x.id, name: x.name, short: String(x.name).replace(/ Briefing$/, ""), when: String(x.when || "").replace(" · Next", ""), go: v.goCity && v.goCity[x.id] }))}
-      flagship={{ id: "tor", go: v.goCity && v.goCity.tor }}
+      cities={stops.filter((x) => x.id !== "tor").map((x) => ({ id: x.id, name: x.name, short: String(x.name).replace(/ Briefing$/, ""), when: String(x.when || "").replace(" · Next", ""), month: monthOf(x.when), go: v.goCity && v.goCity[x.id] }))
+        .sort((a, b) => CITY_ORDER.indexOf(a.id) - CITY_ORDER.indexOf(b.id))}
+      flagship={{ id: "tor", month: monthOf((stops.find((x) => x.id === "tor") || {}).when), go: v.goCity && v.goCity.tor }}
       login={null} account={null}
       onTickets={siteLevel ? null : v.openDrawer} />
   );
@@ -224,15 +234,17 @@ export function applyNewLook(v, self, opts) {
   // timeline, In good company (last year's partners), the 5 × 5, past speakers, the partnership form, Last year
   // in numbers. "Decouple Home page linkage to any event page": no event's title, tickets or agenda on it.
   if (isHome) {
-    v.homeOrder = ["season", "partners", "next", "speakers", "form", "highlights"];
+    // Website review (Nov 30 2026): Last year in numbers goes up, right after the timeline, before In good company.
+    v.homeOrder = ["season", "highlights", "partners", "next", "speakers", "form"];
     v.heroCtas = <></>;
     // The tagline is the page's heading now that the banner has no other text.
     v.heroTag = <h1 className="nx-tagline" aria-label="Meet, Build, Scale"><span>Meet</span><i aria-hidden="true" /><span>Build</span><i aria-hidden="true" /><span>Scale</span></h1>;
     v.homeNext = <Pillars />;
-    // Past speakers: last year's (Toronto 2026), up to six, two rows of three.
-    const pastSpk = ((p.past2026 && p.past2026.speakers) || []).slice(0, 6);
-    const stage = pastSpk.length ? pastSpk : (spk || []).slice(0, 6);
-    v.homeSpeakers = stage.length ? <OnStage alt three={stage.length > 4} label="Toronto 2026" title="Past speakers" speakers={withOpen(stage)} onAll={goAllSpeakers} /> : null;
+    // Past speakers: last year's (Toronto 2026). Website review (Nov 30 2026): smaller and more of them,
+    // ten in two rows of five (phones: two across), so the featured names such as Evan Solomon all show.
+    const pastSpk = ((p.past2026 && p.past2026.speakers) || []).slice(0, 10);
+    const stage = pastSpk.length ? pastSpk : (spk || []).slice(0, 10);
+    v.homeSpeakers = stage.length ? <OnStage alt five label="Toronto 2026" title="Past speakers" speakers={withOpen(stage)} onAll={goAllSpeakers} /> : null;
     // The home page's own picture or video (Admin › Content › Home page).
     const own = p.homeOwn || {};
     if (own.img) {

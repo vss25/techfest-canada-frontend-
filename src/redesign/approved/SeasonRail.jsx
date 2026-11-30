@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { CITY_EVENT, cityPath } from "./liveShared";
 
 /* The season timeline (the "new look", Nov 25 2026): directly under each page's hero, never above it.
    stops come from src/lib/seasonRail.js; go = { van: fn, … } (the board's goCity), goPast for Toronto 2026,
@@ -21,10 +22,12 @@ export default function SeasonRail({ stops, go, goPast, here, phone }) {
         <ol className="nl-stops">
           {stops.map((s) => {
             const onClick = s.id === "past" ? goPast : go && go[s.id];
+            // A real address (Website review feedback, Nov 30 2026): new tab, copy link, search engines.
+            const href = s.id === "past" ? "/highlights/2026" : CITY_EVENT[s.id] ? cityPath(s.id) : "#";
             return (
               <React.Fragment key={s.id}>
               <li>
-                <a href="#" onClick={onClick} className={`nl-stop ${s.state}${here && here === s.id ? " here" : ""}`}
+                <a href={href} onClick={onClick} className={`nl-stop ${s.state}${here && here === s.id ? " here" : ""}`}
                   aria-current={here && here === s.id ? "page" : undefined}>
                   <i className="nl-pt" aria-hidden="true" />
                   <span><b>{s.name}</b><small>{s.when}</small></span>

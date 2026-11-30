@@ -46,6 +46,19 @@ function markFooter() {
 }
 
 export default function useNewLookEffects(on) {
+  // Links with a real address (Website review feedback, Nov 30 2026): Ctrl / ⌘ / Shift-click opens it in a new tab
+  // or window as browsers do, instead of the link's in-site move. Runs before React's own click handling.
+  useEffect(() => {
+    const open = (e) => {
+      if (!(e.metaKey || e.ctrlKey || e.shiftKey) || e.button !== 0) return;
+      const a = e.target && e.target.closest && e.target.closest(".ap-root a[href]");
+      const href = a && a.getAttribute("href");
+      if (!href || href === "#" || href.startsWith("#")) return;
+      e.stopPropagation();   // the browser's default (new tab / window) happens; the in-site move doesn't
+    };
+    window.addEventListener("click", open, true);
+    return () => window.removeEventListener("click", open, true);
+  }, []);
   // An address that names a section of an event's page (…/briefing#agenda) opens at that section, on arrival
   // and when the visitor goes back or forward.
   useEffect(() => {

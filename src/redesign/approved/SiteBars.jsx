@@ -45,15 +45,15 @@ export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, log
   return (
     <div className={`nl-top${phone ? " nl-top-phone" : ""}${isHome ? " is-home" : ""}`} data-dark="1">
       <div className="nl-top-in">
-        <a href="#" className="nl-top-logo" onClick={act(goHome)} aria-label="TTFC home"><img src="/ttfc-logo-header.png" alt="The Tech Festival Canada" /></a>
+        <a href="/" className="nl-top-logo" onClick={act(goHome)} aria-label="TTFC home"><img src="/ttfc-logo-header.png" alt="The Tech Festival Canada" /></a>
         <nav className="nl-top-nav" aria-label="Events" ref={row}>
           <span className="nl-top-group">City Briefings</span>
           {cities.map((c) => (
-            <a key={c.id} href="#" className={`nl-top-item${c.id === here ? " on" : ""}`} aria-current={c.id === here ? "page" : undefined} onClick={act(c.go)} title={`${c.name} City Briefing · ${c.when}`}><span className="nl-top-nm">{c.short || c.name}</span>{c.month ? <span className="nl-top-mo">{c.month}</span> : null}</a>
+            <a key={c.id} href={c.href || "#"} className={`nl-top-item${c.id === here ? " on" : ""}`} aria-current={c.id === here ? "page" : undefined} onClick={act(c.go)} title={`${c.name} City Briefing · ${c.when}`}><span className="nl-top-nm">{c.short || c.name}</span>{c.month ? <span className="nl-top-mo">{c.month}</span> : null}</a>
           ))}
           <i className="nl-top-sep" aria-hidden="true" />
           {flagship ? (
-            <a href="#" className={`nl-top-item nl-top-flag${here === flagship.id ? " on" : ""}`} aria-current={here === flagship.id ? "page" : undefined} onClick={act(flagship.go)}><span className="nl-top-nm">Flagship Event - Toronto</span>{flagship.month ? <span className="nl-top-mo">{flagship.month}</span> : null}</a>
+            <a href={flagship.href || "#"} className={`nl-top-item nl-top-flag${here === flagship.id ? " on" : ""}`} aria-current={here === flagship.id ? "page" : undefined} onClick={act(flagship.go)}><span className="nl-top-nm">Flagship Event - Toronto</span>{flagship.month ? <span className="nl-top-mo">{flagship.month}</span> : null}</a>
           ) : null}
         </nav>
         {phone ? menu : (

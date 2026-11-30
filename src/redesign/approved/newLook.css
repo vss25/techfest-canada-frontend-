@@ -1288,3 +1288,22 @@ html .ap-phone .ap-root footer nav a.nl-here:is(:hover, :active) {
 @media (max-width: 1000px) { .ap-root .nx-team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .ap-root .nx-team { grid-template-columns: 1fr; } }
 .ap-phone .ap-root .nx-team { grid-template-columns: 1fr; gap: 16px; }
+
+/* Who's invited (Website review, Nov 30 2026): the prospectus's organizations by group and category. Logos sit on
+   white tiles (they're cut from the prospectus's white pages). */
+.ap-root .nx-inv { display: flex; flex-direction: column; gap: 18px; width: 100%; grid-column: 1 / -1; }
+.ap-root .nx-inv-label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--nl-pink); }
+.ap-root .nx-inv-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-root .nx-inv-body { display: flex; flex-direction: column; gap: 22px; }
+.ap-root .nx-inv-cat h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+.ap-root .nx-inv-cat ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ap-root .nx-inv-cat li { height: 76px; padding: 12px 14px; box-sizing: border-box; border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(21, 16, 53, 0.08); display: flex; align-items: center; justify-content: center; }
+.ap-root .nx-inv-cat li img { display: block; max-width: 100%; max-height: 50px; object-fit: contain; }
+.ap-root .nx-inv-name { font-size: 14px; font-weight: 700; line-height: 1.25; color: #151035; text-align: center; }
+.ap-root .nx-inv-note { margin: 0; font-size: 12.5px; line-height: 1.5; opacity: 0.75; }
+.ap-phone .ap-root .nx-inv-cat ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ap-phone .ap-root .nx-inv-cat li { height: 64px; padding: 10px; }
+.ap-phone .ap-root .nx-inv-cat li img { max-height: 40px; }
+.ap-phone .ap-root .nx-inv-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.ap-phone .ap-root .nx-inv-tabs button { flex: 0 0 auto; }
+@media (max-width: 720px) { .ap-root .nx-inv-cat ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -43,6 +43,17 @@ const FORMAT_WORDS = {
 };
 
 /** CMS sessions → the approved design's agenda rows { kind, time, title, desc, who, more }. */
+/* The session's tech pillar, as the home page's 5 × 5 names it (Website review, Nov 30 2026: a pillar chip next to
+   the session's kind, so the six roundtables at one time can be told apart). A pillar staff typed in shows as typed. */
+const PILLAR_WORDS = {
+  ai: "Artificial Intelligence", quantum: "Quantum Computing", cybersecurity: "Cybersecurity & Digital Trust",
+  robotics: "Robotics & Automation", climate: "Sustainability & CleanTech",
+};
+export function pillarWord(key) {
+  const k = String(key || "").trim();
+  return PILLAR_WORDS[k.toLowerCase()] || (k && !/^[a-z-]+$/.test(k) ? k : "");
+}
+
 export function toDesignSessions(sessions = []) {
   return [...sessions]
     .filter((s) => s && s.title && s.time)
@@ -53,6 +64,7 @@ export function toDesignSessions(sessions = []) {
       const multiDay = sessions.some((x) => Number(x.day) > 1);
       return {
         kind: s.type || FORMAT_WORDS[s.format] || "Session",
+        pillar: s.isBreak ? "" : pillarWord(s.pillar),
         time: (multiDay ? `Day ${Number(s.day) || 1} · ` : "") + shortTime(s.time),
         title: s.title,
         desc: s.description || "",

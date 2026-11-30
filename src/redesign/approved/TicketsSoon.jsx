@@ -8,20 +8,34 @@ import React, { useState } from "react";
    onSend({ name, email }) → Promise<boolean>. Styles: .nx-tsoon in newLook.css (motion off with reduced motion). */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function TicketsSoon({ event, when, onSend }) {
+/* The 2027 season, for the "tell me about" picker (website feedback, Nov 30 2026: "Add a city picker to your Notify me
+   forms"). Keys are the CMS event keys the Stay updated list stores. */
+export const SEASON_2027 = [
+  { id: "van", key: "ttfc-2027-vancouver-briefing", label: "Vancouver", when: "Feb" },
+  { id: "mtl", key: "ttfc-2027-montreal-briefing", label: "Montreal", when: "Apr" },
+  { id: "tob", key: "ttfc-2027-toronto-briefing", label: "Toronto Briefing", when: "Jun" },
+  { id: "cgy", key: "ttfc-2027-calgary-briefing", label: "Calgary", when: "Jun" },
+  { id: "ott", key: "ttfc-2027-ottawa-briefing", label: "Ottawa", when: "Sep" },
+  { id: "tor", key: "ttfc-2027-toronto-main", label: "Flagship · Toronto", when: "Nov" },
+];
+
+export default function TicketsSoon({ event, when, onSend, cityId }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [picked, setPicked] = useState(() => SEASON_2027.filter((x) => x.id === cityId).map((x) => x.key));
+  const toggle = (k) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
 
   const submit = async (e) => {
     e.preventDefault();
     const n = name.trim(), m = email.trim();
     if (n.length < 2) { setErr("Add your name"); return; }
     if (!EMAIL.test(m)) { setErr("Add a valid email"); return; }
+    if (!picked.length) { setErr("Pick at least one event"); return; }
     setErr(""); setBusy(true);
-    const ok = await onSend({ name: n, email: m });
+    const ok = await onSend({ name: n, email: m, events: picked });
     setBusy(false);
     if (ok) setDone(true);
   };
@@ -54,7 +68,7 @@ export default function TicketsSoon({ event, when, onSend }) {
         <div className="nx-tsoon-done" role="status">
           <svg viewBox="0 0 52 52" width="56" height="56" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#3FD19C" strokeWidth="3" /><path className="nx-tsoon-tick" d="M15 27l7 7 15-16" fill="none" stroke="#3FD19C" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <strong>You're on the list</strong>
-          <p>We'll email {email.trim()} the moment tickets for {event || "this event"} open.</p>
+          <p>We'll email {email.trim()} the moment tickets open for {SEASON_2027.filter((x) => picked.includes(x.key)).map((x) => x.label).join(", ") || event || "this event"}.</p>
         </div>
       ) : (
         <>
@@ -63,6 +77,16 @@ export default function TicketsSoon({ event, when, onSend }) {
           <form className="nx-tsoon-form" onSubmit={submit} noValidate>
             <label><span>Name</span><input type="text" name="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" maxLength={80} /></label>
             <label><span>Email</span><input type="email" name="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" /></label>
+            <fieldset className="nx-tsoon-pick">
+              <legend>Tell me about</legend>
+              <div>
+                {SEASON_2027.map((x) => (
+                  <button key={x.key} type="button" aria-pressed={picked.includes(x.key)} className={picked.includes(x.key) ? "on" : ""} onClick={() => toggle(x.key)}>
+                    {x.label}<small>{x.when}</small>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             {err ? <p className="nx-tsoon-err" role="alert">{err}</p> : null}
             <button type="submit" className="nx-btn nx-buy nx-tsoon-btn" disabled={busy}>{busy ? "Saving…" : "Notify me when tickets open"}</button>
             <small>Only about tickets and TTFC news. Unsubscribe anytime.</small>

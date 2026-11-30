@@ -49,7 +49,7 @@ class ApprovedPhoneLogic extends React.Component {
     return (e) => { if (e && e.preventDefault) e.preventDefault(); this.load('Loading', () => { this.setState({ screen: 'page', page: k, sec: '', faq: 0, menu: false }); if (this.scrollEl) this.scrollEl.scrollTop = 0; }); };
   }
   goCityFn(id) {
-    return (e) => { if (e && e.preventDefault) e.preventDefault(); const n = { van: 'Vancouver City Briefing', mtl: 'Montreal City Briefing', cgy: 'Calgary City Briefing', tob: 'Toronto City Briefing', ott: 'Ottawa City Briefing', tor: 'Toronto Flagship' }[id]; this.load('Loading ' + n + ' 2027', () => { this.setState({ screen: 'event', sec: '', city: id }); if (this.scrollEl) this.scrollEl.scrollTop = 0; }); };
+    return (e) => { if (e && e.preventDefault) e.preventDefault(); const n = { van: 'Vancouver City Briefing', mtl: 'Montreal City Briefing', cgy: 'Calgary City Briefing', tob: 'Toronto City Briefing', ott: 'Ottawa City Briefing', tor: 'The Flagship Event - Toronto' }[id]; this.load('Loading ' + n + ' 2027', () => { this.setState({ screen: 'event', sec: '', city: id }); if (this.scrollEl) this.scrollEl.scrollTop = 0; }); };
   }
   renderVals() {
     const s = this.state;

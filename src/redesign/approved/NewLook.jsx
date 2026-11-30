@@ -140,6 +140,40 @@ export function SpeakerCard({ sp, onOpen }) {
 }
 
 /** "Who's on stage": up to four speakers, with See all speakers. */
+/** An event's "Who's invited" (Website review, Nov 30 2026): the organizations from its prospectus, one tab per group
+    (Asset owners and operators, Technology companies…), each category's logos (or names) in a grid, and the
+    prospectus's note that they don't imply confirmed attendance. groups = src/data/invited*.js. */
+export function InvitedSection({ groups, note, label }) {
+  const [tab, setTab] = useState(0);
+  if (!groups || !groups.length) return null;
+  const g = groups[Math.min(tab, groups.length - 1)];
+  return (
+    <div className="nx-inv">
+      {label ? <p className="nx-inv-label">{label}</p> : null}
+      <div className="nx-tabs nx-inv-tabs" role="tablist" aria-label="Who's invited">
+        {groups.map((x, i) => (
+          <button key={x.title} type="button" role="tab" aria-selected={i === tab} className={i === tab ? "on" : ""} onClick={() => setTab(i)}>{x.title}</button>
+        ))}
+      </div>
+      <div className="nx-inv-body" role="tabpanel">
+        {g.cats.map((c) => (
+          <div key={c.title} className="nx-inv-cat">
+            <h3>{c.title}</h3>
+            <ul>
+              {c.orgs.map((o) => (
+                <li key={o.name} title={o.name}>
+                  {o.logo ? <img src={o.logo} alt={o.name} loading="lazy" /> : <span className="nx-inv-name">{o.name}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {note ? <p className="nx-inv-note">{note}</p> : null}
+    </div>
+  );
+}
+
 /** The About page's team: photo, name, role and professional bio (Website review, Nov 30 2026). people = useTeam(). */
 export function AboutTeam({ people }) {
   if (!people) return <p className="nx-muted">Loading the team…</p>;

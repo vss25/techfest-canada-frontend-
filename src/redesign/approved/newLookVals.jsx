@@ -1,5 +1,5 @@
 import React from "react";
-import { AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
+import { AboutTeam, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
 import { EMAIL_RE, EVENT_PAGES, cityPath, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
@@ -203,7 +203,10 @@ export function applyNewLook(v, self, opts) {
   // can work fully based on the approved design"). The header and the phone's menu no longer offer it.
   v.noLogin = true;
   const pages = v.openPage || {};
-  const ttfc = [["About us", pages.about], ["Newsroom", pages.news], ["Past events", v.goPast], ["Contact", pages.contact], ["Get the app", pages.app]].filter((x) => x[1]).map(([label, go]) => ({ label, go }));
+  // Website review (Nov 30 2026): no "Past events" here (redundant: the post-show report does that job).
+  const ttfc = [["About us", pages.about], ["Newsroom", pages.news], ["Contact", pages.contact], ["Get the app", pages.app]].filter((x) => x[1]).map(([label, go]) => ({ label, go }));
+  // The About page's team, from the TTFC speaker records (LiveSite.jsx useTeam).
+  if (v.pg && v.pg.about) v.aboutTeam = <AboutTeam people={p.team} />;
   v.topBar = (
     <TopBar phone={phone} ttfc={ttfc} isHome={siteLevel} goHome={v.goHome} here={siteLevel || s.screen === "past" ? null : ctx}
       cities={stops.filter((x) => x.id !== "tor").map((x) => ({ id: x.id, name: x.name, short: String(x.name).replace(/ Briefing$/, ""), when: String(x.when || "").replace(" · Next", ""), month: monthOf(x.when), go: v.goCity && v.goCity[x.id] }))

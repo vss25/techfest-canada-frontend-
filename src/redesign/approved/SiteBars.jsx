@@ -13,7 +13,7 @@ export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, log
   // The owner, later the same day: "name all the cities on the header both mobile and desktop instead of a drop
   // down". On a phone the row of names scrolls sideways beside the logo, and the current event is scrolled into view.
   const row = useRef(null);
-  // The TTFC menu (About us, Newsroom, Contact, Get the app): the site's own links, so they live in header 1.
+  // The More menu (About us, Newsroom, Contact, Get the app; Website review, Nov 30 2026: it was called "TTFC"): the site's own links, so they live in header 1.
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   useEffect(() => {
@@ -26,12 +26,12 @@ export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, log
   }, [open]);
   const menu = ttfc.length ? (
     <div className="nl-top-drop" ref={box}>
-      <button type="button" className="nl-top-item nl-top-ttfc" aria-expanded={open} aria-label="TTFC: about, news, contact, app" onClick={() => setOpen(!open)}>
-        TTFC
+      <button type="button" className="nl-top-item nl-top-ttfc" aria-expanded={open} aria-label="More: about us, newsroom, contact, app" onClick={() => setOpen(!open)}>
+        More
         <svg className={open ? "up" : ""} width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       {open ? (
-        <div className="nl-top-menu nl-top-menu-r" role="menu" aria-label="TTFC">
+        <div className="nl-top-menu nl-top-menu-r" role="menu" aria-label="More">
           {ttfc.map((l) => <a key={l.label} href="#" role="menuitem" onClick={act((e) => { setOpen(false); l.go(e); })}>{l.label}</a>)}
         </div>
       ) : null}

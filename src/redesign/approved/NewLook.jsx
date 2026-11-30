@@ -140,6 +140,36 @@ export function SpeakerCard({ sp, onOpen }) {
 }
 
 /** "Who's on stage": up to four speakers, with See all speakers. */
+/** The About page's team: photo, name, role and professional bio (Website review, Nov 30 2026). people = useTeam(). */
+export function AboutTeam({ people }) {
+  if (!people) return <p className="nx-muted">Loading the team…</p>;
+  if (!people.length) return <p className="nx-muted">Team profiles are coming soon.</p>;
+  return (
+    <div className="nx-team">
+      {people.map((x) => <TeamCard key={x.name} x={x} />)}
+    </div>
+  );
+}
+
+function TeamCard({ x }) {
+  const [open, setOpen] = useState(false);
+  const long = x.bio.length > 320;
+  return (
+    <article className="nx-card nx-team-card">
+      <img src={x.img} alt={x.name} loading="lazy" />
+      <div className="nx-team-in">
+        <strong>{x.name}</strong>
+        {x.role ? <span className="nx-team-role">{x.role}</span> : null}
+        {x.bio ? <p className={`nx-muted${long && !open ? " nx-team-clamp" : ""}`}>{x.bio}</p> : null}
+        <span className="nx-team-links">
+          {long ? <button type="button" className="nx-team-more" onClick={() => setOpen(!open)}>{open ? "Show less" : "Read more"}</button> : null}
+          {x.linkedin ? <a href={x.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> : null}
+        </span>
+      </div>
+    </article>
+  );
+}
+
 export function OnStage({ label = "Speakers", title = "Who's on stage", lead, speakers, onAll, alt, id, three, five }) {
   if (!speakers || !speakers.length) return null;
   return (

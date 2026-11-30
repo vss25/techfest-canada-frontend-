@@ -1273,3 +1273,18 @@ html .ap-phone .ap-root footer nav a.nl-here:is(:hover, :active) {
 .ap-root .nx-att-f em { font-style: normal; font-weight: 500; font-size: 12.5px; color: #FFB4B4; }
 .ap-root .nx-att-note { margin: 0; font-size: 13px; color: #A9A3C4; }
 .ap-phone .ap-root .nx-att-grid { grid-template-columns: 1fr; }
+
+/* About › Team (Website review, Nov 30 2026): photo, name, role and professional bio, three across. */
+.ap-root .nx-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ap-root .nx-team-card { display: flex; flex-direction: column; overflow: hidden; padding: 0 !important; }
+.ap-root .nx-team-card > img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center top; }
+.ap-root .nx-team-in { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 20px; }
+.ap-root .nx-team-in strong { font-size: 18px; line-height: 24px; }
+.ap-root .nx-team-role { font-size: 13.5px; font-weight: 600; color: var(--nl-pink); }
+.ap-root .nx-team-in p { margin: 4px 0 0; font-size: 14px; line-height: 22px; white-space: pre-line; }
+.ap-root .nx-team-clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.ap-root .nx-team-links { display: flex; gap: 16px; align-items: center; margin-top: 4px; font-size: 14px; font-weight: 600; }
+.ap-root .nx-team-more { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+@media (max-width: 1000px) { .ap-root .nx-team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ap-root .nx-team { grid-template-columns: 1fr; } }
+.ap-phone .ap-root .nx-team { grid-template-columns: 1fr; gap: 16px; }

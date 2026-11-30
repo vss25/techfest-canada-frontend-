@@ -1,11 +1,12 @@
 import React from "react";
 import { AboutTeam, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
-import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
+import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, post, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
 import { urlFor } from "../../utils/sanity";
 import HeroBackgroundVideo from "../../components/HeroBackgroundVideo";
 import HighlightVideo from "./HighlightVideo";
+import TicketsSoon from "./TicketsSoon";
 import { homeEyebrow } from "../../lib/homeLayout";
 import { SPK_MIN } from "./speakerGrid";
 import { heroStillOnly } from "../../lib/siteFiles";
@@ -110,6 +111,14 @@ export function applyNewLook(v, self, opts) {
   // The ticket panel (the owner, Nov 26 2026: "it doesn't have any way to enter my details"). It opened on 0
   // tickets with a greyed button and nothing saying to press + first. An event with one ticket type now opens
   // with 1 chosen; with several types the button and the hint say what to do. Both layouts.
+  // Tickets not on sale yet (Nov 30 2026): the drawer / sheet shows TicketsSoon (a doodle, then name + email to be
+  // told when tickets open) instead of empty steps, an empty list and "$NaN" totals.
+  if (p.ticketsSoon) {
+    const evName = c.title || c.name || "this event";
+    v.tixSoon = <TicketsSoon key={evName} event={evName} when={c.date || ""}
+      onSend={({ name, email }) => self.run("Saving", () => post("/stay-updated", { name, email, interests: ["delegate"], source: "website", consent: true, _hp: "" }), "")} />;
+    if (phone) v.steps = [];
+  }
   const openKey = phone ? "openSheet" : "openDrawer";
   if (typeof v[openKey] === "function" && types && types.length === 1) {
     const open0 = v[openKey];

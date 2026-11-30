@@ -1,0 +1,74 @@
+/* =========================================================
+   The website in French (Nov 30 2026, the owner: "translate the entire website in French").
+
+   The site's words live in its code (the approved boards) and in the CMS, so French is a layer on top: every text,
+   placeholder, label and title on the page is looked up in a dictionary (src/i18n/fr.json, English → Canadian
+   French) and swapped in place; dates, prices and other changing text follow rules (frRules below). The English
+   stays the source, so nothing about how pages are built changes.
+
+   - Choosing: the header's FR / EN button (SiteBars.jsx), remembered in this browser; ?lang=fr or ?lang=en in an
+     address sets it too, so a French link can be shared.
+   - Loading: the dictionary is its own file, fetched only when French is on (English visitors don't download it).
+   - Scope: the public website (.ap-root and the page title). The staff panel (/admin) stays in English.
+   - New wording that isn't in the dictionary yet shows in English until it's added (scripts: see fr.json's note).
+========================================================= */
+
+const KEY = "ttfc.lang";
+
+/** "fr" or "en" for this visit: ?lang= first (and remembered), then what this browser chose, else English. */
+export function currentLang() {
+  if (typeof window === "undefined") return "en";
+  try {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (q === "fr" || q === "en") { localStorage.setItem(KEY, q); return q; }
+    return localStorage.getItem(KEY) === "fr" ? "fr" : "en";
+  } catch { return "en"; }
+}
+
+/** Switch language and reload, keeping the page the visitor is on (minus any ?lang=). */
+export function setLang(lang) {
+  try { localStorage.setItem(KEY, lang === "fr" ? "fr" : "en"); } catch { /* storage blocked: the ?lang= below still works */ }
+  const url = new URL(window.location.href);
+  url.searchParams.set("lang", lang === "fr" ? "fr" : "en");
+  window.location.replace(url.toString());
+}
+
+const MONTHS = { January: "janvier", February: "février", March: "mars", April: "avril", May: "mai", June: "juin", July: "juillet", August: "août", September: "septembre", October: "octobre", November: "novembre", December: "décembre" };
+const MON = { Jan: "janv.", Feb: "févr.", Mar: "mars", Apr: "avr.", May: "mai", Jun: "juin", Jul: "juill.", Aug: "août", Sep: "sept.", Sept: "sept.", Oct: "oct.", Nov: "nov.", Dec: "déc." };
+const DAYS = { Monday: "lundi", Tuesday: "mardi", Wednesday: "mercredi", Thursday: "jeudi", Friday: "vendredi", Saturday: "samedi", Sunday: "dimanche" };
+const M_RE = Object.keys(MONTHS).join("|");
+const MON_RE = Object.keys(MON).join("|");
+
+/** Changing text the dictionary can't list: dates, ranges, prices, the countdown, "Day 1 · 10:00", counts. */
+export function frRules(s) {
+  let t = s;
+  // "Tuesday–Wednesday, November 9–10, 2027" / "Tuesday, November 9, 2027"
+  t = t.replace(new RegExp(`\\b(${Object.keys(DAYS).join("|")})(?:–(${Object.keys(DAYS).join("|")}))?, (${M_RE}) (\\d{1,2})(?:–(\\d{1,2}))?, (\\d{4})`, "g"),
+    (_, d1, d2, m, a, b, y) => `${DAYS[d1]}${d2 ? ` et ${DAYS[d2]}` : ""} ${a}${b ? ` et ${b}` : ""} ${MONTHS[m]} ${y}`);
+  // "November 9–10, 2027", "October 26–27, 2026", "February 24, 2027"
+  t = t.replace(new RegExp(`\\b(${M_RE}) (\\d{1,2})(?:–(\\d{1,2}))?, (\\d{4})`, "g"), (_, m, a, b, y) => `${a}${b ? `–${b}` : ""} ${MONTHS[m]} ${y}`);
+  // "November 30 – December 1, 2027"
+  t = t.replace(new RegExp(`\\b(${M_RE}) (\\d{1,2}) – (${M_RE}) (\\d{1,2}), (\\d{4})`, "g"), (_, m1, a, m2, b, y) => `${a} ${MONTHS[m1]} – ${b} ${MONTHS[m2]} ${y}`);
+  // "Oct 26–27, 2026", "Feb 24, 2027", "Feb 24 · Next"
+  t = t.replace(new RegExp(`\\b(${MON_RE}) (\\d{1,2})(?:–(\\d{1,2}))?(, (\\d{4}))?\\b`, "g"), (_, m, a, b, __, y) => `${a}${b ? `–${b}` : ""} ${MON[m]}${y ? ` ${y}` : ""}`);
+  // "April 2027", "Nov 2027"
+  t = t.replace(new RegExp(`\\b(${M_RE}) (\\d{4})\\b`, "g"), (_, m, y) => `${MONTHS[m]} ${y}`);
+  t = t.replace(new RegExp(`\\b(${MON_RE}) (\\d{4})\\b`, "g"), (_, m, y) => `${MON[m]} ${y}`);
+  t = t.replace(/· Next\b/g, "· Prochain");
+  // Prices: "$349" → "349 $", "From $349" → "À partir de 349 $"
+  t = t.replace(/\bFrom \$([\d,.]+)/g, (_, n) => `À partir de ${n.replace(/,/g, " ")} $`);
+  t = t.replace(/\$([\d][\d,]*(?:\.\d{2})?)/g, (_, n) => `${n.replace(/,/g, " ").replace(".", ",")} $`);
+  // Countdown and agenda times
+  t = t.replace(/\b(\d+) days? (\d+) hours? to go\b/g, (_, d, h) => `Plus que ${d} jours et ${h} heures`);
+  t = t.replace(/\b(\d+) days? to go\b/g, (_, d) => `Plus que ${d} jours`);
+  t = t.replace(/\bDay (\d) · /g, (_, d) => `Jour ${d} · `);
+  t = t.replace(/^Day (\d)$/g, (_, d) => `Jour ${d}`);
+  t = t.replace(/\b(\d+) partners?\b/g, (_, n) => `${n} partenaire${n === "1" ? "" : "s"}`);
+  t = t.replace(/\b(\d+) speakers?\b/g, (_, n) => `${n} conférencier${n === "1" ? "" : "s"}`);
+  t = t.replace(/\b(\d+) sessions?\b/g, (_, n) => `${n} séance${n === "1" ? "" : "s"}`);
+  t = t.replace(/\bvenue to be announced\b/g, "lieu à confirmer").replace(/\bvenue TBA\b/g, "lieu à confirmer");
+  t = t.replace(/(\d) total\b/g, "$1 au total");
+  // A line that began with a capital still does ("Tuesday, …" → "Mardi …").
+  if (/^[A-Z]/.test(s) && /^[a-zà-ÿ]/.test(t)) t = t[0].toUpperCase() + t.slice(1);
+  return t;
+}

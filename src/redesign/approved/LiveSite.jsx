@@ -22,6 +22,7 @@ import { applyNewLook } from "./newLookVals";
 import AttendeeForm from "./AttendeeForm";
 import { orderFrom } from "./attendeeOrder";
 import useNewLookEffects from "./useNewLookEffects";
+import useFrench from "../../i18n/useFrench";
 import { normalizeSpeakerSlug, speakerSlug } from "../../seo/slug";
 import { seasonStops } from "../../lib/seasonRail";
 import { eventWording } from "../../lib/eventWording";
@@ -809,6 +810,7 @@ export default function ApprovedRoute({ fallback = null }) {
   const past2026 = usePast2026(!!route);
   const team = useTeam(!!(route && route.screen === "page" && route.page === "about"));
   useNewLookEffects(!!route);
+  useFrench(!!route);
   const speakerDoc = useSpeakerDoc(route && route.screen === "speaker" ? route.slug : "", events);
   const standIns = useStandIns(ev || van, events);
   const partners2026 = useMemo(() => (partners ? partners.filter((p) => partnerOnEvent(p, PAST_EVENT)) : null), [partners]);

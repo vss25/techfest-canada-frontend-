@@ -61,6 +61,18 @@ export function routeFor(pathname) {
 export const monthYear = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("en-CA", { month: "long", year: "numeric" });
 /** "February 3, 2027": an event's exact date once it's fixed (the card and "When" show this, not just the month). */
 export const fullDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+/** "November 9–10, 2027" for a two-day event (Nov 30 2026: the Flagship showed only its first day); "November 30 –
+    December 1, 2027" across months; the plain date when there's no later end date. Dates are "YYYY-MM-DD". */
+export function dateRange(start, end) {
+  const s = String(start || "").slice(0, 10), e = String(end || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e) || e <= s) return fullDate(s);
+  const a = new Date(`${s}T12:00:00`), b = new Date(`${e}T12:00:00`);
+  const month = (d) => d.toLocaleDateString("en-US", { month: "long" });
+  if (a.getFullYear() !== b.getFullYear()) return `${fullDate(s)} – ${fullDate(e)}`;
+  if (a.getMonth() === b.getMonth()) return `${month(a)} ${a.getDate()}–${b.getDate()}, ${a.getFullYear()}`;
+  return `${month(a)} ${a.getDate()} – ${month(b)} ${b.getDate()}, ${a.getFullYear()}`;
+}
 
 /* The countdown on an event page (Nov 2026: the board's "90 days 08 hours" was fixed sample text).
    Counts to 9:00 AM local time on the first day, in the event city's time zone. */

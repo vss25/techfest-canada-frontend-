@@ -33,7 +33,7 @@ import { findEvent, useEventContent, useEvents } from "../../lib/events";
 import { AGENDA_SOON, toDesignSessions } from "../../data/approvedAgendas";
 import { STAND_IN_DEFAULT_FROM, standInLabel, standInWords } from "../../lib/standIns";
 import {
-  CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_FORM, PAGE_PATH, SCREEN_PATH, cityPath, countdownTo, fieldsNear, fullDate, monthShort, pick, post, routeFor, sendForm, splitName, scrollToSection, eventPagePath,
+  CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_FORM, PAGE_PATH, SCREEN_PATH, cityPath, countdownTo, dateRange, fieldsNear, fullDate, monthShort, pick, post, routeFor, sendForm, splitName, scrollToSection, eventPagePath,
 } from "./liveShared";
 import { fetchTicketTypes, multiCheckout } from "../../lib/ticketsApi";
 
@@ -494,6 +494,8 @@ function useTeam(on) {
   return team;
 }
 
+/* Speakers are listed in the old website's order (Nov 30 2026, the owner: "Order the past speakers in the same manner as
+   it was previously on old website"): their row (order), then their place in it (rowPosition), as set in Admin › Speakers. */
 function usePast2026(on) {
   const [past, setPast] = useState(null);
   useEffect(() => {
@@ -502,7 +504,7 @@ function usePast2026(on) {
     const ev = "event-ttfc-2026-main";
     const scoped = `(!defined(events) || count(events) == 0 || $ev in events[]._ref)`;
     Promise.all([
-      client.fetch(`*[_type == "speaker" && !(_id in path("drafts.**")) && defined(image.asset) && ${scoped}] | order(coalesce(featured, false) desc, order asc)[0...200]{ name, title, company, speakerType, image }`, { ev }),
+      client.fetch(`*[_type == "speaker" && !(_id in path("drafts.**")) && defined(image.asset) && ${scoped}] | order(coalesce(order, 9999) asc, coalesce(rowPosition, 9999) asc)[0...200]{ name, title, company, speakerType, image }`, { ev }),
       client.fetch(`*[_type == "partner" && active != false && showOnWebsite != false && defined(logo.asset) && ${scoped}] | order(order asc){ _id, name, logo, matrixGroup, logoScale }`, { ev }),
       // The recap box: a YouTube / Vimeo video from Admin › Content › Videos (2026's first, else one marked for the home page).
       client.fetch(`*[_type == "video" && active != false && defined(videoId) && ($ev in events[]._ref || showOnHome == true)] | order(($ev in events[]._ref) desc, coalesce(order, 9999) asc, recordedOn desc)[0]{ title, provider, videoId, thumbnailUrl, url }`, { ev }).catch(() => null),
@@ -542,7 +544,7 @@ function useSpeakerDoc(slug, events) {
     let live = true;
     const wanted = normalizeSpeakerSlug(slug);
     const pub = `!(_id in path("drafts.**"))`;
-    client.fetch(`*[_type == "speaker" && ${pub}] | order(coalesce(featured, false) desc, order asc){ _id, name, title, company, speakerType, image, shortBio, bio, linkedin, "eventIds": events[]._ref }`)
+    client.fetch(`*[_type == "speaker" && ${pub}] | order(coalesce(order, 9999) asc, coalesce(rowPosition, 9999) asc){ _id, name, title, company, speakerType, image, shortBio, bio, linkedin, "eventIds": events[]._ref }`)
       .then(async (list) => {
         const all = (list || []).filter((x) => x && x.name);
         const me = all.find((x) => speakerSlug(x.name) === wanted);
@@ -594,7 +596,7 @@ function useStandIns(ev, events) {
     Promise.all([
       spkIds.length
         ? client.fetch(`*[_type == "speaker" && ${pub} && _id in $ids && defined(image.asset)]{ _id, name, title, company, speakerType, image }`, { ids: spkIds }).then((l) => (l || []).sort(byPick(spkIds)))
-        : client.fetch(`*[_type == "speaker" && ${pub} && defined(image.asset) && ${scoped("$ev")}] | order(coalesce(featured, false) desc, order asc)[0...12]{ _id, name, title, company, speakerType, image }`, { ev: spkFrom }),
+        : client.fetch(`*[_type == "speaker" && ${pub} && defined(image.asset) && ${scoped("$ev")}] | order(coalesce(order, 9999) asc, coalesce(rowPosition, 9999) asc)[0...12]{ _id, name, title, company, speakerType, image }`, { ev: spkFrom }),
       ptnIds.length
         ? client.fetch(`*[_type == "partner" && ${pub} && _id in $ids && defined(logo.asset)]{ _id, name, logo, matrixGroup, eventRows }`, { ids: ptnIds }).then((l) => (l || []).sort(byPick(ptnIds)))
         : client.fetch(`*[_type == "partner" && ${pub} && active != false && showOnWebsite != false && defined(logo.asset) && ${scoped("$ev")}] | order(order asc){ _id, name, logo, matrixGroup, eventRows }`, { ev: ptnFrom })
@@ -844,7 +846,7 @@ export default function ApprovedRoute({ fallback = null }) {
         if (ev.venueAddress) c.venueArea = ev.venueAddress;
         if (ev.audience) c.audience = ev.audience;
         // A fixed date shows in full, with a countdown to it; without one, the month (and no countdown).
-        if (ev.startDate) { c.date = fullDate(ev.startDate); c.month = monthShort(ev.startDate); c.startDate = String(ev.startDate).slice(0, 10); }
+        if (ev.startDate) { c.date = dateRange(ev.startDate, ev.endDate); c.month = monthShort(ev.startDate); c.startDate = String(ev.startDate).slice(0, 10); c.endDate = ev.endDate ? String(ev.endDate).slice(0, 10) : ""; }
         Object.assign(c, countdownTo(ev.startDate, id, now));
         if (ev.theme) c.theme = ev.theme;
         if (ev.formatLine) c.format = ev.formatLine;

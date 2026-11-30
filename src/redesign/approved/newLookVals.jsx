@@ -175,7 +175,7 @@ export function applyNewLook(v, self, opts) {
   // (the link's own onClick); Ctrl/⌘/Shift-click opens the address (useNewLookEffects.js). Keyed by the link's
   // onClick as the boards write it; anything else keeps "#".
   const PATHS = {
-    "v.goHome": "/", "v.goAwards": "/awards", "v.goPast": PAST, "v.goEvent": cityPath(city), "v.homeGo || v.goEvent": cityPath(city),
+    "v.goHome": "/", "v.goAwards": "/awards", "v.goPast": PAST,
   };
   Object.keys(CITY_EVENT).forEach((id) => { PATHS[`v.goCity.${id}`] = cityPath(id); });
   Object.keys(PAGE_PATH).forEach((k) => { PATHS[`v.openPage.${k}`] = EVENT_PAGES.includes(k) ? eventPagePath(moreCity, k) : PAGE_PATH[k]; });

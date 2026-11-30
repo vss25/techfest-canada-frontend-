@@ -140,6 +140,32 @@ export function SpeakerCard({ sp, onOpen }) {
 }
 
 /** "Who's on stage": up to four speakers, with See all speakers. */
+/** The Newsroom's press releases (data/press.js), newest first: date, source, headline, a link to the release, and
+    where it was picked up. Replaces the board's sample headlines (Nov 30 2026). */
+export function Newsroom({ items }) {
+  const when = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  if (!items || !items.length) return <p className="nx-muted">Press releases are posted here as they're published.</p>;
+  return (
+    <ul className="nx-press">
+      {items.map((x) => (
+        <li key={x.url} className="nx-card nx-press-item">
+          <span className="nx-chips"><span className="nx-kind nx-kind-chip">{x.kind}</span><span className="nx-press-meta">{when(x.date)} · {x.source}</span></span>
+          <h3><a href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a></h3>
+          {x.coverage && x.coverage.length ? (
+            <p className="nx-press-cov">Picked up by{" "}
+              {x.coverage.map((c, i) => (
+                <React.Fragment key={c.url}>{i ? (i === x.coverage.length - 1 && !x.reach ? " and " : ", ") : ""}<a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></React.Fragment>
+              ))}
+              {x.reach ? <> and {x.reach}</> : null}.
+            </p>
+          ) : null}
+          <a className="nx-press-read" href={x.url} target="_blank" rel="noopener noreferrer">Read the release →</a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** An event's "Who's invited" (Website review, Nov 30 2026): the organizations from its prospectus, one tab per group
     (Asset owners and operators, Technology companies…), each category's logos (or names) in a grid, and the
     prospectus's note that they don't imply confirmed attendance. groups = src/data/invited*.js. */

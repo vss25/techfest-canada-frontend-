@@ -1,5 +1,5 @@
 import React from "react";
-import { AboutTeam, InvitedSection, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
+import { AboutTeam, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
 import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
@@ -11,6 +11,7 @@ import { SPK_MIN } from "./speakerGrid";
 import { heroStillOnly } from "../../lib/siteFiles";
 import { EventBar, PartnerForm, TopBar } from "./SiteBars";
 import { INVITED_NOTE, VANCOUVER_2027_INVITED } from "../../data/invitedVancouver2027";
+import { PRESS } from "../../data/press";
 
 /* Fills the boards' new-look slots (tools/newlook_patch2.py) with live data. Shared by the desktop and phone
    layouts: LiveSite.jsx and LivePhone.jsx call it at the end of renderVals().
@@ -230,6 +231,8 @@ export function applyNewLook(v, self, opts) {
     v.evInvited = <InvitedSection groups={VANCOUVER_2027_INVITED} note={INVITED_NOTE} label="Vancouver 2027" />;
     v.evInvitedTitle = "Who's invited";
   }
+  // The Newsroom: the real press releases (data/press.js) instead of the board's sample headlines.
+  if (v.pg && v.pg.news) v.newsroom = <Newsroom items={PRESS} />;
   // The About page's team, from the TTFC speaker records (LiveSite.jsx useTeam).
   if (v.pg && v.pg.about) v.aboutTeam = <AboutTeam people={p.team} />;
   v.topBar = (

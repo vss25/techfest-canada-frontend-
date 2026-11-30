@@ -1,6 +1,6 @@
 import React from "react";
 import { AboutTeam, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
-import { EMAIL_RE, EVENT_PAGES, cityPath, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
+import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
 import { urlFor } from "../../utils/sanity";
@@ -170,6 +170,16 @@ export function applyNewLook(v, self, opts) {
     EVENT_PAGES.forEach((k) => { pages[k] = go(eventPagePath(moreCity, k)); });
     v.openPage = pages;
   }
+  // Real addresses on the site's links (Website review feedback, Nov 30 2026: "Every link has href='#'"), so a
+  // link can be opened in a new tab, copied, and followed by search engines. A click still moves inside the site
+  // (the link's own onClick); Ctrl/⌘/Shift-click opens the address (useNewLookEffects.js). Keyed by the link's
+  // onClick as the boards write it; anything else keeps "#".
+  const PATHS = {
+    "v.goHome": "/", "v.goAwards": "/awards", "v.goPast": PAST,
+  };
+  Object.keys(CITY_EVENT).forEach((id) => { PATHS[`v.goCity.${id}`] = cityPath(id); });
+  Object.keys(PAGE_PATH).forEach((k) => { PATHS[`v.openPage.${k}`] = EVENT_PAGES.includes(k) ? eventPagePath(moreCity, k) : PAGE_PATH[k]; });
+  v.href = (key) => PATHS[key] || "#";
   // One page per event (the owner, Nov 27 2026: "agenda, speakers, partners, should be specific to the event and
   // there will be URL appended to that section"): header 2's links scroll to that section of the event's page and
   // put it in the address (/vancouver/2027/briefing#agenda), from any page.
@@ -209,9 +219,9 @@ export function applyNewLook(v, self, opts) {
   if (v.pg && v.pg.about) v.aboutTeam = <AboutTeam people={p.team} />;
   v.topBar = (
     <TopBar phone={phone} ttfc={ttfc} isHome={siteLevel} goHome={v.goHome} here={siteLevel || s.screen === "past" ? null : ctx}
-      cities={stops.filter((x) => x.id !== "tor").map((x) => ({ id: x.id, name: x.name, short: String(x.name).replace(/ Briefing$/, ""), when: String(x.when || "").replace(" · Next", ""), month: monthOf(x.when), go: v.goCity && v.goCity[x.id] }))
+      cities={stops.filter((x) => x.id !== "tor").map((x) => ({ id: x.id, name: x.name, short: String(x.name).replace(/ Briefing$/, ""), when: String(x.when || "").replace(" · Next", ""), month: monthOf(x.when), href: cityPath(x.id), go: v.goCity && v.goCity[x.id] }))
         .sort((a, b) => CITY_ORDER.indexOf(a.id) - CITY_ORDER.indexOf(b.id))}
-      flagship={{ id: "tor", month: monthOf((stops.find((x) => x.id === "tor") || {}).when), go: v.goCity && v.goCity.tor }}
+      flagship={{ id: "tor", href: cityPath("tor"), month: monthOf((stops.find((x) => x.id === "tor") || {}).when), go: v.goCity && v.goCity.tor }}
       login={null} account={null}
       onTickets={siteLevel ? null : v.openDrawer} />
   );

@@ -140,12 +140,12 @@ export function SpeakerCard({ sp, onOpen }) {
 }
 
 /** "Who's on stage": up to four speakers, with See all speakers. */
-export function OnStage({ label = "Speakers", title = "Who's on stage", lead, speakers, onAll, alt, id, three }) {
+export function OnStage({ label = "Speakers", title = "Who's on stage", lead, speakers, onAll, alt, id, three, five }) {
   if (!speakers || !speakers.length) return null;
   return (
     <section className={`nx-s${alt ? " nx-alt" : ""}`} id={id}><div className="nx-wrap">
       <Head label={label} title={title} lead={lead} more={onAll ? "See all speakers" : undefined} onMore={onAll} />
-      <div className={three ? "nx-grid3 nx-grid3-sp" : "nx-grid4"}>{speakers.map((sp, i) => <SpeakerCard key={sp.name + i} sp={sp} onOpen={sp.open} />)}</div>
+      <div className={five ? "nx-grid4 nx-grid5" : three ? "nx-grid3 nx-grid3-sp" : "nx-grid4"}>{speakers.map((sp, i) => <SpeakerCard key={sp.name + i} sp={sp} onOpen={sp.open} />)}</div>
     </div></section>
   );
 }

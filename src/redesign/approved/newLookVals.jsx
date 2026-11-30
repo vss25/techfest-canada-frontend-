@@ -38,7 +38,7 @@ const AWARD_DATES = [
 /* A see-through 1×1 picture: the banner's <img> with nothing to show yet. */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const AGENDA_IDS = ["van", "mtl", "cgy", "tob", "ott", "tor"];
-const AGENDA_NAMES = { van: "Vancouver", mtl: "Montreal", cgy: "Calgary", tob: "Toronto City Briefing", ott: "Ottawa", tor: "Toronto Flagship" };
+const AGENDA_NAMES = { van: "Vancouver", mtl: "Montreal", cgy: "Calgary", tob: "Toronto City Briefing", ott: "Ottawa", tor: "The Flagship Event - Toronto" };
 
 
 /* Header 1's cities (Website review, Nov 30 2026): each shows its month under its name, so the two Toronto events
@@ -115,8 +115,8 @@ export function applyNewLook(v, self, opts) {
   // told when tickets open) instead of empty steps, an empty list and "$NaN" totals.
   if (p.ticketsSoon) {
     const evName = c.title || c.name || "this event";
-    v.tixSoon = <TicketsSoon key={evName} event={evName} when={c.date || ""}
-      onSend={({ name, email }) => self.run("Saving", () => post("/stay-updated", { name, email, interests: ["delegate"], source: "website", consent: true, _hp: "" }), "")} />;
+    v.tixSoon = <TicketsSoon key={evName} event={evName} when={c.date || ""} cityId={city}
+      onSend={({ name, email, events }) => self.run("Saving", () => post("/stay-updated", { name, email, events, interests: ["delegate"], source: "website", consent: true, _hp: "" }), "")} />;
     if (phone) v.steps = [];
   }
   const openKey = phone ? "openSheet" : "openDrawer";
@@ -255,8 +255,8 @@ export function applyNewLook(v, self, opts) {
   v.head2Cls = `nl-head2${siteLevel ? " nl-head2-off" : ""}`;
   v.noAwards = ctx !== "tor";
   // The owner, Nov 27 2026: header 2 names a City Briefing the way its banner does, "The City Briefing - Vancouver".
-  const evName = ctx !== "tor" && c.name ? `The City Briefing - ${c.name}` : c.title;
-  const head2Name = s.screen === "past" ? "Toronto 2026 · Flagship" : s.screen === "awards" ? "Toronto Flagship 2027" : (eventScreen || eventPage) ? evName : "";
+  const evName = ctx === "tor" ? "The Flagship Event - Toronto" : c.name ? `The City Briefing - ${c.name}` : c.title;
+  const head2Name = s.screen === "past" ? "Toronto 2026 · Flagship" : s.screen === "awards" ? "The Flagship Event - Toronto" : (eventScreen || eventPage) ? evName : "";
   v.head2Label = head2Name ? <span className="nl-head2-name">{head2Name}</span> : null;
   if (phone) {
     v.eventBar = siteLevel ? null : (
@@ -362,7 +362,7 @@ export function applyNewLook(v, self, opts) {
   // An event's Exhibitors page asks would-be exhibitors to get in touch (the owner, Nov 27 2026: "provide contact
   // us form for exhibitor page. The exhibitor page should be linked to an event"). The enquiry names the event.
   if (v.pg && v.pg.exhibitors && s.city) {
-    const evName = s.city === "tor" ? "Toronto Flagship" : `${c.name || "the"} City Briefing`;
+    const evName = s.city === "tor" ? "The Flagship Event - Toronto" : `${c.name || "the"} City Briefing`;
     v.exForm = (
       <PartnerForm id={phone ? "m-exform" : "ev-exform"} ghost="Exhibit" initial={["Exhibit"]} button="Send enquiry"
         title={<>Exhibit at the <em>{evName}</em></>}
@@ -372,6 +372,9 @@ export function applyNewLook(v, self, opts) {
   }
   // The banner's title (the owner, Nov 26 2026): a City Briefing reads "The City Briefing - Vancouver".
   if (s.screen === "event" && city !== "tor" && c.name) v.evHeading = `The City Briefing - ${c.name}`;
+  // One name for the Flagship everywhere (website feedback, Nov 30 2026: "the URL says national-festival, the menu says
+  // Flagship Event, the page says Toronto Flagship. Pick one name"): The Flagship Event - Toronto, at /flagship-event.
+  if (city === "tor" && v.c) { v.c = { ...v.c, title: "The Flagship Event - Toronto" }; if (s.screen === "event") v.evHeading = "The Flagship Event - Toronto"; }
 
   // The Agenda page.
   v.isAgenda = s.screen === "agenda";

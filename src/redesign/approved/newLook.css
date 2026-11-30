@@ -175,12 +175,8 @@ html[data-site-theme="dark"] .ap-root :is(.nx-card, .nx-pass, .p-card)::before {
 .ap-root :is(.nx-card, .nx-pass, .p-card):hover { box-shadow: 0 18px 44px rgba(21, 16, 53, 0.12); }
 .ap-root .p-card[style*="border-radius: 12px"], .ap-root .p-card[style*="border-radius: 14px"] { border-radius: 16px !important; }
 
-/* Section labels: a short pink rule before the words. */
-.ap-root .nx-label:not(.nx-on-dark)::before,
-.ap-root p[style*="font-weight: 600"][style*="color: rgb(214, 48, 140)"]::before {
-  content: ""; display: inline-block; vertical-align: middle; width: 22px; height: 2px; margin-right: 10px; border-radius: 2px; background: var(--nl-pink);
-}
-.ap-root .nx-label:not(.nx-on-dark)::before { margin-right: 0; }
+/* Section labels: just the words (Nov 30 2026, the owner: "remove these kind of lines from every section start
+   anywhere on website"; there used to be a short pink rule before them). */
 
 /* Speakers: the ring is always on, brighter on hover. */
 .ap-root .nx-halo::before { opacity: 0.55; }
@@ -267,7 +263,6 @@ html[data-site-theme="dark"] .ap-root section.nl-panel > div, html[data-site-the
 .ap-root .nx-stage .nx-stats { background: var(--nl-line); }
 .ap-root .nx-stage .nx-stats > div, .ap-root .nx-stage.nx-alt .nx-stats > div { background-color: rgba(9, 0, 39, 0.82); }
 .ap-root .nx-stage .nx-label, .ap-root .nx-stage .nx-more:hover { color: #FF7AC0 !important; }
-.ap-root .nx-stage .nx-label::before { background: #FF7AC0; }
 .ap-root .nx-stage .nx-stats b { background: linear-gradient(180deg, #FFFFFF, #C9BDF5); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ap-root .nx-stage .nx-pass:hover { box-shadow: 0 24px 60px rgba(197, 64, 138, 0.22); }
 
@@ -700,7 +695,7 @@ html[data-site-theme="dark"] .ap-root .p-in2 > div > span:first-child svg path {
 .ap-root #ev-contact > div > div:first-child > p:first-child {
   display: flex; align-items: center; gap: 14px; font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0.3em; text-transform: uppercase; color: #FFFFFF !important;
 }
-.ap-root #ev-contact > div > div:first-child > p:first-child::before { content: ""; flex: 0 0 42px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #8259ED, rgba(130, 89, 237, 0)); }
+
 .ap-root #ev-contact > div > div:first-child h2 { color: #FFFFFF !important; font-size: 36px !important; line-height: 44px !important; }
 .ap-root #ev-contact .nl-city { color: #E0489C; }
 .ap-root #ev-contact > div > div:first-child > p { color: #EAE5FA !important; }
@@ -786,7 +781,7 @@ html .ap-root #ev-contact form button.p-dark + span { color: #151035 !important;
   background: radial-gradient(80% 55% at 0% 0%, rgba(84, 24, 168, 0.95), rgba(84, 24, 168, 0) 62%), radial-gradient(85% 55% at 100% 100%, rgba(178, 27, 127, 0.95), rgba(178, 27, 127, 0) 62%), #0A0028;
 }
 .ap-root .nl-mcontact-a > p:first-child { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #FFFFFF !important; }
-.ap-root .nl-mcontact-a > p:first-child::before { content: ""; flex: 0 0 34px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #8259ED, rgba(130, 89, 237, 0)); }
+
 .ap-root .nl-mcontact-a h2 { color: #FFFFFF !important; font-size: 26px !important; line-height: 32px !important; }
 .ap-root .nl-mcontact .nl-city { color: #E0489C; }
 .ap-root .nl-mcontact-a > p { margin: 0; font-size: 15px; line-height: 24px; color: #EAE5FA !important; }
@@ -1164,9 +1159,8 @@ html .ap-phone .ap-root footer nav a.nl-here:is(:hover, :active) {
    (the tagline keeps its own shadow to stay readable). */
 .ap-root .nl-hero:has(> .nx-tagline) > div[aria-hidden="true"] { background: none !important; }
 
-/* Website review (Nov 30 2026): no blur on scroll (sections slide in sharp), and no giant faded words
-   ("COMPANY", "SECTORS"…) behind section titles: they were noise. */
-.ap-root .nx-ghost-word { display: none !important; }
+/* Website review (Nov 30 2026): no blur on scroll (sections slide in sharp). The giant outlined word behind each
+   section title stays (the owner, later that day: "bring the white block back"). */
 
 /* Home: the 5 × 5 on its own, centred. */
 .ap-root .nx-pillars .nx-globe { max-width: 1040px; margin: 0 auto; }

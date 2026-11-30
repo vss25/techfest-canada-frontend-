@@ -1325,3 +1325,16 @@ html .ap-phone .ap-root footer nav a.nl-here:is(:hover, :active) {
 .ap-phone .ap-root .nx-hv-cta { font-size: 15px; }
 .ap-phone .ap-root .nx-hv-time { display: none; }
 .ap-phone .ap-root .nx-hv-mute span { display: none; }
+
+/* Newsroom (Nov 30 2026): the press releases. */
+.ap-root .nx-press { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; grid-column: 1 / -1; width: 100%; }
+.ap-root .nx-press-item { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px 24px !important; }
+.ap-root .nx-press-meta { font-size: 13px; opacity: 0.75; }
+.ap-root .nx-press-item h3 { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700; }
+.ap-root .nx-press-item h3 a { color: inherit; text-decoration: none; }
+.ap-root .nx-press-item h3 a:hover { text-decoration: underline; }
+.ap-root .nx-press-cov { margin: 0; font-size: 14px; line-height: 1.5; opacity: 0.85; }
+.ap-root .nx-press-cov a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.ap-root .nx-press-read { font-size: 14px; font-weight: 700; color: var(--nl-pink); text-decoration: none; }
+.ap-phone .ap-root .nx-press-item { padding: 16px !important; }
+.ap-phone .ap-root .nx-press-item h3 { font-size: 17px; }

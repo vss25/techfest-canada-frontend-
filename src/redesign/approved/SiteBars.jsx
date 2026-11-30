@@ -1,3 +1,4 @@
+import { currentLang, setLang } from "../../i18n/lang";
 import React, { useEffect, useRef, useState } from "react";
 
 /* The two headers (Nov 27 2026, the owner: "Two headers. Header 1 - City Briefings (along with Cities) and
@@ -42,6 +43,15 @@ export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, log
     const on = el && el.querySelector(".on");
     if (on && el.scrollWidth > el.clientWidth) el.scrollLeft = Math.max(0, on.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft - 28);
   }, [here]);
+  // English / French (Nov 30 2026, the owner: "translate the entire website in French"). translate="no": this label
+  // always shows the other language's name.
+  const fr = currentLang() === "fr";
+  const langBtn = (
+    <button type="button" className="nl-top-lang" translate="no" lang={fr ? "en" : "fr"} onClick={() => setLang(fr ? "en" : "fr")}
+      aria-label={fr ? "Switch to English" : "Passer au français"} title={fr ? "English" : "Français"}>
+      {fr ? "EN" : "FR"}
+    </button>
+  );
   return (
     <div className={`nl-top${phone ? " nl-top-phone" : ""}${isHome ? " is-home" : ""}`} data-dark="1">
       <div className="nl-top-in">
@@ -56,8 +66,9 @@ export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, log
             <a href={flagship.href || "#"} className={`nl-top-item nl-top-flag${here === flagship.id ? " on" : ""}`} aria-current={here === flagship.id ? "page" : undefined} onClick={act(flagship.go)}><span className="nl-top-nm">Flagship Event - Toronto</span>{flagship.month ? <span className="nl-top-mo">{flagship.month}</span> : null}</a>
           ) : null}
         </nav>
-        {phone ? menu : (
+        {phone ? <div className="nl-top-side nl-top-side-phone">{langBtn}{menu}</div> : (
           <div className="nl-top-side">
+            {langBtn}
             {menu}
             {account || (login ? <a href="#" className="nl-top-login" onClick={act(login)}>Log in</a> : null)}
             {onTickets ? <button type="button" className="nx-btn nx-buy nl-top-buy" onClick={onTickets}>Tickets</button> : null}

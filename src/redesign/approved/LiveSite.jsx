@@ -22,6 +22,7 @@ import { applyNewLook } from "./newLookVals";
 import AttendeeForm from "./AttendeeForm";
 import { orderFrom } from "./attendeeOrder";
 import useNewLookEffects from "./useNewLookEffects";
+import useFrench from "../../i18n/useFrench";
 import { normalizeSpeakerSlug, speakerSlug } from "../../seo/slug";
 import { seasonStops } from "../../lib/seasonRail";
 import { eventWording } from "../../lib/eventWording";
@@ -357,7 +358,9 @@ class LiveSite extends ApprovedSite {
     v.notifySoon = (e) => {
       const f = fieldsNear(at(e));
       const name = pick(f, "name") || String(f.email || "").split("@")[0];
-      this.run("Saving", () => post("/stay-updated", { name, email: f.email, interests: ["delegate"], source: "website", consent: true, _hp: "" }),
+      // Which event this was (Nov 30 2026): the Stay updated list records it, so the team can tell people per event.
+      const key = { van: "ttfc-2027-vancouver-briefing", mtl: "ttfc-2027-montreal-briefing", cgy: "ttfc-2027-calgary-briefing", tob: "ttfc-2027-toronto-briefing", ott: "ttfc-2027-ottawa-briefing", tor: "ttfc-2027-toronto-main" }[s.city || "van"];
+      this.run("Saving", () => post("/stay-updated", { name, email: f.email, events: key ? [key] : [], interests: ["delegate"], source: "website", consent: true, _hp: "" }),
         "We'll email you when tickets open");
     };
     v.awNotify = (e) => {
@@ -807,6 +810,7 @@ export default function ApprovedRoute({ fallback = null }) {
   const past2026 = usePast2026(!!route);
   const team = useTeam(!!(route && route.screen === "page" && route.page === "about"));
   useNewLookEffects(!!route);
+  useFrench(!!route);
   const speakerDoc = useSpeakerDoc(route && route.screen === "speaker" ? route.slug : "", events);
   const standIns = useStandIns(ev || van, events);
   const partners2026 = useMemo(() => (partners ? partners.filter((p) => partnerOnEvent(p, PAST_EVENT)) : null), [partners]);
@@ -887,9 +891,11 @@ export default function ApprovedRoute({ fallback = null }) {
   }), [byCity, types, now, sessionsData, partnerRows]);
 
   const seoEv = ev || van;
+  // The Flagship's one name (website feedback, Nov 30 2026), in the browser tab too.
+  const seoName = (e) => (e && e.type === "main-event" ? "The Flagship Event - Toronto" : eventWording(e && e.name));
   useSeo(
-    route && route.screen === "event" && ev ? `${eventWording(ev.name)} · The Tech Festival Canada`
-      : route && route.screen === "agenda" && seoEv ? `Agenda · ${eventWording(seoEv.name)} · The Tech Festival Canada`
+    route && route.screen === "event" && ev ? `${seoName(ev)} · The Tech Festival Canada`
+      : route && route.screen === "agenda" && seoEv ? `Agenda · ${seoName(seoEv)} · The Tech Festival Canada`
       : route && route.screen === "speaker" && speakerDoc ? `${speakerDoc.name} · Speakers · The Tech Festival Canada` : undefined,
     route && route.screen === "event" && ev ? ev.theme || undefined
       : route && route.screen === "speaker" && speakerDoc ? speakerDoc.role || undefined : undefined,

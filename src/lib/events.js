@@ -11,7 +11,7 @@ export { GRACE_DAYS, citySlugOf, compareEvents, compareEventsDesc, eventSortKey,
    URLs (city before year, no country segment):
      /:city                                  city hub
      /:city/:year/briefing                   a one-day Briefing
-     /:city/:year/national-festival          the Toronto Flagship (/main-event redirects to it)
+     /:city/:year/flagship-event             the Toronto Flagship (/main-event and /national-festival redirect to it)
      …/agenda · …/speakers · …/tickets       under the event, always
 
    Lifecycle (from the event's own dates + a 7-day grace):
@@ -33,19 +33,21 @@ export const CITIES = [
 
 export const cityBySlug = (slug) => CITIES.find((c) => c.slug === String(slug || "").toLowerCase()) || null;
 
-/* The address word for each kind of event. The record's type stays "main-event"; its page is /national-festival
-   (Nov 25 2026, the owner renamed the Main Event to Flagship). /main-event still opens: it redirects. */
-export const NATIONAL_SEGMENT = "national-festival";
+/* The address word for each kind of event. The record's type stays "main-event"; its page is /flagship-event
+   (Website review, Nov 30 2026: the address says what the menu says, "Flagship Event"). The older addresses,
+   /main-event and /national-festival (Nov 25), still open: they redirect. */
+export const NATIONAL_SEGMENT = "flagship-event";
 export const OLD_NATIONAL_SEGMENT = "main-event";
 
-/** The event's public path, e.g. /toronto/2027/national-festival. */
+/** The event's public path, e.g. /toronto/2027/flagship-event. */
 export function eventPath(ev) {
   if (!ev) return "/";
   return `/${citySlugOf(ev.city)}/${ev.year}/${ev.type === "main-event" ? NATIONAL_SEGMENT : "briefing"}`;
 }
-/** "/toronto/2027/main-event/agenda" → "/toronto/2027/national-festival/agenda"; any other path unchanged. */
+/** "/toronto/2027/main-event/agenda" (or /national-festival/agenda) → "/toronto/2027/flagship-event/agenda"; any
+    other path unchanged. */
 export function currentEventPath(pathname) {
-  return String(pathname || "").replace(/^(\/[a-z-]+\/\d{4}\/)main-event(?=\/|$)/i, `$1${NATIONAL_SEGMENT}`);
+  return String(pathname || "").replace(/^(\/[a-z-]+\/\d{4}\/)(?:main-event|national-festival)(?=\/|$)/i, `$1${NATIONAL_SEGMENT}`);
 }
 export const eventTicketsPath = (ev) => `${eventPath(ev)}/tickets`;
 export const eventAgendaPath = (ev) => `${eventPath(ev)}/agenda`;
@@ -53,10 +55,10 @@ export const eventSpeakersPath = (ev) => `${eventPath(ev)}/speakers`;
 
 /** Parse /:city/:year/:type (+ optional subpage) out of a pathname. */
 export function parseEventPath(pathname) {
-  const m = String(pathname || "").match(/^\/([a-z-]+)\/(\d{4})\/(briefing|main-event|national-festival)(?:\/(agenda|speakers|partners|tickets|exhibitors|venue|faqs|exhibit|sponsor|speak|media|volunteer))?\/?$/i);
+  const m = String(pathname || "").match(/^\/([a-z-]+)\/(\d{4})\/(briefing|main-event|national-festival|flagship-event)(?:\/(agenda|speakers|partners|tickets|exhibitors|venue|faqs|exhibit|sponsor|speak|media|volunteer))?\/?$/i);
   if (!m) return null;
   // The record's type is "main-event" under either address word.
-  const type = m[3].toLowerCase() === NATIONAL_SEGMENT ? "main-event" : m[3].toLowerCase();
+  const type = m[3].toLowerCase() === "briefing" ? "briefing" : "main-event";
   return { city: m[1].toLowerCase(), year: Number(m[2]), type, sub: m[4] ? m[4].toLowerCase() : null };
 }
 
@@ -216,7 +218,7 @@ const SCOPED = `(!defined(events) || count(events) == 0 || $eventId in events[].
 
 export function fetchEventContent(eventId) {
   const sessions = client.fetch(
-    `*[_type == "session" && ${SCOPED}]{ _id, title, day, time, endTime, type, format, featured, isBreak, stage, description, speakers, moderator, image, mediaUrl, "eventIds": events[]._ref } | order(day asc, time asc)`,
+    `*[_type == "session" && ${SCOPED}]{ _id, title, day, time, endTime, type, format, pillar, featured, isBreak, stage, description, speakers, moderator, image, mediaUrl, "eventIds": events[]._ref } | order(day asc, time asc)`,
     { eventId }
   );
   const speakers = client.fetch(

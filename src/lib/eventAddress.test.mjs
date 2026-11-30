@@ -3,13 +3,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 // events.js imports the Sanity client and React; the two pure helpers are checked against the same rules here.
-const NATIONAL_SEGMENT = "national-festival";
-const currentEventPath = (pathname) => String(pathname || "").replace(/^(\/[a-z-]+\/\d{4}\/)main-event(?=\/|$)/i, `$1${NATIONAL_SEGMENT}`);
+const NATIONAL_SEGMENT = "flagship-event";
+const currentEventPath = (pathname) => String(pathname || "").replace(/^(\/[a-z-]+\/\d{4}\/)(?:main-event|national-festival)(?=\/|$)/i, `$1${NATIONAL_SEGMENT}`);
 
-test("the old address moves to the new one, keeping what follows", () => {
-  assert.equal(currentEventPath("/toronto/2027/main-event"), "/toronto/2027/national-festival");
-  assert.equal(currentEventPath("/toronto/2027/main-event/agenda"), "/toronto/2027/national-festival/agenda");
-  assert.equal(currentEventPath("/toronto/2026/main-event"), "/toronto/2026/national-festival");
+test("the old addresses move to the new one, keeping what follows", () => {
+  assert.equal(currentEventPath("/toronto/2027/main-event"), "/toronto/2027/flagship-event");
+  assert.equal(currentEventPath("/toronto/2027/main-event/agenda"), "/toronto/2027/flagship-event/agenda");
+  assert.equal(currentEventPath("/toronto/2026/main-event"), "/toronto/2026/flagship-event");
+  assert.equal(currentEventPath("/toronto/2027/national-festival"), "/toronto/2027/flagship-event");
+  assert.equal(currentEventPath("/toronto/2027/national-festival/tickets"), "/toronto/2027/flagship-event/tickets");
+  assert.equal(currentEventPath("/toronto/2027/flagship-event"), "/toronto/2027/flagship-event");
 });
 
 test("other addresses are left alone", () => {

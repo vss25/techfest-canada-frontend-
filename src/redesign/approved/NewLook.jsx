@@ -159,7 +159,7 @@ export function Newsroom({ items }) {
               {x.reach ? <> and {x.reach}</> : null}.
             </p>
           ) : null}
-          <a className="nx-press-read" href={x.url} target="_blank" rel="noopener noreferrer">Read the release →</a>
+          <a className="nx-press-read" href={x.url} target="_blank" rel="noopener noreferrer">{x.read || "Read the release →"}</a>
         </li>
       ))}
     </ul>

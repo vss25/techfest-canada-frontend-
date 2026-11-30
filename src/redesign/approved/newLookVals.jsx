@@ -7,6 +7,7 @@ import { urlFor } from "../../utils/sanity";
 import HeroBackgroundVideo from "../../components/HeroBackgroundVideo";
 import HighlightVideo from "./HighlightVideo";
 import TicketsSoon from "./TicketsSoon";
+import PartnerContact from "./PartnerContact";
 import { homeEyebrow } from "../../lib/homeLayout";
 import { SPK_MIN } from "./speakerGrid";
 import { heroStillOnly } from "../../lib/siteFiles";
@@ -49,6 +50,9 @@ const HIGHLIGHTS_2026 = {
   poster: "https://cdn.sanity.io/images/021qtoci/production/35b6532c088d403e3a9c04c743a419fbf96a6905-1599x900.jpg?w=1280&auto=format",
   title: "TTFC 2026 highlights · Toronto, October 26–27, 2026",
 };
+
+/* The home page's third row of past speakers (Nov 30 2026, the owner), by the start of their names as in Admin › Speakers. */
+const HOME_ROW3 = ["david merriby", "kulbir", "lisa lambert", "thiru", "joe greenwood"];
 
 const CITY_ORDER = ["van", "mtl", "tob", "cgy", "ott"];
 const monthOf = (when) => {
@@ -242,6 +246,17 @@ export function applyNewLook(v, self, opts) {
   }
   // The Newsroom: the real press releases (data/press.js) instead of the board's sample headlines.
   if (v.pg && v.pg.news) v.newsroom = <Newsroom items={PRESS} />;
+  // The same form at the foot of the other pages that had none: the other events' pages (Vancouver's has its own),
+  // the Toronto 2026 page, About, the Newsroom and Awards. Contact and the Exhibit / Sponsor / Speak… pages keep
+  // their own forms.
+  {
+    const evPage = (s.screen === "event" || s.screen === "agenda") && city !== "van";
+    const sitePage = s.screen === "past" || s.screen === "awards" || (s.screen === "page" && ["about", "news"].includes(s.page));
+    if (evPage) v.partnerBlock = city === "tor"
+      ? <PartnerContact v={v} phone={phone} place="the Flagship Event" at />
+      : <PartnerContact v={v} phone={phone} place={c.name || "TTFC 2027"} />;
+    else if (sitePage) v.partnerBlock = <PartnerContact v={v} phone={phone} place="TTFC 2027" at />;
+  }
   // The About page's team, from the TTFC speaker records (LiveSite.jsx useTeam).
   if (v.pg && v.pg.about) v.aboutTeam = <AboutTeam people={p.team} />;
   v.topBar = (
@@ -282,7 +297,13 @@ export function applyNewLook(v, self, opts) {
     v.homeNext = <Pillars />;
     // Past speakers: last year's (Toronto 2026). Website review (Nov 30 2026): smaller and more of them,
     // ten in two rows of five (phones: two across), so the featured names such as Evan Solomon all show.
-    const pastSpk = ((p.past2026 && p.past2026.speakers) || []).slice(0, 10);
+    // Nov 30 2026, the owner: a third row with David Merriby, Kulbir "Colin" Singh Dhillon, Lisa Lambert, Thiru
+    // Venkatachalam and Joe Greenwood; and no Keynote / Panel / Speaker label on these cards, they're all past speakers.
+    const allPast = (p.past2026 && p.past2026.speakers) || [];
+    const first = allPast.slice(0, 10);
+    const third = HOME_ROW3.map((n) => allPast.find((x) => x.name && x.name.replace(/\s+/g, " ").trim().toLowerCase().startsWith(n)))
+      .filter((x) => x && !first.includes(x));
+    const pastSpk = [...first, ...third].map((x) => ({ ...x, kind: "" }));
     const stage = pastSpk.length ? pastSpk : (spk || []).slice(0, 10);
     v.homeSpeakers = stage.length ? <OnStage alt five label="Toronto 2026" title="Past speakers" speakers={withOpen(stage)} onAll={goAllSpeakers} /> : null;
     // The home page's own picture or video (Admin › Content › Home page).
@@ -300,7 +321,9 @@ export function applyNewLook(v, self, opts) {
     // In good company: last year's partners (the owner: "old partners"); the stand-ins until those arrive.
     const logos2026 = (p.past2026 && p.past2026.logos) || [];
     v.homePartners = <PartnersStrip alt label="Partners · Toronto 2026" logos={logos2026.length ? logos2026 : ptn} onAll={v.goPartners || v.goPartnersAll} />;
-    v.homeForm = <PartnerForm onSend={sendPartner("home")} />;
+    // Vancouver's "Partner with TTFC" form (Nov 30 2026, the owner: "Replicate the partners form on Vancouver on the home
+    // page and other pages too").
+    v.homeForm = <PartnerContact v={v} phone={phone} place="TTFC 2027" at />;
   }
 
   // The Toronto 2026 page's year tabs (the owner, Nov 27 2026: "remove 2025"): there was no 2025 edition to show.

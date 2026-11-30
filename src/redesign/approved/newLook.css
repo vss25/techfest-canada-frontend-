@@ -1301,3 +1301,40 @@ html .ap-phone .ap-root footer nav a.nl-here:is(:hover, :active) {
 .ap-phone .ap-root .nx-inv-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
 .ap-phone .ap-root .nx-inv-tabs button { flex: 0 0 auto; }
 @media (max-width: 720px) { .ap-root .nx-inv-cat ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The Toronto 2026 highlight video (HighlightVideo.jsx): a play button with the length over the thumbnail, then a
+   control bar with play / pause, a labelled Mute / Unmute, seek, time and full screen. */
+.ap-root .nx-hv { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #0C091F; }
+.ap-root .nx-hv video { display: block; width: 100%; height: 100%; object-fit: cover; background: #0C091F; cursor: pointer; }
+.ap-root .nx-hv:fullscreen video { object-fit: contain; }
+.ap-root .nx-hv-big { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 0; padding: 0; color: #FFFFFF; font: inherit; cursor: pointer; background: linear-gradient(180deg, rgba(12, 9, 31, 0.05), rgba(12, 9, 31, 0.55)); }
+.ap-root .nx-hv-ring { width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #8259ED, #C5408A); box-shadow: 0 14px 40px rgba(197, 64, 138, 0.45), 0 0 0 8px rgba(255, 255, 255, 0.14); transition: transform 0.2s; }
+.ap-root .nx-hv-ring svg { margin-left: 4px; }
+.ap-root .nx-hv-big:hover .nx-hv-ring, .ap-root .nx-hv-big:focus-visible .nx-hv-ring { transform: scale(1.07); }
+.ap-root .nx-hv-cta { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 17px; font-weight: 700; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+.ap-root .nx-hv-cta small { font-size: 13px; font-weight: 500; opacity: 0.85; }
+.ap-root .nx-hv-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 6px; padding: 26px 12px 10px; color: #FFFFFF; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.7)); opacity: 1; transition: opacity 0.25s; }
+.ap-root .nx-hv.is-playing:not(:hover):not(:focus-within) .nx-hv-bar { opacity: 0; }
+.ap-root .nx-hv-bar button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 8px; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ap-root .nx-hv-bar button:hover, .ap-root .nx-hv-bar button:focus-visible { background: rgba(255, 255, 255, 0.16); }
+.ap-root .nx-hv-mute { background: rgba(255, 255, 255, 0.12) !important; }
+.ap-root .nx-hv-seek { flex: 1 1 auto; min-width: 40px; accent-color: #C5408A; height: 4px; cursor: pointer; }
+.ap-root .nx-hv-time { flex: 0 0 auto; font-size: 12px; font-variant-numeric: tabular-nums; opacity: 0.9; }
+@media (hover: none) { .ap-root .nx-hv.is-playing .nx-hv-bar { opacity: 1 !important; } }
+.ap-phone .ap-root .nx-hv-ring { width: 64px; height: 64px; }
+.ap-phone .ap-root .nx-hv-cta { font-size: 15px; }
+.ap-phone .ap-root .nx-hv-time { display: none; }
+.ap-phone .ap-root .nx-hv-mute span { display: none; }
+
+/* Newsroom (Nov 30 2026): the press releases. */
+.ap-root .nx-press { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; grid-column: 1 / -1; width: 100%; }
+.ap-root .nx-press-item { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px 24px !important; }
+.ap-root .nx-press-meta { font-size: 13px; opacity: 0.75; }
+.ap-root .nx-press-item h3 { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700; }
+.ap-root .nx-press-item h3 a { color: inherit; text-decoration: none; }
+.ap-root .nx-press-item h3 a:hover { text-decoration: underline; }
+.ap-root .nx-press-cov { margin: 0; font-size: 14px; line-height: 1.5; opacity: 0.85; }
+.ap-root .nx-press-cov a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.ap-root .nx-press-read { font-size: 14px; font-weight: 700; color: var(--nl-pink); text-decoration: none; }
+.ap-phone .ap-root .nx-press-item { padding: 16px !important; }
+.ap-phone .ap-root .nx-press-item h3 { font-size: 17px; }

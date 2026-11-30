@@ -436,10 +436,9 @@ html:not([data-site-theme="dark"]) .ap-root .nx-s:not(.nx-stage) .nx-pillar-chip
  Every page (Nov 25 2026, the owner: "keep building further all pages"): the older sections of the event,
  speakers, awards, partners, past and information pages get the same treatment as the new ones.
 ========================================================= */
-/* Section titles: a pink-to-violet rule above and a soft sheen on the words. */
-.ap-root main section h2:not(.nx-h2) { position: relative; padding-top: 18px; letter-spacing: -0.03em !important; }
-.ap-root main section h2:not(.nx-h2)::before { content: ""; position: absolute; left: 0; top: 0; width: 56px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #C5408A, #8259ED); }
-.ap-root main section [style*="text-align: center"] > h2:not(.nx-h2)::before, .ap-root main section h2[style*="text-align: center"]:not(.nx-h2)::before { left: 50%; margin-left: -28px; }
+/* Section titles: a soft sheen on the words. No rule above them (Nov 30 2026, the owner, more than once: "remove
+   these kind of lines from every section start anywhere on website"). */
+.ap-root main section h2:not(.nx-h2) { position: relative; letter-spacing: -0.03em !important; }
 html[data-site-theme="dark"] .ap-root main h2:not(.nx-h2), html[data-site-theme="dark"] .ap-root main h1 { background: linear-gradient(180deg, #FFFFFF 30%, #CFC6F2); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
 
 /* Page banners (speakers, awards, partners, information pages): stage lights and glow, like the home banner. */
@@ -1338,3 +1337,21 @@ html .ap-phone .ap-root footer nav a.nl-here:is(:hover, :active) {
 .ap-root .nx-press-read { font-size: 14px; font-weight: 700; color: var(--nl-pink); text-decoration: none; }
 .ap-phone .ap-root .nx-press-item { padding: 16px !important; }
 .ap-phone .ap-root .nx-press-item h3 { font-size: 17px; }
+
+/* Toronto 2026's partner tiles (Nov 30 2026, the owner: "the partner UX looks bad.. fill in properly in the boxes"):
+   the logos are on white, so the whole tile is white, every logo sits in the same box (contained, centred, as large
+   as it fits), and the row label sits quietly under it. */
+html .ap-root .nx-ptile, html[data-site-theme] .ap-root .nx-ptile.nx-ptile { background: #FFFFFF !important; background-color: #FFFFFF !important; border: 1px solid rgba(21, 16, 53, 0.08) !important; height: 112px !important; padding: 12px 14px 10px !important; box-sizing: border-box; justify-content: space-between !important; gap: 6px !important; overflow: hidden; }
+.ap-root .nx-ptile > span:first-child { flex: 1 1 auto; width: 100%; min-height: 0; display: flex !important; align-items: center; justify-content: center; }
+.ap-root .nx-ptile img { display: block; max-width: 88% !important; max-height: 60px !important; width: auto; height: auto; object-fit: contain; margin: 0 auto; }
+.ap-root .nx-ptile > span:last-child { flex: 0 0 auto; font-size: 11px !important; font-weight: 600; letter-spacing: 0.04em; color: #6B6880 !important; }
+.ap-phone .ap-root .nx-ptile { height: 84px !important; padding: 10px !important; display: flex !important; align-items: center; justify-content: center !important; }
+.ap-phone .ap-root .nx-ptile img { max-height: 46px !important; }
+
+/* Home banner on phones (Nov 30 2026, the owner: "the hero video on mobile phone, its cropped"): the video is wide
+   (about 2:1), so filling a tall phone screen cut off its sides (the city names). On phones the banner is now the
+   tagline, then the whole video at full width, nothing cropped; the still photo behind it goes once the video is in. */
+.ap-phone .ap-root .nl-hero:has(> .nx-tagline):has(> video) { height: auto !important; min-height: 0 !important; display: flex !important; flex-direction: column; justify-content: flex-start !important; }
+.ap-phone .ap-root .nl-hero:has(> .nx-tagline) > video { position: relative !important; inset: auto !important; order: 2; width: 100% !important; height: auto !important; object-fit: contain !important; }
+.ap-phone .ap-root .nl-hero:has(> .nx-tagline):has(> video) > img { display: none; }
+.ap-phone .ap-root .nl-hero:has(> .nx-tagline):has(> video) > .nx-tagline { order: 1; margin: 0 auto; padding: 28px 12px 18px; }

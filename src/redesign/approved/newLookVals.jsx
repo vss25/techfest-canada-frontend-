@@ -1,15 +1,17 @@
 import React from "react";
-import { AboutTeam, InvitedSection, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
+import { AboutTeam, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
 import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
 import { urlFor } from "../../utils/sanity";
 import HeroBackgroundVideo from "../../components/HeroBackgroundVideo";
+import HighlightVideo from "./HighlightVideo";
 import { homeEyebrow } from "../../lib/homeLayout";
 import { SPK_MIN } from "./speakerGrid";
 import { heroStillOnly } from "../../lib/siteFiles";
 import { EventBar, PartnerForm, TopBar } from "./SiteBars";
 import { INVITED_NOTE, VANCOUVER_2027_INVITED } from "../../data/invitedVancouver2027";
+import { PRESS } from "../../data/press";
 
 /* Fills the boards' new-look slots (tools/newlook_patch2.py) with live data. Shared by the desktop and phone
    layouts: LiveSite.jsx and LivePhone.jsx call it at the end of renderVals().
@@ -40,6 +42,13 @@ const AGENDA_NAMES = { van: "Vancouver", mtl: "Montreal", cgy: "Calgary", tob: "
 
 /* Header 1's cities (Website review, Nov 30 2026): each shows its month under its name, so the two Toronto events
    read as two ("Toronto · Jun" and the Flagship · Nov), in this order: Toronto's June briefing before Calgary's. */
+/* TTFC 2026's highlight reel (Nov 30 2026): "TFC Highlight_2.mp4", 2:30, compressed for the web and kept in Sanity. */
+const HIGHLIGHTS_2026 = {
+  src: "https://cdn.sanity.io/files/021qtoci/production/bd9cdf6c1dc41b6d7277061eda912f5a022e52e9.mp4",
+  poster: "https://cdn.sanity.io/images/021qtoci/production/35b6532c088d403e3a9c04c743a419fbf96a6905-1599x900.jpg?w=1280&auto=format",
+  title: "TTFC 2026 highlights · Toronto, October 26–27, 2026",
+};
+
 const CITY_ORDER = ["van", "mtl", "tob", "cgy", "ott"];
 const monthOf = (when) => {
   const m = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/i.exec(String(when || ""));
@@ -222,6 +231,8 @@ export function applyNewLook(v, self, opts) {
     v.evInvited = <InvitedSection groups={VANCOUVER_2027_INVITED} note={INVITED_NOTE} label="Vancouver 2027" />;
     v.evInvitedTitle = "Who's invited";
   }
+  // The Newsroom: the real press releases (data/press.js) instead of the board's sample headlines.
+  if (v.pg && v.pg.news) v.newsroom = <Newsroom items={PRESS} />;
   // The About page's team, from the TTFC speaker records (LiveSite.jsx useTeam).
   if (v.pg && v.pg.about) v.aboutTeam = <AboutTeam people={p.team} />;
   v.topBar = (
@@ -284,7 +295,17 @@ export function applyNewLook(v, self, opts) {
   }
 
   // The Toronto 2026 page's year tabs (the owner, Nov 27 2026: "remove 2025"): there was no 2025 edition to show.
-  if (Array.isArray(v.years)) v.years = v.years.filter((y) => y && y.label !== "2025");
+  // Nov 30 2026, the owner: "ensure that the tabs are relevant… currently it also has 2027, which is not sensible for the
+  // moment. Maybe after february it can be there": 2027 joins once the season's first event (Vancouver, Feb 24) is
+  // past, from March 1 2027. With one year left there is nothing to switch between, so no tabs at all.
+  const showYear = (label) => label !== "2025" && (label !== "2027" || new Date() >= new Date("2027-03-01T00:00:00-05:00"));
+  if (Array.isArray(v.years)) { v.years = v.years.filter((y) => y && showYear(y.label)); if (v.years.length < 2) v.years = []; }
+  if (Array.isArray(v.ptYears)) { v.ptYears = v.ptYears.filter((y) => y && showYear(y.label)); if (v.ptYears.length < 2) v.ptYears = []; }
+  // The Toronto 2026 page's video (Nov 30 2026): the event's own highlight reel, in place of the recap box.
+  if (s.screen === "past") {
+    v.recapPlayer = <HighlightVideo src={HIGHLIGHTS_2026.src} poster={HIGHLIGHTS_2026.poster} title={HIGHLIGHTS_2026.title} radius={phone ? 12 : 16} />;
+    v.recapCaption = HIGHLIGHTS_2026.title;
+  }
   // The Toronto 2026 page: that event's whole agenda, above its speakers.
   if (s.screen === "past" && p.pastSessions && p.pastSessions.length) {
     v.pastAgenda = <div className="nx-inpast"><DayGlance full sessions={p.pastSessions.map((r) => ({ ...r, media: mediaOf(r) }))} id={phone ? "m-agenda" : "ev-agenda"} /></div>;

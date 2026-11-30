@@ -413,6 +413,10 @@ html:not([data-site-theme="dark"]) .ap-root .nx-s:not(.nx-stage) .nx-it time { b
 .ap-root .nx-it h3 { font-size: 20px; margin-top: 8px; }
 .ap-root .nx-kind-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #FF9CD0; background: rgba(197, 64, 138, 0.16); border: 1px solid rgba(197, 64, 138, 0.4); }
 html:not([data-site-theme="dark"]) .ap-root .nx-s:not(.nx-stage) .nx-kind-chip { color: #B01E70; background: rgba(197, 64, 138, 0.08); }
+/* Website review (Nov 30 2026): the session's pillar sits in a second chip, in violet, next to its kind. */
+.ap-root .nx-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ap-root .nx-pillar-chip { color: #C9B5FF; background: rgba(130, 89, 237, 0.18); }
+html:not([data-site-theme="dark"]) .ap-root .nx-s:not(.nx-stage) .nx-pillar-chip { color: #5B32C8; background: rgba(130, 89, 237, 0.1); }
 
 /* Ticket buttons carry an arrow that nudges on hover. */
 .ap-root .nx-buy::before, .ap-root :is(button, a).p-gold::before { content: "→"; order: 2; display: inline-block; margin-left: 8px; transition: transform 0.25s; }

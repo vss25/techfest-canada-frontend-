@@ -697,7 +697,7 @@ export default function ApprovedRoute({ fallback = null }) {
   useEffect(() => {
     if (!onHome || allSessions) return undefined;
     let live = true;
-    client.fetch(`*[_type == "session" && count(events) > 0]{ _id, title, day, time, endTime, type, format, isBreak, description, speakers, moderator, image, mediaUrl, "eventIds": events[]._ref }`)
+    client.fetch(`*[_type == "session" && count(events) > 0]{ _id, title, day, time, endTime, type, format, pillar, isBreak, description, speakers, moderator, image, mediaUrl, "eventIds": events[]._ref }`)
       .then((list) => { if (live) setAllSessions(list || []); })
       .catch(() => { if (live) setAllSessions([]); });
     return () => { live = false; };

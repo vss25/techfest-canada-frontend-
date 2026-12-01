@@ -96,7 +96,7 @@ export function SoonSections({ ids, city, onPartner }) {
 export function Pillars() {
   return (
     <section className="nx-s nx-stage nx-pillars"><div className="nx-wrap">
-      <Head title="Five pillars, five sectors" />
+      <Head title="Five Pillars, Five Sectors" />
       <Suspense fallback={<PillarMatrix />}><PillarGlobe /></Suspense>
     </div></section>
   );

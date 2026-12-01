@@ -148,9 +148,24 @@ export function sendForm(name, f, extra) {
    (/vancouver/2027/briefing#agenda). The section can arrive after the page does, so it looks for it for a few
    seconds, and settles once more after late content above it has loaded. */
 let secTimer = null;
+let secLater = [];
+let secUnhook = null;
+/* The visitor's own scrolling always wins (Nov 30 2026, the owner: "there is a scroll bug that I notice
+   sometimes"): the follow-up scrolls used to fire up to 3.6 s later even after the visitor had started
+   scrolling, pulling them back to the section. Any wheel, touch, key or click now cancels what's left. */
+function stopSection() {
+  clearInterval(secTimer);
+  secLater.forEach(clearTimeout);
+  secLater = [];
+  if (secUnhook) secUnhook();
+}
+const USER_MOVES = ["wheel", "touchstart", "keydown", "pointerdown"];
 export function scrollToSection(name) {
   if (typeof document === "undefined" || !/^[a-z]+$/.test(String(name || ""))) return;
-  clearInterval(secTimer);
+  stopSection();
+  const mine = () => stopSection();
+  USER_MOVES.forEach((t) => window.addEventListener(t, mine, { capture: true, passive: true }));
+  secUnhook = () => { USER_MOVES.forEach((t) => window.removeEventListener(t, mine, { capture: true })); secUnhook = null; };
   let tries = 0;
   const find = () => document.getElementById(`ev-${name}`) || document.getElementById(`m-${name}`);
   secTimer = setInterval(() => {
@@ -158,10 +173,13 @@ export function scrollToSection(name) {
     tries += 1;
     if (!el && tries < 40) return;
     clearInterval(secTimer);
-    if (!el) return;
+    if (!el) { stopSection(); return; }
     el.scrollIntoView({ behavior: "smooth", block: "start" });
-    // Twice more: content above the section (a hundred speaker photos, say) can still be arriving.
-    [900, 2200, 3600].forEach((ms) => setTimeout(() => { const again = find(); if (again) again.scrollIntoView({ behavior: "smooth", block: "start" }); }, ms));
+    // Twice more, only if the section has moved: content above it (a hundred speaker photos, say) can still be
+    // arriving. Skipped once the visitor scrolls (see above).
+    const settle = () => { const again = find(); if (again && Math.abs(again.getBoundingClientRect().top) > 120) again.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    secLater = [900, 2200].map((ms) => setTimeout(settle, ms));
+    secLater.push(setTimeout(() => { settle(); stopSection(); }, 3600));
   }, 150);
 }
 

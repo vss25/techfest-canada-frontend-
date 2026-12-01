@@ -1,4 +1,4 @@
-/* Who's invited to The City Briefing - Vancouver (Feb 24, 2027), from the Vancouver prospectus ("TTFC City Briefing -
+/* Who's invited to The City Briefing - Vancouver (March 29, 2027; was Feb 24), from the Vancouver prospectus ("TTFC City Briefing -
    Vancouver", pages 5-12, Nov 30 2026). Website review: "Instead of Partners to be announced, say Who's invited, and put all
    the logos from the Vancouver prospectus". Logos are cut from the prospectus (public/invited/vancouver-2027/); an entry
    without one is shown by name, as the prospectus does. The prospectus's own note goes with it (INVITED_NOTE).

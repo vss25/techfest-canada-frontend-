@@ -59,7 +59,7 @@ class ApprovedSiteLogic extends React.Component {
   renderVals() {
     const s = this.state;
     const CITIES = this.dataFor("CITIES", {
-      van: { id: 'van', format: 'One day · 8 sessions', name: 'Vancouver', kind: 'City Briefing', theme: 'Energy & Critical Infrastructure', blurb: 'One day on energy and critical infrastructure: 150 senior delegates from utilities, LNG, mining, ports and data centres, with the technology, capital and government leaders building BC\u2019s energy corridor.', month: 'Feb', date: 'February 2027', img: '/approved/c6f3d54b28c1c413ecf0d528540d5406.jpg', posD: 'center 20%', credit: 'Kyle Pearce, CC BY-SA 2.0' },
+      van: { id: 'van', format: 'One day · 8 sessions', name: 'Vancouver', kind: 'City Briefing', theme: 'Energy & Critical Infrastructure', blurb: 'One day on energy and critical infrastructure: 150 senior delegates from utilities, LNG, mining, ports and data centres, with the technology, capital and government leaders building BC\u2019s energy corridor.', month: 'Mar', date: 'March 2027', img: '/approved/c6f3d54b28c1c413ecf0d528540d5406.jpg', posD: 'center 20%', credit: 'Kyle Pearce, CC BY-SA 2.0' },
       mtl: { id: 'mtl', format: 'One-day briefing', theme: 'Theme announced soon', blurb: 'One day of talks, panels and curated meetings for Montreal\u2019s technology buyers, builders and policymakers.', name: 'Montreal', kind: 'City Briefing', month: 'Apr', date: 'April 2027', img: '/approved/f689a3c9d0890b7c08834cc8098de289.jpg', posD: 'center 40%', credit: 'Taxiarchos228, CC BY 3.0' },
       cgy: { id: 'cgy', format: 'One-day briefing', theme: 'Theme announced soon', blurb: 'One day of talks, panels and curated meetings for Calgary\u2019s technology buyers, builders and policymakers.', name: 'Calgary', kind: 'City Briefing', month: 'Jun', date: 'June 2027', img: '/approved/4c75d8f380ccff576f7c98e501b381b7.jpg', posD: 'center 55%', credit: 'Bernard Spragg, CC0' },
       tob: { id: 'tob', format: 'One-day briefing', theme: 'Theme announced soon', blurb: 'One day of talks, panels and curated meetings for Toronto\u2019s technology buyers, builders and policymakers.', name: 'Toronto', kind: 'City Briefing', month: 'Jun', date: 'June 2027', img: '/approved/200cf0a75b2f2ed477a7de9197eeb9f0.jpg', posD: 'center 60%', credit: 'Benson Kua, CC BY-SA 2.0' },
@@ -148,7 +148,7 @@ class ApprovedSiteLogic extends React.Component {
     const maxSlide = sessionsData.length - 3;
     const tabNames = ['Overview', 'Agenda', 'Speakers', 'Venue'];
     const cities = [
-      { label: 'Vancouver · City Briefing', month: 'Feb', cur: true },
+      { label: 'Vancouver · City Briefing', month: 'Mar', cur: true },
       { label: 'Montreal · City Briefing', month: 'Apr' },
       { label: 'Calgary · City Briefing', month: 'Jun' },
       { label: 'Toronto · Flagship', month: 'Oct' }

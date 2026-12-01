@@ -328,9 +328,9 @@ export function applyNewLook(v, self, opts) {
 
   // The Toronto 2026 page's year tabs (the owner, Nov 27 2026: "remove 2025"): there was no 2025 edition to show.
   // Nov 30 2026, the owner: "ensure that the tabs are relevant… currently it also has 2027, which is not sensible for the
-  // moment. Maybe after february it can be there": 2027 joins once the season's first event (Vancouver, Feb 24) is
-  // past, from March 1 2027. With one year left there is nothing to switch between, so no tabs at all.
-  const showYear = (label) => label !== "2025" && (label !== "2027" || new Date() >= new Date("2027-03-01T00:00:00-05:00"));
+  // moment. Maybe after february it can be there": 2027 joins once the season's first event (Vancouver, March 29 since
+  // Dec 1 2026) is past, from March 30 2027. With one year left there is nothing to switch between, so no tabs at all.
+  const showYear = (label) => label !== "2025" && (label !== "2027" || new Date() >= new Date("2027-03-30T00:00:00-04:00"));
   if (Array.isArray(v.years)) { v.years = v.years.filter((y) => y && showYear(y.label)); if (v.years.length < 2) v.years = []; }
   if (Array.isArray(v.ptYears)) { v.ptYears = v.ptYears.filter((y) => y && showYear(y.label)); if (v.ptYears.length < 2) v.ptYears = []; }
   // The Toronto 2026 page's video (Nov 30 2026): the event's own highlight reel, in place of the recap box.
@@ -478,8 +478,10 @@ export function applyNewLook(v, self, opts) {
   // no photo of its own gets no stand-in photo behind the video while it loads. Visitors who never get the video
   // (data saver, reduced motion) keep the stand-in, so they are not left with an empty banner.
   if (s.screen === "home" || s.screen === "event") {
-    const ownPic = s.screen === "home" ? !!((p.homeOwn && p.homeOwn.img) || c.ownPhoto) : !!c.ownPhoto;
-    const bare = p.heroWait || (!!v.heroVideo && !ownPic && !heroStillOnly({ anyDevice: true }));
+    // Dec 1 2026, the owner: the home page no longer borrows the promoted event's photo (it was the Toronto flagship's)
+    // while its video loads: the banner stays plain until the video plays, unless Admin › Home page has a picture of its own.
+    const ownPic = s.screen === "home" ? !!(p.homeOwn && p.homeOwn.img) : !!c.ownPhoto;
+    const bare = p.heroWait || (s.screen === "home" ? !ownPic : (!!v.heroVideo && !ownPic && !heroStillOnly({ anyDevice: true })));
     if (bare) {
       if (v.c) v.c = { ...v.c, img: BLANK };
       if (s.screen === "home") {

@@ -1130,6 +1130,9 @@ html .ap-phone .ap-root footer nav a.nl-here:is(:hover, :active) {
 .ap-root header.nl-head2 { top: 60px !important; z-index: 20 !important; background: rgba(18, 13, 44, 0.9) !important; }
 .ap-root header.nl-head2-off { display: none !important; }
 .ap-root header.nl-head2 > div { padding-top: 0 !important; padding-bottom: 0 !important; min-height: 46px; gap: 6px 26px !important; }
+/* Header 2 lines up with header 1 (the owner, Nov 30 2026): same 1280px box, border-box, and the same side padding at each width. */
+.ap-root header.nl-head2 > div { box-sizing: border-box; max-width: 1280px; padding-left: 32px !important; padding-right: 32px !important; }
+@media (max-width: 1180px) { .ap-root header.nl-head2 > div { padding-left: 20px !important; padding-right: 20px !important; } }
 .ap-root header.nl-head2 > div > a:first-child,
 .ap-root header.nl-head2 > div > div:nth-of-type(1),
 .ap-root header.nl-head2 > div > div:last-child { display: none !important; }

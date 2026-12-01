@@ -1411,3 +1411,10 @@ html .ap-root .nx-ptile, html[data-site-theme] .ap-root .nx-ptile.nx-ptile { bac
 /* The ticket drawer / sheet's close button stays visible on the dark panel (Nov 30 2026). */
 .ap-root :is(.p-drawer, .m-sheet):has(.nx-tsoon) button[aria-label="Close tickets"], .ap-root .m-sheet:has(.nx-tsoon) button[aria-label="Close"] { border-color: rgba(255, 255, 255, 0.3) !important; background: rgba(255, 255, 255, 0.08) !important; }
 .ap-root :is(.p-drawer, .m-sheet):has(.nx-tsoon) button[aria-label="Close tickets"] path, .ap-root .m-sheet:has(.nx-tsoon) button[aria-label="Close"] path { stroke: #FFFFFF !important; }
+
+/* Scrolling (Nov 30 2026, the owner: "there is a scroll bug that I notice sometimes"). On a phone the page scrolls
+   inside the frame (.m-scroll), and the menu, the tickets panel and the drawers scroll inside themselves. A swipe
+   that reached their top or bottom was handed on to the page behind, so on an iPhone the screen bounced or the
+   next swipe seemed stuck. Each now keeps its own swipes. */
+.ap-phone .m-scroll, .ap-phone .m-menu, .ap-root .nx-tsoon, .ap-root .p-drawer { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+html:has(.ap-phone), html:has(.ap-phone) body { overscroll-behavior: none; }

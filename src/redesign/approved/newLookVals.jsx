@@ -73,7 +73,7 @@ function weekdayOf(ymd) {
 const CONTACT_TOPICS = {
   general: { label: "General", inbox: "enquire@thetechfestival.com", form: "inquiry" },
   sales: { label: "Sponsorship and exhibiting", inbox: "sales@thetechfestival.com", form: "partnership" },
-  media: { label: "Media", inbox: "enquire@thetechfestival.com", form: "inquiry" },
+  media: { label: "Media", inbox: "marcom@thetechfestival.com", form: "inquiry" },   // backend sends Media to marcom@ too
   tickets: { label: "Tickets", inbox: "enquire@thetechfestival.com", form: "inquiry" },
 };
 

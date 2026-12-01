@@ -5,7 +5,7 @@
 
    The organiser: "for stay updated page, remove the programme type,
    and 5*5. Put canada's map and show cities to show the journey.
-   Also, the 5 briefing are in this order February - Vancouver,
+   Also, the 5 briefing are in this order March - Vancouver (February until Dec 1 2026),
    April - Montreal, June - Calgary/Toronto, September - Ottawa,
    November - Toronto. Briefings would pick a sector and tech pillar
    and would be very focused. The briefing will be updated later.
@@ -74,7 +74,7 @@ export const blankStop = (city = "Toronto", month = "", kind = "briefing") => ({
 
 /** The organiser's journey: five one-day briefings, then the festival in Toronto (the backend's DEFAULT_JOURNEY). */
 export const DEFAULT_JOURNEY = Object.freeze([
-  blankStop("Vancouver", "February 2027"),
+  blankStop("Vancouver", "March 2027"),
   blankStop("Montreal", "April 2027"),
   blankStop("Calgary", "June 2027"),
   blankStop("Toronto", "June 2027"),

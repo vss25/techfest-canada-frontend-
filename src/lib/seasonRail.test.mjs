@@ -29,6 +29,6 @@ test("an event that has ended is done and the next one moves on", () => {
 
 test("no records: the design's months, Vancouver next", () => {
   const s = seasonStops({}, "2026-11-25");
-  assert.equal(s[1].when, "Feb 2027 · Next");
+  assert.equal(s[1].when, "Mar 2027 · Next");
   assert.equal(s[3].when, "Jun 2027");
 });

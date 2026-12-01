@@ -15,7 +15,7 @@ export const HOME_DEFAULTS = {
   secondaryCtaLabel: "Partner with us",
   secondaryCtaUrl: "/sponsor",
   eventsHeading: "2027 events",
-  eventsText: "Six events across the country. Vancouver opens the season in February.",
+  eventsText: "Six events across the country. Vancouver opens the season in March.",
   highlightsHeading: "Toronto 2026, in numbers",
   highlightsText: "Two days at The Westin Harbour Castle with the people building, buying and regulating Canadian technology.",
   stats: [

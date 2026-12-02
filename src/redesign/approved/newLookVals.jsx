@@ -1,5 +1,5 @@
 import React from "react";
-import { AboutTeam, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
+import { AboutTeam, ExhibitSoon, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
 import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, post, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
@@ -14,6 +14,7 @@ import { heroStillOnly } from "../../lib/siteFiles";
 import { EventBar, PartnerForm, TopBar } from "./SiteBars";
 import { INVITED_NOTE, VANCOUVER_2027_INVITED } from "../../data/invitedVancouver2027";
 import { PRESS } from "../../data/press";
+import { QRCodeSVG } from "qrcode.react";
 
 /* Fills the boards' new-look slots (tools/newlook_patch2.py) with live data. Shared by the desktop and phone
    layouts: LiveSite.jsx and LivePhone.jsx call it at the end of renderVals().
@@ -285,6 +286,14 @@ export function applyNewLook(v, self, opts) {
     );
   }
 
+  // The app page (Dec 1 2026, the owner: "No app screenshot"): the board's placeholders become the app's real Schedule
+  // screen (demo mode, Toronto 2026's agenda) and, on computers, a QR code that sends a phone to its own store (/get-app).
+  if (v.pg && v.pg.app) {
+    v.appShot = <img src="/approved/app-schedule.webp" alt="The TTFC app's Schedule screen: the day's sessions with times, rooms and speakers" width={600} height={1298} loading="lazy" decoding="async"
+      style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top", borderRadius: phone ? 24 : 30, display: "block" }} />;
+    v.appQr = <QRCodeSVG value="https://www.thetechfestival.com/get-app?from=website" size={104} level="M" bgColor="#FFFFFF" fgColor="#151035" role="img" aria-label="QR code: get the TTFC app on your phone" />;
+  }
+
   // Home (Nov 27 2026, the owner's list): the banner's video with Meet | Build | Scale and nothing else, the
   // timeline, In good company (last year's partners), the 5 × 5, past speakers, the partnership form, Last year
   // in numbers. "Decouple Home page linkage to any event page": no event's title, tickets or agenda on it.
@@ -328,9 +337,9 @@ export function applyNewLook(v, self, opts) {
 
   // The Toronto 2026 page's year tabs (the owner, Nov 27 2026: "remove 2025"): there was no 2025 edition to show.
   // Nov 30 2026, the owner: "ensure that the tabs are relevant… currently it also has 2027, which is not sensible for the
-  // moment. Maybe after february it can be there": 2027 joins once the season's first event (Vancouver, Feb 24) is
-  // past, from March 1 2027. With one year left there is nothing to switch between, so no tabs at all.
-  const showYear = (label) => label !== "2025" && (label !== "2027" || new Date() >= new Date("2027-03-01T00:00:00-05:00"));
+  // moment. Maybe after february it can be there": 2027 joins once the season's first event (Vancouver, March 29 since
+  // Dec 1 2026) is past, from March 30 2027. With one year left there is nothing to switch between, so no tabs at all.
+  const showYear = (label) => label !== "2025" && (label !== "2027" || new Date() >= new Date("2027-03-30T00:00:00-04:00"));
   if (Array.isArray(v.years)) { v.years = v.years.filter((y) => y && showYear(y.label)); if (v.years.length < 2) v.years = []; }
   if (Array.isArray(v.ptYears)) { v.ptYears = v.ptYears.filter((y) => y && showYear(y.label)); if (v.ptYears.length < 2) v.ptYears = []; }
   // The Toronto 2026 page's video (Nov 30 2026): the event's own highlight reel, in place of the recap box.
@@ -382,6 +391,8 @@ export function applyNewLook(v, self, opts) {
   // send it after the person has provided the details"). The packages comparison is gone from the Sponsor page,
   // the Partners page and every event page; the Sponsor page asks for the visitor's details instead.
   if (v.pg && v.pg.partner) v.sponsorCompare = <PartnerForm onSend={sendPartner("sponsor page")} />;
+  // Every event's Exhibit page is "coming soon" until exhibiting is finalised (Dec 1 2026, the owner).
+  if (v.pg && v.pg.exhibit) v.exhibitSoon = <ExhibitSoon city={c.name || "this event"} />;
   // An event's Exhibitors page asks would-be exhibitors to get in touch (the owner, Nov 27 2026: "provide contact
   // us form for exhibitor page. The exhibitor page should be linked to an event"). The enquiry names the event.
   if (v.pg && v.pg.exhibitors && s.city) {
@@ -478,8 +489,10 @@ export function applyNewLook(v, self, opts) {
   // no photo of its own gets no stand-in photo behind the video while it loads. Visitors who never get the video
   // (data saver, reduced motion) keep the stand-in, so they are not left with an empty banner.
   if (s.screen === "home" || s.screen === "event") {
-    const ownPic = s.screen === "home" ? !!((p.homeOwn && p.homeOwn.img) || c.ownPhoto) : !!c.ownPhoto;
-    const bare = p.heroWait || (!!v.heroVideo && !ownPic && !heroStillOnly({ anyDevice: true }));
+    // Dec 1 2026, the owner: the home page no longer borrows the promoted event's photo (it was the Toronto flagship's)
+    // while its video loads: the banner stays plain until the video plays, unless Admin › Home page has a picture of its own.
+    const ownPic = s.screen === "home" ? !!(p.homeOwn && p.homeOwn.img) : !!c.ownPhoto;
+    const bare = p.heroWait || (s.screen === "home" ? !ownPic : (!!v.heroVideo && !ownPic && !heroStillOnly({ anyDevice: true })));
     if (bare) {
       if (v.c) v.c = { ...v.c, img: BLANK };
       if (s.screen === "home") {

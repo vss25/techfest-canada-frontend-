@@ -11,7 +11,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /* The 2027 season, for the "tell me about" picker (website feedback, Nov 30 2026: "Add a city picker to your Notify me
    forms"). Keys are the CMS event keys the Stay updated list stores. */
 export const SEASON_2027 = [
-  { id: "van", key: "ttfc-2027-vancouver-briefing", label: "Vancouver", when: "Feb" },
+  { id: "van", key: "ttfc-2027-vancouver-briefing", label: "Vancouver", when: "Mar" },
   { id: "mtl", key: "ttfc-2027-montreal-briefing", label: "Montreal", when: "Apr" },
   { id: "tob", key: "ttfc-2027-toronto-briefing", label: "Toronto Briefing", when: "Jun" },
   { id: "cgy", key: "ttfc-2027-calgary-briefing", label: "Calgary", when: "Jun" },

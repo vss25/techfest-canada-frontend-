@@ -663,7 +663,7 @@ export default function ApprovedRoute({ fallback = null }) {
   const [homeDoc, setHomeDoc] = useState(null);
   useEffect(() => {
     let live = true;
-    client.fetch(`*[_id == "homePage"][0]{ "heroEvent": heroEvent._ref, sections[]{ key, on }, heroEyebrow, heroHeadline, heroText, heroImage, heroVideoUrl, highlightPhotos, highlightCount, "speakers": featuredSpeakers[]->{ _id, name, title, company, speakerType, image } }`)
+    client.fetch(`*[_id == "homePage"][0]{ "heroEvent": heroEvent._ref, sections[]{ key, on }, heroEyebrow, heroHeadline, heroText, heroImage, heroVideoUrl, heroVideoMobileUrl, highlightPhotos, highlightCount, "speakers": featuredSpeakers[]->{ _id, name, title, company, speakerType, image } }`)
       .then((d) => { if (live) setHomeDoc(d || {}); })
       .catch(() => { if (live) setHomeDoc({}); });
     return () => { live = false; };
@@ -688,6 +688,7 @@ export default function ApprovedRoute({ fallback = null }) {
       eyebrow: String(d.heroEyebrow || "").trim(), title: String(d.heroHeadline || "").trim(), blurb: String(d.heroText || "").trim(),
       img: d.heroImage && d.heroImage.asset ? urlFor(d.heroImage).width(2000).quality(78).auto("format").url() : "",
       video: heroVideoSrc(d.heroVideoUrl),
+      videoMobile: heroVideoSrc(d.heroVideoMobileUrl),   // the portrait cut for phones (Dec 2 2026)
       // Last year's highlight pictures chosen in Admin › Home page, and how many the home page shows (Nov 26 2026).
       photos: (Array.isArray(d.highlightPhotos) ? d.highlightPhotos : []).filter((ph) => ph && ph.asset)
         .map((ph) => ({ src: urlFor(ph).width(1400).quality(78).auto("format").url(), alt: String(ph.alt || "") })),

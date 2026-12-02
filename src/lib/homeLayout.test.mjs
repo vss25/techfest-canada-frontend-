@@ -3,28 +3,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { HOME_SECTIONS, editorRows, homeCityFor, homeEyebrow, homeOrder } from "./homeLayout.js";
 
-test("nothing saved = the design's order, everything shown", () => {
-  assert.deepEqual(homeOrder(undefined), HOME_SECTIONS);
-  assert.deepEqual(homeOrder([]), HOME_SECTIONS);
+test("nothing saved = the page as it is now, the timeline hidden", () => {
+  assert.deepEqual(homeOrder(undefined), ["highlights", "partners", "next", "speakers", "form"]);
+  assert.deepEqual(homeOrder([]), ["highlights", "partners", "next", "speakers", "form"]);
 });
 
-test("saved order wins, hidden ones are left out, missing ones go last", () => {
-  assert.deepEqual(homeOrder([{ key: "highlights" }, { key: "season", on: false }, { key: "agenda" }]), ["highlights", "form", "partners", "next", "speakers", "agenda"]);
-  assert.deepEqual(homeOrder([{ key: "nope" }, { key: "form" }, { key: "form", on: false }]), ["season", "partners", "next", "speakers", "agenda", "highlights", "form"]);
+test("saved order wins, hidden ones are left out, missing ones go in their place", () => {
+  assert.deepEqual(homeOrder([{ key: "speakers" }, { key: "highlights", on: false }, { key: "season" }]), ["speakers", "form", "partners", "next", "season"]);
+  assert.deepEqual(homeOrder([{ key: "nope" }, { key: "form" }, { key: "form", on: false }]), ["highlights", "partners", "next", "speakers", "form"]);
 });
 
-test("a list saved before the new sections existed gets them in their place", () => {
-  const old = [{ key: "season" }, { key: "agenda" }, { key: "highlights" }, { key: "form" }];
-  assert.deepEqual(homeOrder(old), HOME_SECTIONS);
-  assert.deepEqual(homeOrder([{ key: "form" }, { key: "season" }, { key: "agenda", on: false }, { key: "highlights" }]),
-    ["form", "season", "partners", "next", "speakers", "highlights"]);
+test("a saved agenda row is ignored, the timeline stays as saved", () => {
+  const old = [{ key: "season", on: true }, { key: "partners" }, { key: "next" }, { key: "speakers" }, { key: "agenda" }, { key: "highlights" }, { key: "form" }];
+  assert.deepEqual(homeOrder(old), ["season", "partners", "next", "speakers", "highlights", "form"]);
 });
 
-test("the editor lists every section once", () => {
+test("the editor lists every section once, a new one hidden if it starts hidden", () => {
   assert.deepEqual(editorRows([{ key: "form", on: false }]), [
-    { key: "season", on: true }, { key: "partners", on: true }, { key: "next", on: true }, { key: "speakers", on: true },
-    { key: "agenda", on: true }, { key: "highlights", on: true }, { key: "form", on: false },
+    { key: "highlights", on: true }, { key: "partners", on: true }, { key: "next", on: true }, { key: "speakers", on: true },
+    { key: "form", on: false }, { key: "season", on: false },
   ]);
+  assert.equal(HOME_SECTIONS.includes("agenda"), false);
 });
 
 test("the top of the page: pinned event, else the next one, else Vancouver", () => {

@@ -4,6 +4,7 @@
    A change is one row of the "siteCopy" document (backend services/cmsSchema.js):
      texts: [{ match, page?, text }]        match = the built-in wording, spaces squashed
      media: [{ match, page?, url, alt? }]   match = the built-in file's address (mediaKey)
+     links: [{ match, page?, url }]         match = the link's built-in address (linkKey), Dec 1 2026
    `page` empty = everywhere that text or file appears; otherwise only on that address. */
 
 /** Text as it's compared: runs of spaces and line breaks become one space, ends trimmed. */
@@ -29,12 +30,34 @@ export function mediaKey(url, origin) {
   } catch { return ""; }
 }
 
+/** A link's address as rows store it: exactly as written in the page (mailto:, tel:, /path, https://…), spaces trimmed;
+    "" for links that go nowhere ("#…", javascript:). */
+export function linkKey(href) {
+  const raw = String(href || "").trim();
+  if (!raw || raw.startsWith("#") || /^(javascript|data|blob):/i.test(raw)) return "";
+  return raw.slice(0, 1000);
+}
+
+/** Where a link may be sent: https://…, mailto:…, tel:… or a page of the site ("/contact"). Same rule as the backend. */
+export function okHref(u) {
+  const s = String(u || "").trim();
+  if (!s || s.length > 1000 || /[\s"'<>\\]/.test(s)) return false;
+  if (/^\/(?!\/)/.test(s)) return true;
+  if (/^mailto:[^@]+@[^@]+\.[^@]+$/i.test(s) || /^tel:\+?[0-9().-]{5,30}$/i.test(s)) return true;
+  try { return new URL(s).protocol === "https:"; } catch { return false; }
+}
+
 const ruleKey = (page, match) => `${page || ""}\n${match}`;
 
 /** Rows → lookup tables. Rows without a match or a value are ignored. */
 export function indexRules(doc) {
   const texts = new Map();
   const media = new Map();
+  const links = new Map();
+  for (const r of (doc && doc.links) || []) {
+    const match = String((r && r.match) || "").trim();
+    if (match && okHref(r.url)) links.set(ruleKey(r.page, match), String(r.url).trim());
+  }
   for (const r of (doc && doc.texts) || []) {
     const match = squash(r && r.match);
     if (match && r.text) texts.set(ruleKey(r.page, match), String(r.text));
@@ -43,7 +66,7 @@ export function indexRules(doc) {
     const match = String((r && r.match) || "").trim();
     if (match && /^https:\/\//i.test(String(r.url || ""))) media.set(ruleKey(r.page, match), { url: String(r.url), alt: r.alt ? String(r.alt) : "" });
   }
-  return { texts, media, size: texts.size + media.size };
+  return { texts, media, links, size: texts.size + media.size + links.size };
 }
 
 /** The change for this text (or file) on this page: the page's own row first, then the everywhere row. */
@@ -116,4 +139,5 @@ export function applyDiff(rows, diff) {
 /** Rows as the server keeps them (no Sanity bookkeeping), for comparing and sending. */
 export const plainRows = (rows, kind) => (rows || []).map((r) => (kind === "media"
   ? { match: r.match, ...(r.page ? { page: r.page } : {}), url: r.url, ...(r.alt ? { alt: r.alt } : {}) }
+  : kind === "links" ? { match: r.match, ...(r.page ? { page: r.page } : {}), url: r.url }
   : { match: r.match, ...(r.page ? { page: r.page } : {}), text: r.text }));

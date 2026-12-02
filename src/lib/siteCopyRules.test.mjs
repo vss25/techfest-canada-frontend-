@@ -68,3 +68,22 @@ test("hashes are stable unsigned numbers", () => {
   assert.notEqual(hashText("Get tickets"), hashText("Get ticket"));
   assert.ok(hashText("é") >= 0);
 });
+
+test("links (Dec 1 2026): rows for where a link goes, only to safe addresses", async () => {
+  const { indexRules, linkKey, okHref, lookup, plainRows } = await import("./siteCopyRules.js");
+  assert.equal(linkKey(" mailto:enquire@thetechfestival.com "), "mailto:enquire@thetechfestival.com");
+  assert.equal(linkKey("#top"), "");
+  assert.equal(linkKey("javascript:void(0)"), "");
+  for (const ok of ["/contact", "https://x.com", "mailto:a@b.co", "tel:+14165550100"]) assert.ok(okHref(ok), ok);
+  for (const bad of ["//evil.com", "http://x.com", "javascript:alert(1)", "mailto:nope"]) assert.ok(!okHref(bad), bad);
+  const r = indexRules({ links: [
+    { match: "mailto:enquire@thetechfestival.com", url: "mailto:marcom@thetechfestival.com" },
+    { match: "/tickets", page: "/contact", url: "/vancouver/2027/briefing/tickets" },
+    { match: "/x", url: "javascript:alert(1)" },
+  ] });
+  assert.equal(r.links.size, 2);
+  assert.equal(lookup(r.links, "/about", "mailto:enquire@thetechfestival.com"), "mailto:marcom@thetechfestival.com");
+  assert.equal(lookup(r.links, "/about", "/tickets"), undefined);
+  assert.equal(lookup(r.links, "/contact", "/tickets"), "/vancouver/2027/briefing/tickets");
+  assert.deepEqual(plainRows([{ _key: "k", match: "/a", url: "/b", page: "/p" }], "links"), [{ match: "/a", page: "/p", url: "/b" }]);
+});

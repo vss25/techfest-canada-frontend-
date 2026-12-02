@@ -14,6 +14,7 @@ import { heroStillOnly } from "../../lib/siteFiles";
 import { EventBar, PartnerForm, TopBar } from "./SiteBars";
 import { INVITED_NOTE, VANCOUVER_2027_INVITED } from "../../data/invitedVancouver2027";
 import { PRESS } from "../../data/press";
+import { QRCodeSVG } from "qrcode.react";
 
 /* Fills the boards' new-look slots (tools/newlook_patch2.py) with live data. Shared by the desktop and phone
    layouts: LiveSite.jsx and LivePhone.jsx call it at the end of renderVals().
@@ -283,6 +284,14 @@ export function applyNewLook(v, self, opts) {
           { label: "Partners", go: toSec("partners") },
         ]} />
     );
+  }
+
+  // The app page (Dec 1 2026, the owner: "No app screenshot"): the board's placeholders become the app's real Schedule
+  // screen (demo mode, Toronto 2026's agenda) and, on computers, a QR code that sends a phone to its own store (/get-app).
+  if (v.pg && v.pg.app) {
+    v.appShot = <img src="/approved/app-schedule.webp" alt="The TTFC app's Schedule screen: the day's sessions with times, rooms and speakers" width={600} height={1298} loading="lazy" decoding="async"
+      style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top", borderRadius: phone ? 24 : 30, display: "block" }} />;
+    v.appQr = <QRCodeSVG value="https://www.thetechfestival.com/get-app?from=website" size={104} level="M" bgColor="#FFFFFF" fgColor="#151035" role="img" aria-label="QR code: get the TTFC app on your phone" />;
   }
 
   // Home (Nov 27 2026, the owner's list): the banner's video with Meet | Build | Scale and nothing else, the

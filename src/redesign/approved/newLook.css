@@ -1418,3 +1418,11 @@ html .ap-root .nx-ptile, html[data-site-theme] .ap-root .nx-ptile.nx-ptile { bac
    next swipe seemed stuck. Each now keeps its own swipes. */
 .ap-phone .m-scroll, .ap-phone .m-menu, .ap-root .nx-tsoon, .ap-root .p-drawer { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 html:has(.ap-phone), html:has(.ap-phone) body { overscroll-behavior: none; }
+
+/* Dec 1 2026, the owner ("Left - right movement on mobile view", the Flagship agenda on an iPhone): cards come in
+   tilted and scaled (the reveal above), and for that moment their corners reach past the screen's edge. iPhone Safari
+   then lets the page be dragged sideways and leaves it there. The phone page only ever scrolls up and down; rows that
+   scroll sideways on purpose (the menu bar, the season rail, logo rows, tabs) scroll inside themselves as before. */
+.ap-phone, .ap-phone .m-scroll { overflow-x: hidden; overscroll-behavior-x: none; }
+.ap-phone .ap-root main { overflow-x: clip; }
+html:has(.ap-phone), html:has(.ap-phone) body { overflow-x: hidden; }

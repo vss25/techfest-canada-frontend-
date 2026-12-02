@@ -77,6 +77,13 @@ const CONTACT_TOPICS = {
   tickets: { label: "Tickets", inbox: "enquire@thetechfestival.com", form: "inquiry" },
 };
 
+/** The agenda's heading (Dec 2 2026, agenda.jpg): "Vancouver 2027", the date pill and the local time zone. */
+const CITY_TZ = { van: "PT", cgy: "MT", mtl: "ET", tob: "ET", ott: "ET", tor: "ET" };
+function agendaHead(city, c) {
+  const yr = (CITY_EVENT[city] && CITY_EVENT[city].year) || "";
+  return { eyebrow: [c && c.name, yr].filter(Boolean).join(" "), date: (c && c.date) || "", tz: CITY_TZ[city] || "" };
+}
+
 export function applyNewLook(v, self, opts) {
   const { phone } = opts;
   let { openTix } = opts;
@@ -356,7 +363,7 @@ export function applyNewLook(v, self, opts) {
   }
   // The Toronto 2026 page: that event's whole agenda, above its speakers.
   if (s.screen === "past" && p.pastSessions && p.pastSessions.length) {
-    v.pastAgenda = <div className="nx-inpast"><DayGlance full sessions={p.pastSessions.map((r) => ({ ...r, media: mediaOf(r) }))} id={phone ? "m-agenda" : "ev-agenda"} /></div>;
+    v.pastAgenda = <div className="nx-inpast"><DayGlance full sessions={p.pastSessions.map((r) => ({ ...r, media: mediaOf(r) }))} id={phone ? "m-agenda" : "ev-agenda"} head={{ eyebrow: "Toronto 2026", tz: "ET" }} /></div>;
   }
 
   // An event's page is the full page once it has an agenda or confirmed speakers of its own; until then it is the
@@ -376,7 +383,7 @@ export function applyNewLook(v, self, opts) {
     // so this strip shows it once, as text with the weekday, beside the same kind of icon as the other facts.
     if (c.startDate) { const wd = weekdayOf(c.startDate), wd2 = c.endDate && c.endDate > c.startDate ? weekdayOf(c.endDate) : ""; const days = wd2 && wd2 !== wd ? `${wd}–${wd2}` : wd; if (days && c.date && !String(c.date).startsWith(wd)) v.c = { ...v.c, date: `${days}, ${c.date}` }; }
     // One page per event (the owner, Nov 27 2026): the whole agenda and every speaker of this event are here.
-    if (hasAgenda) v.dayGlance = <DayGlance alt full sessions={rows} id={phone ? "m-agenda" : "ev-agenda"} />;
+    if (hasAgenda) v.dayGlance = <DayGlance alt full sessions={rows} id={phone ? "m-agenda" : "ev-agenda"} head={agendaHead(city, c)} />;
     // Up to eight of the event's own speakers on its page; with more, "See all speakers" opens its whole list
     // (…/speakers). Partners likewise past twelve (…/partners). The owner, Nov 27 2026: "only open and show the CTA
     // when there are enough partners/speakers".
@@ -389,7 +396,7 @@ export function applyNewLook(v, self, opts) {
     // A coming-soon event has no agenda, speakers or partners sections yet, so header 2's links had nowhere to
     // land (found on Montreal, Nov 27 2026). Each gets a short "coming soon" section with the same address.
     if (v.isEventSoon) {
-      v.evSoon = <SoonSections city={c.name || "event"} onPartner={v.openPage && v.openPage.partner}
+      v.evSoon = <SoonSections onPartner={v.openPage && v.openPage.partner}
         ids={phone ? { agenda: "m-agenda", speakers: "m-speakers", partners: "m-partners" } : { agenda: "ev-agenda", speakers: "ev-speakers", partners: "ev-partners" }} />;
     }
   }
@@ -422,7 +429,7 @@ export function applyNewLook(v, self, opts) {
   v.isAgenda = s.screen === "agenda";
   if (v.isAgenda) {
     v.agendaPage = (
-      <AgendaPage rail={v.seasonRail} sessions={rows} onTickets={onSale ? openTix : null}
+      <AgendaPage rail={v.seasonRail} sessions={rows} onTickets={onSale ? openTix : null} tz={agendaHead(city, c).tz}
         hero={{ img: c.img, label: [c.name, c.date].filter(Boolean).join(" · "), title: "Agenda", line: c.blurb, back: c.title, onBack: goEvent }} />
     );
   }

@@ -14,7 +14,7 @@ test("saved order wins, hidden ones are left out, missing ones go in their place
 });
 
 test("a saved agenda row is ignored, the timeline stays as saved", () => {
-  const old = [{ key: "season", on: true }, { key: "partners" }, { key: "next" }, { key: "speakers" }, { key: "agenda" }, { key: "highlights" }, { key: "form" }];
+  const old = [{ key: "season", on: true }, { key: "partners" }, { key: "next" }, { key: "speakers" }, { key: "agenda", on: false }, { key: "highlights" }, { key: "form" }];
   assert.deepEqual(homeOrder(old), ["season", "partners", "next", "speakers", "highlights", "form"]);
 });
 
@@ -45,4 +45,12 @@ test("the top of the page: pinned event, else the next one, else Vancouver", () 
 test("the line above the name", () => {
   assert.equal(homeEyebrow({ date: "April 14, 2027", name: "Montreal", theme: "Theme announced soon" }), "April 14, 2027 · Montreal");
   assert.equal(homeEyebrow({ date: "February 3, 2027", name: "Vancouver", theme: "Energy" }), "February 3, 2027 · Vancouver · Energy");
+});
+
+test("a list saved before Dec 1 2026 in the old default order, all on, counts as nothing chosen", () => {
+  const old = ["season", "partners", "next", "speakers", "agenda", "highlights", "form"].map((key) => ({ key, on: true }));
+  assert.deepEqual(homeOrder(old), ["highlights", "partners", "next", "speakers", "form"]);
+  assert.equal(editorRows(old).find((r) => r.key === "season").on, false);
+  old[0].on = false;
+  assert.deepEqual(homeOrder(old), ["partners", "next", "speakers", "highlights", "form"]);
 });

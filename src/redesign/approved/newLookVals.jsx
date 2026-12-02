@@ -1,5 +1,5 @@
 import React from "react";
-import { AboutTeam, ExhibitSoon, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
+import { AboutTeam, AppQr, ExhibitSoon, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
 import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, post, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
@@ -14,7 +14,6 @@ import { heroStillOnly } from "../../lib/siteFiles";
 import { EventBar, PartnerForm, TopBar } from "./SiteBars";
 import { INVITED_NOTE, VANCOUVER_2027_INVITED } from "../../data/invitedVancouver2027";
 import { PRESS } from "../../data/press";
-import { QRCodeSVG } from "qrcode.react";
 
 /* Fills the boards' new-look slots (tools/newlook_patch2.py) with live data. Shared by the desktop and phone
    layouts: LiveSite.jsx and LivePhone.jsx call it at the end of renderVals().
@@ -241,12 +240,16 @@ export function applyNewLook(v, self, opts) {
   const ttfc = [["About us", pages.about], ["Newsroom", pages.news], ["Contact", pages.contact], ["Get the app", pages.app]].filter((x) => x[1]).map(([label, go]) => ({ label, go }));
   // Vancouver's partners section (Website review, Nov 30 2026): until it has partners of its own, "Who's invited"
   // with the organizations from its prospectus, labelled Vancouver 2027 (not Toronto 2026's logos).
-  if (city === "van" && !(p.evPartners && p.evPartners.length) && (eventScreen || s.screen === "event")) {
-    v.evInvited = <InvitedSection groups={VANCOUVER_2027_INVITED} note={INVITED_NOTE} label="Vancouver 2027" />;
+  // Dec 1 2026: the list is edited in Admin › Event pages (Who's invited); Vancouver's built-in one until it's saved there.
+  const invited = c.invited || (city === "van" ? VANCOUVER_2027_INVITED : null);
+  if (invited && invited.length && !(p.evPartners && p.evPartners.length) && (eventScreen || s.screen === "event")) {
+    const yr = (CITY_EVENT[city] && CITY_EVENT[city].year) || "";
+    v.evInvited = <InvitedSection groups={invited} note={c.invited ? c.invitedNote : INVITED_NOTE} label={`${c.name || ""} ${yr}`.trim()} />;
     v.evInvitedTitle = "Who's invited";
   }
   // The Newsroom: the real press releases (data/press.js) instead of the board's sample headlines.
-  if (v.pg && v.pg.news) v.newsroom = <Newsroom items={PRESS} />;
+  // Dec 1 2026: edited in Admin › Content › Newsroom; the built-in list until something is saved there.
+  if (v.pg && v.pg.news) v.newsroom = p.pressItems === null ? <ul className="nx-press" aria-busy="true" /> : <Newsroom items={p.pressItems && p.pressItems.length ? p.pressItems : PRESS} />;
   // The same form at the foot of the other pages that had none: the other events' pages (Vancouver's has its own),
   // the Toronto 2026 page, About, the Newsroom and Awards. Contact and the Exhibit / Sponsor / Speak… pages keep
   // their own forms.
@@ -290,7 +293,7 @@ export function applyNewLook(v, self, opts) {
   // becomes three phones from the app's demo mode (My QR, Schedule with Toronto 2026's agenda, Network) and, on computers, a QR code that sends a phone to its own store (/get-app).
   if (v.pg && v.pg.app) {
     v.appShot = <img className="nx-app-shot" src="/approved/app-phones.webp" alt="The TTFC app on three phones: your QR code for the door, the day's schedule, and people picked for you to meet" width={1340} height={1120} loading="lazy" decoding="async" />;
-    v.appQr = <QRCodeSVG value="https://www.thetechfestival.com/get-app?from=website" size={104} level="M" bgColor="#FFFFFF" fgColor="#151035" role="img" aria-label="QR code: get the TTFC app on your phone" />;
+    v.appQr = <AppQr />;
   }
 
   // Home (Nov 27 2026, the owner's list): the banner's video with Meet | Build | Scale and nothing else, the
@@ -299,7 +302,9 @@ export function applyNewLook(v, self, opts) {
   if (isHome) {
     // Website review (Nov 30 2026): Last year in numbers goes up, right after the timeline, before In good company.
     // Dec 1 2026, the owner: the season timeline comes off the home page (it stays on every other page).
-    v.homeOrder = ["highlights", "partners", "next", "speakers", "form"];
+    // Dec 1 2026 (the owner: "edit everything on the current website from the admin panel"): the sections, their
+    // order and which are shown come from Admin › Content › Home page (src/lib/homeLayout.js has the defaults: this order).
+    v.homeOrder = Array.isArray(p.homeOrder) && p.homeOrder.length ? p.homeOrder : ["highlights", "partners", "next", "speakers", "form"];
     v.heroCtas = <></>;
     // The tagline is the page's heading now that the banner has no other text.
     v.heroTag = <h1 className="nx-tagline" aria-label="Meet, Build, Scale"><span>Meet</span><i aria-hidden="true" /><span>Build</span><i aria-hidden="true" /><span>Scale</span></h1>;
@@ -312,7 +317,9 @@ export function applyNewLook(v, self, opts) {
     const first = allPast.slice(0, 10);
     const third = HOME_ROW3.map((n) => allPast.find((x) => x.name && x.name.replace(/\s+/g, " ").trim().toLowerCase().startsWith(n)))
       .filter((x) => x && !first.includes(x));
-    const pastSpk = [...first, ...third].map((x) => ({ ...x, kind: "" }));
+    // The speakers picked in Admin › Content › Home page, in that order, else these.
+    const picked = (p.homeSpeakers || []).filter((x) => x && x.name);
+    const pastSpk = (picked.length ? picked : [...first, ...third]).map((x) => ({ ...x, kind: "" }));
     const stage = pastSpk.length ? pastSpk : (spk || []).slice(0, 10);
     v.homeSpeakers = stage.length ? <OnStage alt five label="Toronto 2026" title="Past speakers" speakers={withOpen(stage)} onAll={goAllSpeakers} /> : null;
     // The home page's own picture or video (Admin › Content › Home page).
@@ -392,7 +399,8 @@ export function applyNewLook(v, self, opts) {
   // the Partners page and every event page; the Sponsor page asks for the visitor's details instead.
   if (v.pg && v.pg.partner) v.sponsorCompare = <PartnerForm onSend={sendPartner("sponsor page")} />;
   // Every event's Exhibit page is "coming soon" until exhibiting is finalised (Dec 1 2026, the owner).
-  if (v.pg && v.pg.exhibit) v.exhibitSoon = <ExhibitSoon city={c.name || "this event"} />;
+  // Dec 1 2026: until the event's "Exhibit page is ready" switch is on (Admin › Event pages).
+  if (v.pg && v.pg.exhibit && !c.exhibitOpen) v.exhibitSoon = <ExhibitSoon city={c.name || "this event"} />;
   // An event's Exhibitors page asks would-be exhibitors to get in touch (the owner, Nov 27 2026: "provide contact
   // us form for exhibitor page. The exhibitor page should be linked to an event"). The enquiry names the event.
   if (v.pg && v.pg.exhibitors && s.city) {

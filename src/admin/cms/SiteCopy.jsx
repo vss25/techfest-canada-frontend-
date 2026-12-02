@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, EyeOff, Hand, ImageIcon, Monitor, MousePointerClick, RotateCcw, Search, Send, Smartphone, Type, Upload } from "lucide-react";
+import { ExternalLink, EyeOff, Hand, ImageIcon, Link2, Monitor, MousePointerClick, RotateCcw, Search, Send, Smartphone, Type, Upload } from "lucide-react";
 import { api } from "../api";
 import { useToast } from "../toastContext";
 import { Badge, Banner, Button, Card, ConfirmDialog, ErrorState, Field, Input, LoadingState, PageHeader, Select, Textarea, focusRing } from "../ui";
@@ -15,7 +15,7 @@ import { EDIT_FRAME } from "../../lib/siteCopy";
 
 /* The live website's own address (the staging site's is workflowState.js stagingUrl). */
 const LIVE_SITE = "https://www.thetechfestival.com";
-import { applyDiff, diffRows, hashText, pageKey, plainRows, rowFor, withRow } from "../../lib/siteCopyRules";
+import { applyDiff, diffRows, hashText, okHref, pageKey, plainRows, rowFor, withRow } from "../../lib/siteCopyRules";
 import { SITE_PAGES, pageLabel } from "./siteCopyPages";
 
 /* =========================================================
@@ -77,13 +77,39 @@ function ScopeChoice({ scope, page, onChange, count }) {
   );
 }
 
-function ItemEditor({ item, page, texts, media, setTexts, setMedia, shown, onBrowse, disabled }) {
+/* Where a link goes (Dec 1 2026; the owner: "I want to be able to edit everything on the current website"): one row
+   of the list's `links` for the link's built-in address, everywhere or only on this page. */
+function LinkField({ match, page, links, setLinks, disabled }) {
+  const hit = rowFor(links, match, page);
+  const onlyHere = !!hit && hit.scope === "page";
+  const [val, setVal] = useState(hit ? hit.row.url : "");
+  const bad = !!val.trim() && !okHref(val.trim());
+  const put = (url, here) => setLinks((list) => withRow(withRow(withRow(list, { match, page }, null), { match, page: "" }, null), { match, page: here ? page : "" }, url && url !== match ? { url } : null));
+  const onChange = (v) => { setVal(v); const u = v.trim(); if (!u) put("", onlyHere); else if (okHref(u)) put(u, onlyHere); };
+  return (
+    <div className="space-y-2 rounded-[10px] border border-[#E3E0EE] bg-[#F6F5FA] p-3">
+      <Field label="Where it goes" hint={bad ? "" : "An https:// address, mailto:name@… for an email, tel:+1… for a phone, or a page of the site such as /contact. Empty = where it goes now."} error={bad ? "Use https://…, mailto:…, tel:… or a page of the site starting with /" : ""}>
+        {(id) => <Input id={id} value={val} placeholder={match} disabled={disabled} onChange={(e) => onChange(e.target.value)} />}
+      </Field>
+      <p className="break-all text-xs text-ttfc-muted"><span className="font-semibold">Built in:</span> {match}</p>
+      {hit && (
+        <label className="flex items-center gap-2 text-xs text-ttfc-text">
+          <input type="checkbox" className="accent-[#D6308C]" checked={onlyHere} disabled={disabled} onChange={(e) => put(hit.row.url, e.target.checked)} />
+          Only on {pageLabel(page)} (otherwise every link to the same place changes)
+        </label>
+      )}
+    </div>
+  );
+}
+
+function ItemEditor({ item, page, texts, media, links, setTexts, setMedia, setLinks, shown, onBrowse, disabled }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const fileRef = useRef(null);
   const isText = item.kind === "text";
-  const rows = isText ? texts : media;
-  const setRows = isText ? setTexts : setMedia;
+  const isLink = item.kind === "link";
+  const rows = isText ? texts : isLink ? links : media;
+  const setRows = isText ? setTexts : isLink ? setLinks : setMedia;
   const hit = rowFor(rows, item.key, page);
   const scope = hit ? hit.scope : "all";
   const at = { match: item.key, page: scope === "page" ? page : "" };
@@ -113,7 +139,7 @@ function ItemEditor({ item, page, texts, media, setTexts, setMedia, shown, onBro
   return (
     <Card className="border-[#D6308C]/40">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="pink" icon={isText ? Type : ImageIcon}>{item.role || (isText ? "Text" : "Picture")}</Badge>
+        <Badge tone="pink" icon={isText ? Type : isLink ? Link2 : ImageIcon}>{item.role || (isText ? "Text" : "Picture")}</Badge>
         {item.section && <span className="text-xs text-ttfc-muted">in “{clip(item.section, 48)}”</span>}
         {hit && <Badge tone="warn">Changed</Badge>}
         {item.count > 1 && <Badge>{item.count} places on this page</Badge>}
@@ -129,7 +155,12 @@ function ItemEditor({ item, page, texts, media, setTexts, setMedia, shown, onBro
         <p className="mt-2 text-xs text-ttfc-muted">Outlined in pink on the page. The page changes as you type; visitors see nothing until it's published.</p>
       )}
 
-      {!item.builtin && !hit ? (
+      {isLink ? (
+        <div className="mt-3 space-y-2">
+          {item.label && <p className="text-[13px] text-ttfc-text">The link “{clip(item.label, 120)}”</p>}
+          <LinkField key={item.key} match={item.key} page={page} links={links} setLinks={setLinks} disabled={disabled} />
+        </div>
+      ) : !item.builtin && !hit ? (
         <div className="mt-3 rounded-[10px] border border-[#E3E0EE] bg-[#F6F5FA] p-3 text-[13px] leading-[19px] text-[#4A4566]">
           <p className="font-semibold">{isText ? "This text comes from your records, not from the site's built-in wording." : "This file comes from your records (an event's photo, a speaker's photo, a partner's logo…)."}</p>
           <p className="mt-1 break-words text-ttfc-text">{isText ? `“${clip(item.key, 300)}”` : item.key}</p>
@@ -148,6 +179,7 @@ function ItemEditor({ item, page, texts, media, setTexts, setMedia, shown, onBro
             )}
           </Field>
           <p className="text-xs text-ttfc-muted"><span className="font-semibold">Built-in wording:</span> “{clip(item.key, 400)}”</p>
+          {item.link && <LinkField key={item.link} match={item.link} page={page} links={links} setLinks={setLinks} disabled={disabled} />}
         </div>
       ) : (
         <div className="mt-3 space-y-3">
@@ -185,7 +217,7 @@ function ItemEditor({ item, page, texts, media, setTexts, setMedia, shown, onBro
         </div>
       )}
 
-      {(item.builtin || hit) && (
+      {!isLink && (item.builtin || hit) && (
         <div className="mt-4 space-y-3">
           {hit && !notOnPage && <ScopeChoice scope={scope} page={page} count={item.count} onChange={moveScope} />}
           {hit && <Button size="sm" variant="ghost" icon={RotateCcw} disabled={disabled} onClick={reset}>Back to built-in</Button>}
@@ -201,12 +233,14 @@ function ItemRow({ item, active, changed, onPick }) {
     <li>
       <button type="button" onClick={onPick} aria-current={active ? "true" : undefined} data-copy-row={item.id}
         className={`flex w-full items-start gap-2.5 px-3 py-2 text-left transition ${active ? "bg-[#FDF2F8]" : "hover:bg-[#F6F5FA]"} ${focusRing}`}>
-        {isText
+        {item.kind === "link"
+          ? <Link2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ttfc-muted" aria-hidden="true" />
+          : isText
           ? <Type className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ttfc-muted" aria-hidden="true" />
           : <img src={absolute(item.now || item.key)} alt="" loading="lazy" className="mt-0.5 h-8 w-10 shrink-0 rounded border border-[#E3E0EE] bg-white object-cover" />}
         <span className="min-w-0 flex-1">
           <span className={`block text-[13px] leading-[18px] ${item.builtin || changed ? "text-ttfc-text" : "text-ttfc-muted"} ${isText ? "line-clamp-2" : "truncate"}`}>
-            {isText ? (changed ? item.shown : item.key) : item.key.split("/").pop()}
+            {item.kind === "link" ? `${item.label || "Link"} → ${changed ? item.shown : item.key}` : isText ? (changed ? item.shown : item.key) : item.key.split("/").pop()}
           </span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ttfc-dim">
             <span>{item.role}</span>
@@ -230,19 +264,21 @@ export default function SiteCopy() {
   /* ---- The saved list (unsent > staged > live) ---- */
   const [doc, setDoc] = useState(undefined);      // undefined: loading; null: none yet
   const [loadError, setLoadError] = useState(null);
-  const [base, setBase] = useState({ texts: [], media: [] });
+  const [base, setBase] = useState({ texts: [], media: [], links: [] });
   const [texts, setTexts] = useState([]);
   const [media, setMedia] = useState([]);
-  const now = useRef({ texts, media });
-  now.current = { texts, media };
+  const [links, setLinks] = useState([]);
+  const now = useRef({ texts, media, links });
+  now.current = { texts, media, links };
 
   const adopt = useCallback((d, sent) => {
-    const server = { texts: plainRows(d && d.texts, "text"), media: plainRows(d && d.media, "media") };
+    const server = { texts: plainRows(d && d.texts, "text"), media: plainRows(d && d.media, "media"), links: plainRows(d && d.links, "links") };
     // Anything typed while the request was away goes back on top.
     const typedT = sent ? diffRows(sent.texts, now.current.texts) : {};
     const typedM = sent ? diffRows(sent.media, now.current.media) : {};
+    const typedL = sent ? diffRows(sent.links, now.current.links) : {};
     setDoc(d || null); setBase(server);
-    setTexts(applyDiff(server.texts, typedT)); setMedia(applyDiff(server.media, typedM));
+    setTexts(applyDiff(server.texts, typedT)); setMedia(applyDiff(server.media, typedM)); setLinks(applyDiff(server.links, typedL));
   }, []);
   const load = useCallback(async () => {
     setLoadError(null);
@@ -252,18 +288,21 @@ export default function SiteCopy() {
   useEffect(() => { load(); }, [load]);
   const serverOld = loadError && loadError.status === 404;
 
-  const dirty = useMemo(() => Object.keys(diffRows(base.texts, texts)).length + Object.keys(diffRows(base.media, media)).length, [base, texts, media]);
+  const dirty = useMemo(() => Object.keys(diffRows(base.texts, texts)).length + Object.keys(diffRows(base.media, media)).length + Object.keys(diffRows(base.links, links)).length, [base, texts, media, links]);
   const [saving, setSaving] = useState(false);
   const save = useCallback(async ({ auto = false } = {}) => {
     const sent = now.current;
-    const dT = diffRows(base.texts, sent.texts), dM = diffRows(base.media, sent.media);
-    if (!Object.keys(dT).length && !Object.keys(dM).length) return false;
+    const dT = diffRows(base.texts, sent.texts), dM = diffRows(base.media, sent.media), dL = diffRows(base.links, sent.links);
+    if (!Object.keys(dT).length && !Object.keys(dM).length && !Object.keys(dL).length) return false;
     if (!auto) setSaving(true);
     try {
       // On top of the newest saved list, so two people editing different pieces don't undo each other.
       const list = await api.get("/cms/siteCopy?drafts=1");
       const latest = (Array.isArray(list) ? list : [])[0] || null;
       const body = { texts: applyDiff(plainRows(latest && latest.texts, "text"), dT), media: applyDiff(plainRows(latest && latest.media, "media"), dM) };
+      // Only sent when there are link rows or link changes, so this page keeps working before the server knows links.
+      const allLinks = applyDiff(plainRows(latest && latest.links, "links"), dL);
+      if (allLinks.length || Object.keys(dL).length) body.links = allLinks;
       const out = latest ? await api.patch("/cms/siteCopy/siteCopy?draft=1", body) : await api.post("/cms/siteCopy?draft=1", body);
       adopt(out, sent);
       return true;
@@ -272,7 +311,7 @@ export default function SiteCopy() {
       toast.error(e); return false;
     } finally { if (!auto) setSaving(false); }
   }, [base, adopt, toast]);
-  const auto = useAutosave({ value: doc === undefined ? "" : JSON.stringify([texts, media]), save, enabled: doc !== undefined && !serverOld });
+  const auto = useAutosave({ value: doc === undefined ? "" : JSON.stringify([texts, media, links]), save, enabled: doc !== undefined && !serverOld });
 
   const [confirm, setConfirm] = useState(null);   // "stage" | "publish"
   // The dialog shows a failure itself and closes when this finishes.
@@ -306,7 +345,7 @@ export default function SiteCopy() {
     const w = frame.current && frame.current.contentWindow;
     if (w) w.postMessage({ type: MSG + type, ...(extra || {}) }, window.location.origin);
   }, []);
-  const sendRules = useCallback(() => post("rules", { texts: now.current.texts, media: now.current.media }), [post]);
+  const sendRules = useCallback(() => post("rules", { texts: now.current.texts, media: now.current.media, links: now.current.links }), [post]);
 
   useEffect(() => {
     const onMessage = (e) => {
@@ -314,13 +353,13 @@ export default function SiteCopy() {
       const d = e.data || {};
       if (d.type === `${MSG}ready`) { setFrameReady(true); sendRules(); post("mode", { pick: pickRef.current }); if (selRef.current) { const [kind, key] = selRef.current.split("\n"); post("focus", { kind, key }); } }
       else if (d.type === `${MSG}catalog`) setCatalog({ path: d.path, items: d.items || [] });
-      else if (d.type === `${MSG}pick`) { setSel(idOf(d.kind, d.key)); setTab(d.kind === "text" ? "text" : "media"); setQ(""); setRecords(true); }
+      else if (d.type === `${MSG}pick`) { setSel(idOf(d.kind, d.key)); setTab(d.kind === "text" ? "text" : d.kind === "link" ? "links" : "media"); setQ(""); setRecords(true); }
       else if (d.type === `${MSG}shown`) setShown({ id: idOf(d.kind, d.key), found: d.found, visible: d.visible });
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [post, sendRules]);
-  useEffect(() => { if (frameReady) sendRules(); }, [texts, media, frameReady, sendRules]);
+  useEffect(() => { if (frameReady) sendRules(); }, [texts, media, links, frameReady, sendRules]);
   useEffect(() => { post("mode", { pick }); }, [pick, post]);
   useEffect(() => {
     setShown(null);
@@ -342,8 +381,10 @@ export default function SiteCopy() {
     const on = new Set();
     for (const it of catalog.items) {
       const isText = it.kind === "text";
-      const hit = rowFor(isText ? texts : media, it.key, page);
-      const isBuiltin = isText ? !!builtin && builtin.has(hashText(it.key)) : it.key.startsWith("/");
+      const isLink = it.kind === "link";
+      const hit = rowFor(isText ? texts : isLink ? links : media, it.key, page);
+      // Every link can be pointed somewhere else, whoever wrote it.
+      const isBuiltin = isLink ? true : isText ? !!builtin && builtin.has(hashText(it.key)) : it.key.startsWith("/");
       on.add(it.id);
       out.push({ ...it, builtin: isBuiltin, changed: !!hit, shown: hit ? (isText ? hit.row.text : hit.row.url) : it.key });
     }
@@ -354,23 +395,24 @@ export default function SiteCopy() {
       if (out.some((x) => x.id === id)) return;
       out.push({ id, kind, key: r.match, count: 0, visible: false, role: kind === "text" ? "Text" : "Picture or video", section: r.page ? pageLabel(r.page) : "Everywhere", builtin: true, changed: true, shown: kind === "text" ? r.text : r.url, type: /\.(mp4|webm|mov)$/i.test(r.url || "") ? "video" : "image", now: r.url || "" });
     });
-    extra(texts, "text"); extra(media, "media");
+    extra(texts, "text"); extra(media, "media"); extra(links, "link");
     return out;
-  }, [catalog.items, texts, media, builtin, page]);
+  }, [catalog.items, texts, media, links, builtin, page]);
 
   const counts = useMemo(() => ({
     text: items.filter((i) => i.kind === "text" && i.count && i.builtin).length,
     media: items.filter((i) => i.kind === "media" && i.count && i.builtin).length,
-    changed: texts.length + media.length,
+    links: items.filter((i) => i.kind === "link" && i.count).length,
+    changed: texts.length + media.length + links.length,
     records: items.filter((i) => i.count && !i.builtin && !i.changed).length,
-  }), [items, texts, media]);
+  }), [items, texts, media, links]);
 
   const visible = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return items.filter((i) => {
       if (tab === "changed") { if (!i.changed) return false; }
       else {
-        if (!i.count || i.kind !== (tab === "text" ? "text" : "media")) return false;
+        if (!i.count || i.kind !== ({ text: "text", media: "media", links: "link" }[tab])) return false;
         if (!records && !i.builtin && !i.changed) return false;
       }
       return !needle || i.key.toLowerCase().includes(needle) || String(i.shown || "").toLowerCase().includes(needle) || String(i.section || "").toLowerCase().includes(needle);
@@ -462,7 +504,7 @@ export default function SiteCopy() {
         {/* ---------- The list and the editor ---------- */}
         <div className="order-2 min-w-0 space-y-4 xl:order-1">
           {selected
-            ? <ItemEditor key={selected.id} item={selected} page={page} texts={texts} media={media} setTexts={setTexts} setMedia={setMedia}
+            ? <ItemEditor key={selected.id} item={selected} page={page} texts={texts} media={media} links={links} setTexts={setTexts} setMedia={setMedia} setLinks={setLinks}
                 shown={shown && shown.id === selected.id ? shown : null} onBrowse={() => setPick(false)} disabled={false} />
             : (
               <Card className="text-[13px] leading-[19px] text-ttfc-muted">
@@ -476,6 +518,7 @@ export default function SiteCopy() {
               <div role="tablist" aria-label="What to list" className="flex flex-wrap gap-1.5">
                 {tabBtn("text", "Text", counts.text)}
                 {tabBtn("media", "Pictures & video", counts.media)}
+                {tabBtn("links", "Links", counts.links)}
                 {tabBtn("changed", "All changes", counts.changed)}
               </div>
               <div className="relative">

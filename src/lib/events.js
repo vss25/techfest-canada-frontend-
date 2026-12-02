@@ -89,7 +89,8 @@ const EVENT_FIELDS = `
   photoCredit, theme, tagline, formatLine, audience, pageMode, knownSoFar, comingNext,
   notifyHeading, showReport,
   standInSpeakersFrom, standInSpeakers, standInSpeakersHeading, standInSpeakersText,
-  standInPartnersFrom, standInPartners, standInPartnersHeading, standInPartnersText
+  standInPartnersFrom, standInPartners, standInPartnersHeading, standInPartnersText,
+  exhibitOpen, invited, invitedNote
 `;
 
 /* Which version of the event page shows (redesign step 1). Staff choose on the event in

@@ -1,6 +1,6 @@
 import { client } from "../utils/sanity";
 import { isPreview } from "./preview";
-import { cssUrls, fitSpaces, indexRules, isCopy, lookup, mediaKey, pageKey, squash } from "./siteCopyRules";
+import { cssUrls, fitSpaces, indexRules, isCopy, linkKey, lookup, mediaKey, pageKey, squash } from "./siteCopyRules";
 
 /* =========================================================
    Website text & media (Nov 25 2026): "every piece of content on the public website editable from
@@ -29,11 +29,11 @@ import { cssUrls, fitSpaces, indexRules, isCopy, lookup, mediaKey, pageKey, squa
 export const EDIT_FRAME = "ttfc-copy-edit";
 const MSG = "ttfc-copy:";
 const CACHE = "ttfc.siteCopy.v1";
-const QUERY = `*[_id == "siteCopy"][0]{ texts[]{ match, page, text }, media[]{ match, page, url, alt } }`;
+const QUERY = `*[_id == "siteCopy"][0]{ texts[]{ match, page, text }, media[]{ match, page, url, alt }, links[]{ match, page, url } }`;
 
 const TEXT_ATTRS = ["placeholder", "alt", "title", "aria-label"];
 const MEDIA_ATTRS = { IMG: ["src"], VIDEO: ["src", "poster"], SOURCE: ["src"] };
-const WATCHED = [...TEXT_ATTRS, "src", "poster", "style"];
+const WATCHED = [...TEXT_ATTRS, "src", "poster", "style", "href"];
 const SKIP = "script,style,noscript,textarea,svg,[contenteditable],[data-nocopy]";
 // Staff tools and private pages: never touched.
 const OFF = /^\/(admin|admin-login|checkin|awards\/jury-admin|fact-sheet|auth-success|reset-password)(\/|$)/i;
@@ -117,6 +117,13 @@ function applyElement(el, only) {
     }
     if (changed && el.tagName === "SOURCE" && el.parentElement && el.parentElement.load) { try { el.parentElement.load(); } catch { /* not a media element */ } }
   }
+  // Where a link goes (Dec 1 2026): the row for its built-in address.
+  if (el.tagName === "A" && (!only || only === "href") && el.hasAttribute("href")) {
+    const slot = plainAttr(el, "href");
+    const key = live ? linkKey(slot.raw) : "";
+    const to = key ? lookup(rules.links, page, key) : undefined;
+    slot.show(to || slot.raw);
+  }
   if ((!only || only === "style") && el.style) {
     const slot = attrSlot(el, "bg", () => el.style.backgroundImage || "", (v) => { el.style.backgroundImage = v; });
     if (slot.raw.includes("url(")) {
@@ -163,8 +170,37 @@ function watch(yes) {
   } else if (!yes && observer) { observer.disconnect(); observer = null; }
 }
 
+/* Things drawn by code rather than as a link (the app page's QR code) ask where a link goes now. */
+const linkWatchers = new Set();
+/** Where the site's link `href` goes on this page now (a staff row, else itself). */
+export function linkFor(href) {
+  const key = linkKey(href);
+  const to = key && on() ? lookup(rules.links, pageKey(window.location.pathname), key) : undefined;
+  return to || href;
+}
+/** Calls fn whenever the rows change; returns the way to stop. */
+export function onLinks(fn) { linkWatchers.add(fn); return () => linkWatchers.delete(fn); }
+
+/* A changed link is followed to its new address: the page's own click handling (which moves inside the site to
+   the built-in address) is skipped. New-tab clicks are the browser's. */
+function followChanged(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+  const st = a && attrState.get(a);
+  if (!st || !st.href) return;
+  const to = a.getAttribute("href");
+  e.preventDefault();
+  e.stopPropagation();
+  if (to.startsWith("/")) { window.history.pushState({}, "", to); window.dispatchEvent(new PopStateEvent("popstate")); window.scrollTo(0, 0); }
+  else if (a.target === "_blank" && !/^(mailto|tel):/i.test(to)) window.open(to, "_blank", "noopener");
+  else window.location.href = to;
+}
+let following = false;
+
 function setRules(doc) {
   rules = indexRules(doc);
+  if (rules.links.size && !following && !editing) { following = true; document.addEventListener("click", followChanged, true); }
+  linkWatchers.forEach((fn) => { try { fn(); } catch { /* a watcher's own problem */ } });
   page = pageKey(window.location.pathname);
   const run = () => {
     const need = editing || rules.size > 0;
@@ -217,6 +253,10 @@ function walkPieces() {
       const key = mediaKey(originalAttr(n, name, n.getAttribute(name)), window.location.origin);
       if (key) out.push({ el: n.tagName === "SOURCE" ? n.parentElement || n : n, attr: name, kind: "media", key, type: name === "poster" || n.tagName === "IMG" || (n.tagName === "SOURCE" && n.parentElement && n.parentElement.tagName === "PICTURE") ? "image" : "video" });
     }
+    if (n.tagName === "A" && n.hasAttribute("href")) {
+      const key = linkKey(originalAttr(n, "href", n.getAttribute("href")));
+      if (key) out.push({ el: n, attr: "href", kind: "link", key });
+    }
     const bg = originalAttr(n, "bg", n.style ? n.style.backgroundImage : "");
     if (bg && bg.includes("url(")) for (const u of cssUrls(bg)) {
       const key = mediaKey(u.url, window.location.origin);
@@ -248,6 +288,16 @@ function sendCatalog(force) {
       item.role = p.attr ? ATTR_ROLE[p.attr] : roleOf(p.el);
       item.hidden = !!p.attr && p.attr !== "placeholder";
       item.now = squash(p.attr ? p.el.getAttribute(p.attr) : p.node.nodeValue);
+      // Wording inside a link: the link's own address, so the editor can change where it goes too.
+      const a = !p.attr && p.el.closest("a[href]");
+      const lk = a ? linkKey(originalAttr(a, "href", a.getAttribute("href"))) : "";
+      if (lk) item.link = lk;
+    } else if (p.kind === "link") {
+      item.role = "Where a link goes";
+      item.label = squash(p.el.textContent || p.el.getAttribute("aria-label") || "").slice(0, 80);
+      item.now = p.el.getAttribute("href") || "";
+      const all = attrState.get(p.el);
+      item.changed = !!(all && all.href);
     } else {
       item.type = p.type;
       item.role = p.attr === "bg" ? "Background picture" : p.type === "video" ? "Video" : /\.gif$/i.test(p.key) ? "GIF" : "Picture";
@@ -329,7 +379,7 @@ function startEditing() {
   window.addEventListener("message", (e) => {
     if (e.source !== window.parent || e.origin !== window.location.origin || !e.data || typeof e.data.type !== "string" || !e.data.type.startsWith(MSG)) return;
     const d = e.data;
-    if (d.type === `${MSG}rules`) { gotRules = true; setRules({ texts: d.texts, media: d.media }); sendCatalog(true); }
+    if (d.type === `${MSG}rules`) { gotRules = true; setRules({ texts: d.texts, media: d.media, links: d.links }); sendCatalog(true); }
     else if (d.type === `${MSG}scan`) sendCatalog(true);
     else if (d.type === `${MSG}focus`) focusOn(d.kind, d.key);
     else if (d.type === `${MSG}mode`) { picking = !!d.pick; hover = null; document.documentElement.style.cursor = picking ? "crosshair" : ""; }
@@ -383,6 +433,6 @@ export function startSiteCopy() {
   client.fetch(QUERY).then((doc) => {
     setRules(doc || null);
     if (staged) return;
-    try { if (doc && (doc.texts || doc.media)) localStorage.setItem(CACHE, JSON.stringify(doc)); else localStorage.removeItem(CACHE); } catch { /* ignore */ }
+    try { if (doc && (doc.texts || doc.media || doc.links)) localStorage.setItem(CACHE, JSON.stringify(doc)); else localStorage.removeItem(CACHE); } catch { /* ignore */ }
   }).catch(() => { /* offline or blocked: the built-in site (or the kept rows) */ });
 }

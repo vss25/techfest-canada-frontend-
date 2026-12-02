@@ -1,4 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { linkFor, onLinks } from "../../lib/siteCopy";
 
 // The production home page's rotating globe with the pillars and sectors: loaded only when Next up is shown.
 const PillarGlobe = lazy(() => import("./PillarGlobe"));
@@ -77,6 +79,19 @@ export function PillarMatrix() {
 /* An event's Exhibit page while exhibiting isn't finalised (Dec 1 2026, the owner: "We haven't finalized this page for any
    city event yet. Please update the status as coming soon"): in place of the booth packages, prices, floor plan and
    booth request form, a coming-soon note with the sales team's address. */
+/** The app page's QR code (Dec 1 2026): it opens the "get the app" link, and follows that link when it's changed in
+    Admin › Website text & media (Links), so the code and the link never disagree. */
+export const APP_LINK = "https://www.thetechfestival.com/get-app?from=website";
+export function AppQr() {
+  const [to, setTo] = useState(() => linkFor(APP_LINK));
+  useEffect(() => onLinks(() => setTo(linkFor(APP_LINK))), []);
+  return (
+    <a href={APP_LINK} className="nx-app-qr" aria-label="Get the TTFC app" style={{ display: "inline-block", lineHeight: 0 }}>
+      <QRCodeSVG value={to} size={104} level="M" bgColor="#FFFFFF" fgColor="#151035" role="img" aria-label="QR code: get the TTFC app on your phone" />
+    </a>
+  );
+}
+
 export function ExhibitSoon({ city }) {
   return (
     <section className="nx-s nx-soon nx-alt nx-exsoon"><div className="nx-wrap">

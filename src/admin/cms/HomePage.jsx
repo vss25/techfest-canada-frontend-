@@ -9,7 +9,6 @@ import { useApi } from "../hooks";
 import { ImagePicker } from "./CmsParts";
 import { uploadRaw } from "./uploadFile";
 import { heroVideoSrc } from "../../lib/siteFiles";
-import { useAdminEvent } from "../eventContext";
 import { CmsBanners } from "./CmsParts";
 import { ChangeBadge, PublishFlow } from "./workflow";
 import { stagingUrl } from "./workflowState";
@@ -22,30 +21,27 @@ import { HOME_SECTION_LABELS, editorRows } from "../../lib/homeLayout";
    Admin › Website › Home page (Nov 25 2026). The owner: "there's no way to edit the home page specifically in
    the admin panel… what if I want to edit some elements or sections of the home page?"
 
-   By default the home page follows the next event. Here staff pin another event to the top of the page and
-   show, hide and reorder the sections under it. Wording and pictures are changed in Website text & media,
+   Dec 1 2026 (the owner: "I want to be able to edit everything on the current website from the admin panel"): the
+   home page isn't tied to an event any more (Nov 27 2026), so this edits its banner video / picture, its past
+   speakers and its sections (shown, hidden, in order). Wording and pictures are changed in Website text & media,
    like everywhere else on the site. One "homePage" document (backend services/cmsSchema.js), saved as a
    draft, sent to staging, then published like every other content change. The website reads it in
    src/redesign/approved/LiveSite.jsx (src/lib/homeLayout.js has the rules).
 ========================================================= */
 
 const HINTS = {
-  season: "Every 2027 event on a timeline, the next one highlighted.",
-  next: "The next event: its photo, date and theme, with Get tickets.",
-  speakers: "Four speakers (the event's own, else Toronto 2026's), with See all speakers.",
-  agenda: "Sessions from the event at the top of the page, with See the full agenda.",
-  highlights: "Toronto 2026 in numbers and photos, with the post-show report.",
-  partners: "Partner logos (the event's own, else Toronto 2026's), with All partners.",
-  form: "Name and email for the 2027 brochure and the Toronto 2026 report.",
+  season: "Every 2027 event on a timeline, the next one highlighted. Off since Dec 1 2026.",
+  next: "The five tech pillars across the five sectors (the 5 × 5).",
+  speakers: "Past speakers: the ones picked above, else Toronto 2026's, with See all speakers.",
+  highlights: "Last year in numbers, with Toronto 2026's photos (picked above) and the gallery.",
+  partners: "In good company: Toronto 2026's partner logos, with All partners.",
+  form: "The Partner with TTFC form.",
 };
-const today = () => new Date().toISOString().slice(0, 10);
-const SEASON = [/vancouver/i, /montr/i, /calgary/i, /toronto briefing/i, /ottawa/i, /toronto main/i];
-const seasonRank = (e) => { const i = SEASON.findIndex((re) => re.test(e.name || "")); return i < 0 ? SEASON.length : i; };
 const refOf = (v) => (v && typeof v === "object" ? v._ref : v) || "";
 /* Nov 25 2026 (the owner: "still no admin panel update to update the home page separately from the most recent
    event"): the top of the page can have its own small line, headline, line under it, picture and video, and Who's
    on stage can show up to six speakers picked here. Every one is optional: empty = it follows the event. */
-export const HOME_SPEAKERS_MAX = 6;
+export const HOME_SPEAKERS_MAX = 15;
 export const HOME_PHOTOS_MAX = 24;
 /* A picture's address from its Sanity id ("image-<id>-<w>x<h>-<ext>"), for the thumbnails in this editor. */
 const photoUrl = (asset, w = 480) => {
@@ -76,7 +72,6 @@ export default function HomePage() {
   const toast = useToast();
   const { configured } = useCmsStatus();
   const readOnly = configured === false;
-  const { events = [] } = useAdminEvent();
 
   const [doc, setDoc] = useState(undefined);      // undefined: loading; null: none yet
   const [loadError, setLoadError] = useState(null);
@@ -163,15 +158,6 @@ export default function HomePage() {
     await load();
   };
 
-  // The 2027 events, in date order, for "Event at the top of the page".
-  // Dated events by date; undated ones in the season's order (the website's next event is Vancouver until dates are set).
-  const upcoming = useMemo(() => (events || [])
-    .filter((e) => e && e._id && e.name && String(e.endDate || e.startDate || "9999") >= today())
-    .sort((a, b) => String(a.startDate || "9").localeCompare(String(b.startDate || "9")) || seasonRank(a) - seasonRank(b)), [events]);
-  const next = upcoming[0];
-  const pinned = form.heroEvent ? (events || []).find((e) => e._id === form.heroEvent) : null;
-  const pinnedGone = form.heroEvent && pinned && String(pinned.endDate || pinned.startDate || "9999") < today();
-
   const setSection = (i, patch) => setForm((f) => ({ ...f, sections: f.sections.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
   const moveSection = (i, by) => setForm((f) => {
     const list = f.sections.slice();
@@ -203,24 +189,16 @@ export default function HomePage() {
       <div className="max-w-2xl space-y-5">
         <Card>
           <h2 className="text-base font-semibold">Top of the page</h2>
-          <p className="mb-4 mt-1 text-sm text-ttfc-muted">The home page's headline, picture and video. There is one home page for the whole site: any box you leave empty is filled from the event chosen at the bottom of this card.</p>
+          <p className="mb-4 mt-1 text-sm text-ttfc-muted">The home page's banner: its video (or picture) behind the words Meet | Build | Scale. The home page isn't tied to any one event, so nothing here is filled from an event. To change the words, use{" "}
+            <Link to="/admin/content/site-copy" className="inline-flex items-center gap-1 font-semibold text-ttfc-pink hover:underline"><Type className="h-3.5 w-3.5" aria-hidden="true" />Website text & media</Link>.</p>
           <div className="space-y-4">
-            <Field label="Small line above the headline" hint={`${form.heroEyebrow.length}/120. Empty = that event's date, city and theme.`}>
-              {(id) => <Input id={id} value={form.heroEyebrow} maxLength={120} disabled={readOnly} onChange={(e) => setForm((f) => ({ ...f, heroEyebrow: e.target.value }))} placeholder="2027 season · 6 events" />}
-            </Field>
-            <Field label="Headline" hint={`${form.heroHeadline.length}/160. Empty = the event's name.`}>
-              {(id) => <Input id={id} value={form.heroHeadline} maxLength={160} disabled={readOnly} onChange={(e) => setForm((f) => ({ ...f, heroHeadline: e.target.value }))} placeholder="Where Canada's tech gets built" />}
-            </Field>
-            <Field label="Line under the headline" hint={`${form.heroText.length}/400. Empty = the event's one-line description.`}>
-              {(id) => <Textarea id={id} rows={2} value={form.heroText} maxLength={400} disabled={readOnly} onChange={(e) => setForm((f) => ({ ...f, heroText: e.target.value }))} placeholder="Five city briefings, then the flagship event in Toronto." />}
-            </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <ImagePicker label="Picture" kind="photo" aspect="aspect-[16/9]" url={form.heroImageUrl} disabled={readOnly}
                   onUploaded={({ assetId, url, preview }) => setForm((f) => ({ ...f, heroImage: assetId, heroImageUrl: url || preview }))} />
                 {form.heroImage
                   ? <Button size="sm" variant="ghost" icon={Trash2} disabled={readOnly} onClick={() => setForm((f) => ({ ...f, heroImage: "", heroImageUrl: "" }))}>Remove picture</Button>
-                  : <p className="text-xs text-ttfc-dim">Empty = the event's city photo.</p>}
+                  : <p className="text-xs text-ttfc-dim">Shows while the video loads, and when there is no video.</p>}
               </div>
               <div className="space-y-2">
                 <span className="block text-[13px] font-semibold text-ttfc-text/90">Video</span>
@@ -238,30 +216,15 @@ export default function HomePage() {
                 </div>
                 {!isManagement && !readOnly && <p className="flex items-center gap-1.5 text-xs text-ttfc-muted"><Lock className="h-3 w-3" aria-hidden="true" /> Only management can upload videos.</p>}
                 {videoErr && <p role="alert" className="text-xs text-red-300">{videoErr}</p>}
-                <p className="text-xs text-ttfc-dim">MP4, up to 40 MB, plays silently on a loop. Empty = the event's video.</p>
+                <p className="text-xs text-ttfc-dim">MP4, up to 40 MB, plays silently on a loop.</p>
               </div>
             </div>
-          </div>
-          <div className="mt-5 border-t border-ttfc-line pt-4">
-          <Field label="Empty boxes are filled from" hint={form.heroEvent ? "Pinned: it stays on this event until you change it back to the next event." : "Moves on to the following event by itself once one is over."}>
-            <Select value={form.heroEvent} onChange={(e) => setForm((f) => ({ ...f, heroEvent: e.target.value }))} disabled={readOnly}>
-              <option value="">{next ? `The next event (now ${next.name})` : "The next event"}</option>
-              {upcoming.map((e) => <option key={e._id} value={e._id}>{e.name}</option>)}
-              {pinned && !upcoming.includes(pinned) && <option value={pinned._id}>{pinned.name} (over)</option>}
-            </Select>
-          </Field>
-          {pinnedGone && <Banner tone="warn" className="mt-3">This event is over. Pick the next event so the home page keeps selling tickets.</Banner>}
-          {form.heroEvent && !pinned && events.length > 0 && <Banner tone="warn" className="mt-3">The pinned event can't be found any more, so the home page shows the next event.</Banner>}
-            <p className="mt-3 text-xs text-ttfc-muted">
-              For other wording on the page, use{" "}
-              <Link to="/admin/content/site-copy" className="inline-flex items-center gap-1 font-semibold text-ttfc-pink hover:underline"><Type className="h-3.5 w-3.5" aria-hidden="true" />Website text & media</Link>.
-            </p>
           </div>
         </Card>
 
         <Card>
           <h2 className="text-base font-semibold">Speakers to highlight</h2>
-          <p className="mb-4 mt-1 text-sm text-ttfc-muted">Pick up to {HOME_SPEAKERS_MAX} speakers to highlight on the home page, in the order you want. Pick none and it shows the event's own speakers (or last year's until three are confirmed).</p>
+          <p className="mb-4 mt-1 text-sm text-ttfc-muted">The home page's Past speakers: pick up to {HOME_SPEAKERS_MAX}, in the order you want (five to a row). Pick none and it shows Toronto 2026's speakers.</p>
           {form.featuredSpeakers.length > 0 && (
             <ol className="mb-4 divide-y divide-ttfc-line rounded-xl border border-ttfc-line">
               {form.featuredSpeakers.map((id, i) => {
@@ -368,8 +331,8 @@ export default function HomePage() {
           </ol>
         </Card>
         <p className="text-xs text-ttfc-muted">
-          Now: empty boxes at the top are filled from {pinned && !pinnedGone ? pinned.name : next ? next.name : "the next event"}
-          {form.sections.some((r) => !r.on) ? `, and ${form.sections.filter((r) => !r.on).length} section${form.sections.filter((r) => !r.on).length === 1 ? " is" : "s are"} hidden` : ""}.
+          Now: {form.sections.filter((r) => r.on).length} sections shown
+          {form.sections.some((r) => !r.on) ? `, ${form.sections.filter((r) => !r.on).length} hidden` : ""}.
         </p>
       </div>
 
@@ -378,8 +341,8 @@ export default function HomePage() {
         title={confirm === "publish" ? "Publish the home page to the live website?" : "Send the home page to staging?"}
         confirmLabel={confirm === "publish" ? "Publish to live" : "Send to staging"}
         body={confirm === "publish"
-          ? "The home page's event and sections go on thetechfestival.com, for all visitors, within about a minute."
-          : `${dirty ? "Your changes are saved, then the" : "The"} home page's event and sections show on the staging site for review. The live website doesn't change.`}
+          ? "The home page's banner, speakers and sections go on thetechfestival.com, for all visitors, within about a minute."
+          : `${dirty ? "Your changes are saved, then the" : "The"} home page's banner, speakers and sections show on the staging site for review. The live website doesn't change.`}
       />
     </div>
   );

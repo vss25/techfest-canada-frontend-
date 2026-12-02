@@ -287,8 +287,7 @@ class LiveSite extends ApprovedSite {
     v.homeOrder = this.props.homeOrder;
     // The new look (Nov 25 2026): the season timeline under each page's hero, and "Tickets on sale" on the event's
     // hero only while its tickets really are on sale.
-    // Dec 1 2026, the owner: the season timeline comes off the home page and stays on every other page.
-    v.seasonRail = s.screen === "home" ? null : <SeasonRail stops={this.props.season} go={v.goCity} goPast={v.goPast} here={s.screen === "event" ? s.city : null} />;
+    v.seasonRail = <SeasonRail stops={this.props.season} go={v.goCity} goPast={v.goPast} here={s.screen === "event" ? s.city : null} />;
     v.onSale = !this.props.ticketsSoon && !!(this.props.data && this.props.data.types && this.props.data.types.length);
     if (s.screen === "home" && s.city && v.c && v.goCity) {
       v.homeGo = v.goCity[s.city] || v.goEvent;

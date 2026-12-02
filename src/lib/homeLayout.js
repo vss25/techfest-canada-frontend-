@@ -49,14 +49,19 @@ function merged(sections) {
 }
 
 /** [{ key, on }] → the keys to show, in order. Unknown keys are dropped; a missing section is shown in its place. */
+// The order every saved list had before Dec 1 2026, when the live page ignored it: saved like this, all on, nobody chose it.
+const OLD_DEFAULT = ["season", "partners", "next", "speakers", "agenda", "highlights", "form"];
+const untouched = (sections) => Array.isArray(sections) && sections.length === OLD_DEFAULT.length
+  && sections.every((r, i) => r && r.key === OLD_DEFAULT[i] && r.on !== false);
+
 export function homeOrder(sections) {
-  if (!Array.isArray(sections) || !sections.length) return HOME_SECTIONS.filter((k) => !HOME_OFF.includes(k));
+  if (!Array.isArray(sections) || !sections.length || untouched(sections)) return HOME_SECTIONS.filter((k) => !HOME_OFF.includes(k));
   return merged(sections).filter((r) => r.on).map((r) => r.key);
 }
 
 /** [{ key, on }] for the editor: every section once, saved order first, any missing ones in their place (shown). */
 export function editorRows(sections) {
-  return merged(sections);
+  return merged(untouched(sections) ? [] : sections);
 }
 
 const day = (e) => String((e && (e.endDate || e.startDate)) || "").slice(0, 10);

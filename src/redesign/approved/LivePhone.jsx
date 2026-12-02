@@ -110,7 +110,8 @@ export default class LivePhone extends ApprovedPhone {
     const hs = this.state;
     // The new look (Nov 25 2026, LiveSite.jsx has the same): the season timeline under each hero, scrolled to the
     // next event; "Tickets on sale" only while they are; the buy bar shows the event's date ("Vancouver · Feb 3, 2027").
-    v.seasonRail = <SeasonRail phone stops={this.props.season} go={v.goCity} goPast={v.goPast} here={hs.screen === "event" ? hs.city : null} />;
+    // Dec 1 2026, the owner: the season timeline comes off the home page and stays on every other page.
+    v.seasonRail = hs.screen === "home" ? null : <SeasonRail phone stops={this.props.season} go={v.goCity} goPast={v.goPast} here={hs.screen === "event" ? hs.city : null} />;
     v.onSale = !this.props.ticketsSoon && !!(this.props.data && this.props.data.types && this.props.data.types.length);
     if (v.c && v.c.name && v.c.date) v.cityBar = v.c.name + " · " + String(v.c.date).replace(/^([A-Z][a-z]{2})[a-z]*/, "$1");
     if (hs.screen === "home" && hs.city && v.c && v.goCity) {

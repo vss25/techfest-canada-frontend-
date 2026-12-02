@@ -1434,3 +1434,10 @@ html:has(.ap-phone), html:has(.ap-phone) body { overflow-x: hidden; }
 /* The Exhibit page's coming-soon note lines up with the page's title above it (the board's 1280px box plus its 32px sides). */
 .ap-root .nx-exsoon > .nx-wrap { max-width: 1344px; }
 .ap-phone .ap-root .nx-inv-cat ul:has(.nx-inv-sub) li { height: 76px; }
+
+/* The app page's picture (Dec 1 2026): three phones in their own frames, so the board's single phone frame steps aside. */
+.ap-root div:has(> .nx-app-shot) { width: min(560px, 100%) !important; height: auto !important; border: 0 !important; background: none !important; border-radius: 0 !important; overflow: visible !important; }
+.ap-root .nx-app-shot { display: block; width: 100%; height: auto; filter: drop-shadow(0 30px 60px rgba(124, 58, 237, 0.25)); }
+.ap-phone .ap-root div:has(> .nx-app-shot) { width: 100% !important; align-self: stretch !important; }
+/* (The dark theme, siteDark.css, recolours the board's light frame; the picture has no frame of its own to colour.) */
+html .ap-root main div[style]:has(> .nx-app-shot) { background-color: transparent !important; background-image: none !important; box-shadow: none !important; }

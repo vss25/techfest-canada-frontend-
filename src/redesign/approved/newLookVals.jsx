@@ -299,7 +299,8 @@ export function applyNewLook(v, self, opts) {
   // in numbers. "Decouple Home page linkage to any event page": no event's title, tickets or agenda on it.
   if (isHome) {
     // Website review (Nov 30 2026): Last year in numbers goes up, right after the timeline, before In good company.
-    v.homeOrder = ["season", "highlights", "partners", "next", "speakers", "form"];
+    // Dec 1 2026, the owner: the season timeline comes off the home page (it stays on every other page).
+    v.homeOrder = ["highlights", "partners", "next", "speakers", "form"];
     v.heroCtas = <></>;
     // The tagline is the page's heading now that the banner has no other text.
     v.heroTag = <h1 className="nx-tagline" aria-label="Meet, Build, Scale"><span>Meet</span><i aria-hidden="true" /><span>Build</span><i aria-hidden="true" /><span>Scale</span></h1>;

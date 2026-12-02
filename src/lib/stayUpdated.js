@@ -9,7 +9,7 @@
    edited in Admin › Sales & emails › 2027 waitlist › Wording). The
    defaults below are the same text, used while that hasn't loaded
    or when a field is empty. The facts are the organiser's (Oct 23
-   2026): five one-day briefings (February Vancouver, April
+   2026): five one-day briefings (March Vancouver, April
    Montreal, June Calgary and Toronto, September Ottawa), each on
    one technology pillar and one sector, then the festival in
    Toronto, two days in November 2027; dates to be announced for

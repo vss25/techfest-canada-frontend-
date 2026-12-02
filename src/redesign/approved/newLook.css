@@ -1418,3 +1418,19 @@ html .ap-root .nx-ptile, html[data-site-theme] .ap-root .nx-ptile.nx-ptile { bac
    next swipe seemed stuck. Each now keeps its own swipes. */
 .ap-phone .m-scroll, .ap-phone .m-menu, .ap-root .nx-tsoon, .ap-root .p-drawer { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 html:has(.ap-phone), html:has(.ap-phone) body { overscroll-behavior: none; }
+
+/* Dec 1 2026, the owner ("Left - right movement on mobile view", the Flagship agenda on an iPhone): cards come in
+   tilted and scaled (the reveal above), and for that moment their corners reach past the screen's edge. iPhone Safari
+   then lets the page be dragged sideways and leaves it there. The phone page only ever scrolls up and down; rows that
+   scroll sideways on purpose (the menu bar, the season rail, logo rows, tabs) scroll inside themselves as before. */
+.ap-phone, .ap-phone .m-scroll { overflow-x: hidden; overscroll-behavior-x: none; }
+.ap-phone .ap-root main { overflow-x: clip; }
+html:has(.ap-phone), html:has(.ap-phone) body { overflow-x: hidden; }
+
+/* Who's invited: a body shown by its government's logo, with its own name under it (Dec 1 2026). */
+.ap-root .nx-inv-cat li:has(.nx-inv-sub) { flex-direction: column; gap: 5px; padding: 8px 10px; height: auto !important; min-height: 76px; }
+.ap-root .nx-inv-cat li:has(.nx-inv-sub) img { max-height: 24px; }
+.ap-root .nx-inv-sub { font-size: 11.5px; font-weight: 700; line-height: 1.2; color: #151035; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* The Exhibit page's coming-soon note lines up with the page's title above it (the board's 1280px box plus its 32px sides). */
+.ap-root .nx-exsoon > .nx-wrap { max-width: 1344px; }
+.ap-phone .ap-root .nx-inv-cat ul:has(.nx-inv-sub) li { height: 76px; }

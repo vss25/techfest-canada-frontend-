@@ -286,11 +286,10 @@ export function applyNewLook(v, self, opts) {
     );
   }
 
-  // The app page (Dec 1 2026, the owner: "No app screenshot"): the board's placeholders become the app's real Schedule
-  // screen (demo mode, Toronto 2026's agenda) and, on computers, a QR code that sends a phone to its own store (/get-app).
+  // The app page (Dec 1 2026, the owner: "No app screenshot", then "a better photo of the app"): the board's placeholder
+  // becomes three phones from the app's demo mode (My QR, Schedule with Toronto 2026's agenda, Network) and, on computers, a QR code that sends a phone to its own store (/get-app).
   if (v.pg && v.pg.app) {
-    v.appShot = <img src="/approved/app-schedule.webp" alt="The TTFC app's Schedule screen: the day's sessions with times, rooms and speakers" width={600} height={1298} loading="lazy" decoding="async"
-      style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top", borderRadius: phone ? 24 : 30, display: "block" }} />;
+    v.appShot = <img className="nx-app-shot" src="/approved/app-phones.webp" alt="The TTFC app on three phones: your QR code for the door, the day's schedule, and people picked for you to meet" width={1340} height={1120} loading="lazy" decoding="async" />;
     v.appQr = <QRCodeSVG value="https://www.thetechfestival.com/get-app?from=website" size={104} level="M" bgColor="#FFFFFF" fgColor="#151035" role="img" aria-label="QR code: get the TTFC app on your phone" />;
   }
 

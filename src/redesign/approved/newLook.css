@@ -1426,3 +1426,10 @@ html:has(.ap-phone), html:has(.ap-phone) body { overscroll-behavior: none; }
 .ap-phone, .ap-phone .m-scroll { overflow-x: hidden; overscroll-behavior-x: none; }
 .ap-phone .ap-root main { overflow-x: clip; }
 html:has(.ap-phone), html:has(.ap-phone) body { overflow-x: hidden; }
+
+/* Who's invited: a body shown by its government's logo, with its own name under it (Dec 1 2026). */
+.ap-root .nx-inv-cat li:has(.nx-inv-sub) { flex-direction: column; gap: 5px; padding: 8px 10px; }
+.ap-root .nx-inv-cat li:has(.nx-inv-sub) img { max-height: 24px; }
+.ap-root .nx-inv-sub { font-size: 11.5px; font-weight: 700; line-height: 1.2; color: #151035; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* The Exhibit page's coming-soon note lines up with the page's title above it (the board's 1280px box plus its 32px sides). */
+.ap-root .nx-exsoon > .nx-wrap { max-width: 1344px; }

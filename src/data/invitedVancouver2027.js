@@ -4,6 +4,7 @@
    without one is shown by name, as the prospectus does. The prospectus's own note goes with it (INVITED_NOTE).
    Shown on Vancouver's event page until it has partners of its own (newLookVals.jsx). */
 const LOGO = "/invited/vancouver-2027/";
+const GOV = LOGO + "gov/";
 export const INVITED_NOTE = "Organizations shown represent the briefing's key audience groups and do not imply confirmed attendance, sponsorship or endorsement.";
 
 export const VANCOUVER_2027_INVITED = [
@@ -33,9 +34,34 @@ export const VANCOUVER_2027_INVITED = [
     { title: "Business and Industry", orgs: [{ name: "Business Council of BC", logo: LOGO + "business-council-of-bc.png" }, { name: "Greater Vancouver Board of Trade", logo: LOGO + "greater-vancouver-board-of-trade.png" }, { name: "Mining Association of BC", logo: LOGO + "mining-association-of-bc.png" }, { name: "COFI", logo: LOGO + "cofi.png" }, { name: "AME", logo: LOGO + "ame.png" }, { name: "First Nations Major Projects Coalition" }, { name: "WESTAC" }] },
     { title: "Clean Energy, Technology and Engineering", orgs: [{ name: "CanREA" }, { name: "Engineers & Geoscientists BC" }, { name: "Canadian Hydrogen Association", logo: LOGO + "canadian-hydrogen-association.png" }, { name: "Foresight Canada", logo: LOGO + "foresight-canada.png" }, { name: "Canadian Cybersecurity Network", logo: LOGO + "canadian-cybersecurity-network.png" }, { name: "Clean Energy BC", logo: LOGO + "clean-energy-bc.png" }, { name: "ACEC-BC", logo: LOGO + "acec-bc.png" }] },
   ] },
+  // Dec 1 2026, the owner ("Logos not showing up only in this category"; then "Use official logos"): the prospectus
+  // lists these bodies as text, so each logo is the body's own, from its own website (gov/). A body whose site shows
+  // only its government's logo gets that logo with its name under it (named), so the cards still tell them apart.
   { title: "Government and Regulators", cats: [
-    { title: "Federal", orgs: [{ name: "Natural Resources Canada" }, { name: "Transport Canada" }, { name: "Major Projects Office" }, { name: "Canada Energy Regulator" }, { name: "Impact Assessment Agency" }, { name: "PacifiCan" }, { name: "Canadian Centre for Cyber Security" }] },
-    { title: "British Columbia", orgs: [{ name: "Energy & Climate Solutions" }, { name: "Mining & Critical Minerals" }, { name: "BC Energy Regulator" }, { name: "BC Utilities Commission" }, { name: "Environmental Assessment Office" }, { name: "Clean Energy & Major Projects Office" }] },
-    { title: "Alberta", orgs: [{ name: "Alberta Energy & Minerals" }, { name: "Alberta Energy Regulator" }, { name: "AESO" }, { name: "Alberta Utilities Commission" }, { name: "Invest Alberta" }, { name: "Emissions Reduction Alberta" }] },
+    { title: "Federal", orgs: [
+      { name: "Natural Resources Canada", logo: GOV + "government-of-canada.svg", named: true },
+      { name: "Transport Canada", logo: GOV + "government-of-canada.svg", named: true },
+      { name: "Major Projects Office", logo: GOV + "major-projects-office.svg" },
+      { name: "Canada Energy Regulator", logo: GOV + "canada-energy-regulator.png" },
+      { name: "Impact Assessment Agency", logo: GOV + "government-of-canada.svg", named: true },
+      { name: "PacifiCan", logo: GOV + "government-of-canada.svg", named: true },
+      { name: "Canadian Centre for Cyber Security", logo: GOV + "government-of-canada.svg", named: true },
+    ] },
+    { title: "British Columbia", orgs: [
+      { name: "Energy & Climate Solutions", logo: GOV + "government-of-british-columbia.png", named: true },
+      { name: "Mining & Critical Minerals", logo: GOV + "government-of-british-columbia.png", named: true },
+      { name: "BC Energy Regulator", logo: GOV + "bc-energy-regulator.svg" },
+      { name: "BC Utilities Commission", logo: GOV + "bc-utilities-commission.svg" },
+      { name: "Environmental Assessment Office", logo: GOV + "environmental-assessment-office.jpg" },
+      { name: "Clean Energy & Major Projects Office", logo: GOV + "government-of-british-columbia.png", named: true },
+    ] },
+    { title: "Alberta", orgs: [
+      { name: "Alberta Energy & Minerals", logo: GOV + "government-of-alberta.svg", named: true },
+      { name: "Alberta Energy Regulator", logo: GOV + "alberta-energy-regulator.png" },
+      { name: "AESO", logo: GOV + "aeso.svg" },
+      { name: "Alberta Utilities Commission", logo: GOV + "alberta-utilities-commission.svg" },
+      { name: "Invest Alberta", logo: GOV + "invest-alberta.svg" },
+      { name: "Emissions Reduction Alberta", logo: GOV + "emissions-reduction-alberta.png" },
+    ] },
   ] },
 ];

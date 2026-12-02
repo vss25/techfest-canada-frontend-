@@ -1,5 +1,5 @@
 import React from "react";
-import { AboutTeam, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
+import { AboutTeam, ExhibitSoon, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
 import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, post, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
@@ -391,6 +391,8 @@ export function applyNewLook(v, self, opts) {
   // send it after the person has provided the details"). The packages comparison is gone from the Sponsor page,
   // the Partners page and every event page; the Sponsor page asks for the visitor's details instead.
   if (v.pg && v.pg.partner) v.sponsorCompare = <PartnerForm onSend={sendPartner("sponsor page")} />;
+  // Every event's Exhibit page is "coming soon" until exhibiting is finalised (Dec 1 2026, the owner).
+  if (v.pg && v.pg.exhibit) v.exhibitSoon = <ExhibitSoon city={c.name || "this event"} />;
   // An event's Exhibitors page asks would-be exhibitors to get in touch (the owner, Nov 27 2026: "provide contact
   // us form for exhibitor page. The exhibitor page should be linked to an event"). The enquiry names the event.
   if (v.pg && v.pg.exhibitors && s.city) {

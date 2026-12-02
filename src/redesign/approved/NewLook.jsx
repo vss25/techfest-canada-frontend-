@@ -74,6 +74,19 @@ export function PillarMatrix() {
 
 /** A coming-soon event's page: somewhere for header 2's Agenda, Speakers and Partners to land (Nov 27 2026, the
     owner: one page per event). ids = { agenda, speakers, partners }; onPartner opens the partnership page. */
+/* An event's Exhibit page while exhibiting isn't finalised (Dec 1 2026, the owner: "We haven't finalized this page for any
+   city event yet. Please update the status as coming soon"): in place of the booth packages, prices, floor plan and
+   booth request form, a coming-soon note with the sales team's address. */
+export function ExhibitSoon({ city }) {
+  return (
+    <section className="nx-s nx-soon nx-alt nx-exsoon"><div className="nx-wrap">
+      <Head title="Exhibiting" />
+      <p className="nx-soon-note"><b>Coming soon.</b> Booth packages, prices and the floor plan for {city} will be published here.
+        To hear first, email <a href="mailto:sales@thetechfestival.com">sales@thetechfestival.com</a>.</p>
+    </div></section>
+  );
+}
+
 export function SoonSections({ ids, city, onPartner }) {
   const rows = [
     ["agenda", "Agenda", `We're building the ${city} programme now. The agenda will be published here.`],
@@ -188,7 +201,7 @@ export function InvitedSection({ groups, note, label }) {
             <ul>
               {c.orgs.map((o) => (
                 <li key={o.name} title={o.name}>
-                  {o.logo ? <img src={o.logo} alt={o.name} loading="lazy" /> : <span className="nx-inv-name">{o.name}</span>}
+                  {o.logo && o.named ? <><img src={o.logo} alt="" loading="lazy" /><span className="nx-inv-sub">{o.name}</span></> : o.logo ? <img src={o.logo} alt={o.name} loading="lazy" /> : <span className="nx-inv-name">{o.name}</span>}
                 </li>
               ))}
             </ul>

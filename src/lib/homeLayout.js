@@ -11,16 +11,20 @@
 /** The sections under the top of the page, in the design's order. Same keys as the backend's HOME_SECTIONS.
     Nov 25 2026, the new look (the owner: "all of them"): Next up, Who's on stage and Partners were added. */
 // Partners sits right under the season timeline (the owner moved it up, Nov 25 2026).
-export const HOME_SECTIONS = ["season", "partners", "next", "speakers", "agenda", "highlights", "form"];
+// Dec 1 2026: the home page as it is now (Last year in numbers, In good company, the 5 × 5, Past speakers, the
+// partnership form), with the season timeline hidden unless switched on. "agenda" is gone: the home page isn't tied to an
+// event any more, so a saved "agenda" row is ignored.
+export const HOME_SECTIONS = ["highlights", "partners", "next", "speakers", "form", "season"];
+/** Sections that are hidden until staff switch them on. */
+export const HOME_OFF = ["season"];
 
 export const HOME_SECTION_LABELS = {
-  season: "The 2027 season",
-  next: "Next up",
-  speakers: "Who's on stage",
-  agenda: "Agenda highlights",
-  highlights: "Toronto 2026 highlights",
-  partners: "Partners",
-  form: "Brochure and report form",
+  season: "The 2027 season timeline",
+  next: "Five pillars × five sectors",
+  speakers: "Past speakers",
+  highlights: "Last year in numbers",
+  partners: "In good company",
+  form: "Partner with TTFC form",
 };
 
 /** Every section once, saved order first; a section the saved list doesn't have (one added since) goes in after
@@ -39,20 +43,25 @@ function merged(sections) {
     seen.add(key);
     const before = HOME_SECTIONS.slice(0, i).reverse().find((k) => rows.some((r) => r.key === k));
     const at = before ? rows.findIndex((r) => r.key === before) + 1 : 0;
-    rows.splice(at, 0, { key, on: true });
+    rows.splice(at, 0, { key, on: !HOME_OFF.includes(key) });
   });
   return rows;
 }
 
 /** [{ key, on }] → the keys to show, in order. Unknown keys are dropped; a missing section is shown in its place. */
+// The order every saved list had before Dec 1 2026, when the live page ignored it: saved like this, all on, nobody chose it.
+const OLD_DEFAULT = ["season", "partners", "next", "speakers", "agenda", "highlights", "form"];
+const untouched = (sections) => Array.isArray(sections) && sections.length === OLD_DEFAULT.length
+  && sections.every((r, i) => r && r.key === OLD_DEFAULT[i] && r.on !== false);
+
 export function homeOrder(sections) {
-  if (!Array.isArray(sections) || !sections.length) return HOME_SECTIONS.slice();
+  if (!Array.isArray(sections) || !sections.length || untouched(sections)) return HOME_SECTIONS.filter((k) => !HOME_OFF.includes(k));
   return merged(sections).filter((r) => r.on).map((r) => r.key);
 }
 
 /** [{ key, on }] for the editor: every section once, saved order first, any missing ones in their place (shown). */
 export function editorRows(sections) {
-  return merged(sections);
+  return merged(untouched(sections) ? [] : sections);
 }
 
 const day = (e) => String((e && (e.endDate || e.startDate)) || "").slice(0, 10);

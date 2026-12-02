@@ -4,7 +4,7 @@ import { MapPinned,
   MailPlus, MailX, ScrollText, Settings2, Share2, ShieldAlert, ShieldCheck, Smartphone, Store, Ticket, TicketPlus, ToggleRight, UserCog, Users,
 } from "lucide-react";
 import { Boxes, LayoutTemplate, PenLine, CalendarRange, Clapperboard, FileSignature, Flame, History, Percent } from "lucide-react";
-import { Timer, Type } from "lucide-react";
+import { Newspaper, Timer, Type } from "lucide-react";
 import { CircleHelp, ClipboardList, ListTodo, Gavel, Gift, GitPullRequestArrow, LifeBuoy, ListChecks, ListPlus, Medal, MessageSquareText, Network, Trophy } from "lucide-react";
 
 /* =========================================================
@@ -78,6 +78,8 @@ export const WORKSPACES = [
     ] },
     { title: "More", items: [
       { to: "content/settings", label: "Website switches", icon: Settings2 },
+      // Dec 1 2026: the Newsroom's press releases and coverage.
+      { to: "content/newsroom", label: "Newsroom", icon: Newspaper },
       // Nov 18 2026: YouTube / Vimeo videos on the website (only the link is stored).
       { to: "content/videos", label: "Videos", icon: Clapperboard },
       { to: "content/alumni-logos", label: "Team alumni logos", icon: GraduationCap },

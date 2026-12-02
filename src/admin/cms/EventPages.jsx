@@ -23,6 +23,8 @@ import StandIns from "./StandIns";
 import Fold from "./Fold";
 import EventVideoField from "./EventVideoField";
 import WhyComeEditor from "./WhyComeEditor";
+import InvitedEditor from "./InvitedEditor";
+import { builtInInvited, toRows } from "./invitedRows";
 
 /* =========================================================
    Admin › Website content › Event pages (redesign step 1).
@@ -73,6 +75,12 @@ function toForm(ev) {
   f.whyLoop = ev?.whyLoop !== false;
   for (const k of REF_FIELDS) f[k] = refId(ev?.[k]);
   for (const k of REFS_FIELDS) f[k] = (ev?.[k] || []).map(refId).filter(Boolean);
+  // Dec 1 2026: the Exhibit page's switch, and "Who's invited" (the website's built-in list until one is saved).
+  f.exhibitOpen = ev?.exhibitOpen === true;
+  const own = Array.isArray(ev?.invited) && ev.invited.length;
+  const built = own ? null : builtInInvited(ev);
+  f.invited = own ? toRows(ev.invited) : built ? built.invited : [];
+  f.invitedNote = own ? ev?.invitedNote || "" : built ? built.invitedNote : ev?.invitedNote || "";
   return f;
 }
 
@@ -89,6 +97,12 @@ function diff(form, base) {
   if (form.whyLoop !== base.whyLoop) out.whyLoop = form.whyLoop;
   for (const k of REF_FIELDS) if (form[k] !== base[k]) out[k] = form[k] || "";
   for (const k of REFS_FIELDS) if (JSON.stringify(form[k]) !== JSON.stringify(base[k])) out[k] = form[k];
+  if (form.exhibitOpen !== base.exhibitOpen) out.exhibitOpen = form.exhibitOpen;
+  // The list and its note go together, so a first edit saves the whole built-in list it started from.
+  if (JSON.stringify(form.invited) !== JSON.stringify(base.invited) || form.invitedNote !== base.invitedNote) {
+    out.invited = form.invited;
+    out.invitedNote = form.invitedNote.trim();
+  }
   return out;
 }
 
@@ -349,6 +363,19 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
         <Field label="Heading on the notify-me form"><Input value={form.notifyHeading} onChange={set("notifyHeading")} placeholder={`Hear first about ${form.name || "this event"}`} disabled={readOnly} /></Field>
         <Switch label="Show the Toronto 2026 post-show report card" checked={form.showReport} onChange={(v) => setForm((f) => ({ ...f, showReport: v }))} disabled={readOnly} />
         <p className="text-sm text-ttfc-muted">Sessions and speakers appear on the full page when they're tied to this event in the Agenda and Speakers tabs. Tickets come from the Tickets tab.</p>
+      </Card>
+      </Fold>
+
+      <Fold title="Who's invited" summary={form.invited.length ? `${form.invited.length} groups, ${form.invited.reduce((n, g) => n + g.cats.reduce((m, c) => m + c.orgs.length, 0), 0)} organisations. Shown while the event has no partners of its own.` : "None. Add organisations to show a Who's invited section while the event has no partners of its own."}>
+      <Card>
+        <InvitedEditor form={form} setForm={setForm} disabled={readOnly} />
+      </Card>
+      </Fold>
+
+      <Fold title="Exhibit page" summary={form.exhibitOpen ? "Ready: it shows the booth packages and floor plan." : "Coming soon: it says booth packages will be published there."}>
+      <Card className="grid gap-3">
+        <Switch label="The Exhibit page is ready" checked={form.exhibitOpen} onChange={(v) => setForm((f) => ({ ...f, exhibitOpen: v }))} disabled={readOnly} />
+        <p className="text-sm text-ttfc-muted">Off: the event's Exhibit page says “Coming soon” and asks companies to email sales. On: it shows the booth packages, prices and floor plan. Their wording is changed in Website text & media.</p>
       </Card>
       </Fold>
 

@@ -208,9 +208,14 @@ export const HELP = {
     tips: ["Something inside a menu, a pop-up or the ticket panel? Switch to Browse, open it, then switch back to Click to edit.", "Phone and Computer show the two layouts; some wording is only on one of them.", "“Everywhere it appears” changes the same wording on every page; “Only on this page” leaves the other pages alone.", "Back to built-in undoes a change. All changes lists everything that has been changed, on any page."],
   },
   "content/home": {
-    what: "The one home page of the website: its headline, picture and video, the speakers to highlight, and its sections.",
-    steps: ["Fill in the top of the page. Any box left empty is filled from the event chosen at the bottom of that card (the next event unless you pin one).", "Pick up to 6 speakers to highlight, and switch sections on or off or reorder them.", "Press Save, then Send to staging, check the home page on the staging site, and Publish to live."],
-    tips: ["A pinned event stays until you change it back, even after it's over.", "Other wording on the page is in Website text & media."],
+    what: "The one home page of the website: its banner video or picture, its past speakers, and its sections.",
+    steps: ["Upload the banner video (or a picture).", "Pick up to 15 past speakers, or none to show Toronto 2026's.", "Switch sections on or off and reorder them.", "Press Save, then Send to staging, check the home page there, then Publish."],
+    tips: ["The words on the page, such as Meet | Build | Scale, are in Website text & media.", "The home page isn't tied to an event, so nothing on it changes when an event ends."],
+  },
+  "content/newsroom": {
+    what: "The press releases and coverage on the Newsroom page, newest first.",
+    steps: ["Press Add a press release or article, or change one already there.", "Fill in the title, date, kind, source and link; add places that ran it if you like.", "Use the arrows to reorder and the bin to remove.", "Press Save, then Send to staging, check the Newsroom there, then Publish."],
+    tips: ["Until the first publish the website shows its built-in list, which is what the page starts from.", "Links must be full https:// addresses."],
   },
   "content/videos": {
     what: "TTFC's YouTube and Vimeo videos on the website. Only the link is saved, so they cost nothing to host.",

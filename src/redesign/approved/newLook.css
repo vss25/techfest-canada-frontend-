@@ -1441,3 +1441,60 @@ html:has(.ap-phone), html:has(.ap-phone) body { overflow-x: hidden; }
 .ap-phone .ap-root div:has(> .nx-app-shot) { width: 100% !important; align-self: stretch !important; }
 /* (The dark theme, siteDark.css, recolours the board's light frame; the picture has no frame of its own to colour.) */
 html .ap-root main div[style]:has(> .nx-app-shot) { background-color: transparent !important; background-image: none !important; box-shadow: none !important; }
+
+/* ---------- The owner's Website folder (Dec 2 2026) ----------
+   "Section sep": a coming-soon event's Agenda / Speakers / Partners are flat navy bands (#0A0A2E) with the title
+   and "Coming soon.", the middle one a magenta-to-violet band between two glowing violet lines.
+   "agenda": the agenda is a table on #050318: Time | Session type | Session details, a violet header row,
+   an icon tile beside the type chip, and the Featured sessions (Admin › Agenda) on the magenta band. */
+.ap-root .nx-seps { position: relative; z-index: 1; }
+.ap-root .nx-sep { position: relative; padding: 64px 0 60px; background: #0A0A2E !important; color: #FFFFFF; }
+.ap-root .nx-sep.nx-sep-band {
+  background: linear-gradient(90deg, #371255 0%, #2C1656 50%, #231A53 100%) !important;
+  border-top: 2px solid #570989; border-bottom: 2px solid #640C97;
+  box-shadow: 0 -1px 14px rgba(120, 20, 190, 0.45), 0 1px 14px rgba(120, 20, 190, 0.45);
+  z-index: 1;
+}
+.ap-root .nx-sep-h { margin: 0; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; }
+.ap-root .nx-sep-note { margin: 14px 0 0; font-size: 14px; font-weight: 600; color: #FFFFFF; }
+.ap-root .nx-sep-note a { margin-left: 14px; color: #FF9CD0; font-weight: 600; text-decoration: none; }
+.ap-root .nx-sep-note a:hover { text-decoration: underline; }
+.ap-phone .ap-root .nx-sep { padding: 44px 0 40px; }
+
+.ap-root .nx-s.nx-agsec { background: #050318 !important; }
+.ap-root .nx-agt-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.ap-root .nx-agt-eyebrow { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #E984B4; }
+.ap-root .nx-agt-title { margin: 8px 0 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; }
+.ap-root .nx-agt-date { display: inline-flex; align-items: center; height: 44px; padding: 0 26px; border-radius: 999px; background: #8259ED; color: #FFFFFF; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.ap-root .nx-agt { border: 1px solid #3B264E; border-radius: 12px; overflow: hidden; background: #050318; }
+.ap-root .nx-agt-head, .ap-root .nx-agt-row { display: grid; grid-template-columns: 19% 30% 1fr; }
+.ap-root .nx-agt-head { background: #1F0938; border-bottom: 1px solid #3D0274; }
+.ap-root .nx-agt-head span { padding: 13px 22px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #FFFFFF; }
+.ap-root .nx-agt-row { position: relative; border-top: 1px solid #2A1B42; align-items: stretch; }
+.ap-root .nx-agt-head + .nx-agt-row, .ap-root .nx-agt-day + .nx-agt-row { border-top: 0; }
+.ap-root .nx-agt-row > * { padding: 18px 22px; }
+.ap-root .nx-agt-row time { font-size: 14px; font-weight: 700; color: #FF7ACA; font-variant-numeric: tabular-nums; align-self: center; }
+.ap-root .nx-agt-type { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ap-root .nx-agt-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 7px; background: #1F0938; color: #B79CFF; }
+.ap-root .nx-agt-type .nx-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ap-root .nx-agt-det { position: relative; }
+.ap-root .nx-agt-det::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: #412263; }
+.ap-root .nx-agt-det h3 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; color: #FFFFFF; }
+.ap-root .nx-agt-det .nx-muted { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #B9B3D6; }
+.ap-root .nx-agt-det .nx-who { margin: 8px 0 0; font-size: 13px; color: #D9D5EC; }
+.ap-root .nx-agt-det .nx-cardmedia { margin-bottom: 12px; max-width: 360px; border-radius: 10px; }
+.ap-root .nx-agt-row.is-feat { background: linear-gradient(90deg, #350D45 0%, #2B1045 50%, #1C1541 100%); }
+.ap-root .nx-agt-row.is-feat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #CE29A9; }
+.ap-root .nx-agt-day { padding: 12px 22px; background: #12062A; border-top: 1px solid #3D0274; border-bottom: 1px solid #3D0274; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #E984B4; }
+@media (max-width: 760px) {
+  .ap-root .nx-agt-head { display: none; }
+  .ap-root .nx-agt-row { grid-template-columns: 1fr; padding: 16px 16px 18px 18px; gap: 10px; }
+  .ap-root .nx-agt-row > * { padding: 0; }
+  .ap-root .nx-agt-det::before { display: none; }
+  .ap-root .nx-agt-date { height: 38px; padding: 0 18px; font-size: 14px; }
+}
+.ap-phone .ap-root .nx-agt-head { display: none; }
+.ap-phone .ap-root .nx-agt-row { grid-template-columns: 1fr; padding: 16px 16px 18px 18px; gap: 10px; }
+.ap-phone .ap-root .nx-agt-row > * { padding: 0; }
+.ap-phone .ap-root .nx-agt-det::before { display: none; }
+.ap-phone .ap-root .nx-agt-date { height: 38px; padding: 0 18px; font-size: 14px; }

@@ -1,4 +1,7 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { Award, Briefcase, Coffee, Cpu, Flame, Layers, MessagesSquare, Mic, Users, Zap } from "lucide-react";
+import { linkFor, onLinks } from "../../lib/siteCopy";
 
 // The production home page's rotating globe with the pillars and sectors: loaded only when Next up is shown.
 const PillarGlobe = lazy(() => import("./PillarGlobe"));
@@ -77,6 +80,19 @@ export function PillarMatrix() {
 /* An event's Exhibit page while exhibiting isn't finalised (Dec 1 2026, the owner: "We haven't finalized this page for any
    city event yet. Please update the status as coming soon"): in place of the booth packages, prices, floor plan and
    booth request form, a coming-soon note with the sales team's address. */
+/** The app page's QR code (Dec 1 2026): it opens the "get the app" link, and follows that link when it's changed in
+    Admin › Website text & media (Links), so the code and the link never disagree. */
+export const APP_LINK = "https://www.thetechfestival.com/get-app?from=website";
+export function AppQr() {
+  const [to, setTo] = useState(() => linkFor(APP_LINK));
+  useEffect(() => onLinks(() => setTo(linkFor(APP_LINK))), []);
+  return (
+    <a href={APP_LINK} className="nx-app-qr" aria-label="Get the TTFC app" style={{ display: "inline-block", lineHeight: 0 }}>
+      <QRCodeSVG value={to} size={104} level="M" bgColor="#FFFFFF" fgColor="#151035" role="img" aria-label="QR code: get the TTFC app on your phone" />
+    </a>
+  );
+}
+
 export function ExhibitSoon({ city }) {
   return (
     <section className="nx-s nx-soon nx-alt nx-exsoon"><div className="nx-wrap">
@@ -87,21 +103,19 @@ export function ExhibitSoon({ city }) {
   );
 }
 
-export function SoonSections({ ids, city, onPartner }) {
-  const rows = [
-    ["agenda", "Agenda", `We're building the ${city} programme now. The agenda will be published here.`],
-    ["speakers", "Speakers", `We're confirming the ${city} line-up and will announce speakers here.`],
-    ["partners", "Partners", `Partners of the ${city} event will be announced here.`],
-  ];
+/* Dec 2 2026 (the designer's "Section sep" in the owner's Website folder): the coming-soon sections are plain
+   bands, title and "Coming soon.", the middle one the magenta-to-violet band between two glowing lines. */
+export function SoonSections({ ids, onPartner }) {
+  const rows = [["agenda", "Agenda"], ["speakers", "Speakers"], ["partners", "Partners"]];
   return (
-    <>
-      {rows.map(([key, title, text], i) => (
-        <section key={key} id={ids[key]} className={`nx-s nx-soon${i % 2 ? "" : " nx-alt"}`}><div className="nx-wrap">
-          <Head title={title} more={key === "partners" && onPartner ? "Partner with TTFC" : undefined} onMore={onPartner} />
-          <p className="nx-soon-note"><b>Coming soon.</b> {text}</p>
+    <div className="nx-seps">
+      {rows.map(([key, title], i) => (
+        <section key={key} id={ids[key]} className={`nx-sep${i % 2 ? " nx-sep-band" : ""}`}><div className="nx-wrap">
+          <h2 className="nx-sep-h">{title}</h2>
+          <p className="nx-sep-note">Coming soon.{key === "partners" && onPartner ? <> <a href="#" onClick={act(onPartner)}>Partner with TTFC <Arrow /></a></> : null}</p>
         </div></section>
       ))}
-    </>
+    </div>
   );
 }
 
@@ -378,14 +392,63 @@ export function AgendaHighlights({ events, initial, onAll }) {
   );
 }
 
-/** Event page: the first few sessions, with See the full agenda. */
-export function DayGlance({ sessions, onFull, id = "ev-agenda", alt, full }) {
+/* The agenda table (Dec 2 2026, the designer's agenda.jpg in the owner's Website folder): Time | Session type |
+   Session details, a type icon beside its chip, and the sessions marked Featured in Admin › Agenda on the
+   magenta band. Phones stack each row. */
+const TYPE_ICONS = {
+  networking: Layers, break: Coffee, keynote: Mic, opening: Mic, closing: Mic, panel: Users, fireside: Flame,
+  provocation: Zap, briefing: Briefcase, dialogue: MessagesSquare, awards: Award,
+};
+const iconFor = (s) => TYPE_ICONS[s.format] || (s.isBreak ? Coffee : /network/i.test(s.kind) ? Layers : /keynote|remarks|opening|closing/i.test(s.kind) ? Mic : /panel/i.test(s.kind) ? Users : Cpu);
+export function AgendaTable({ sessions, tz }) {
+  const rows = sessions || [];
+  return (
+    <div className="nx-agt" role="table" aria-label="Agenda">
+      <div className="nx-agt-head" role="row">
+        <span role="columnheader">Time{tz ? ` (${tz})` : ""}</span><span role="columnheader">Session type</span><span role="columnheader">Session details</span>
+      </div>
+      {rows.map((s, i) => {
+        const Icon = iconFor(s);
+        const dayRow = s.day && s.day !== (rows[i - 1] || {}).day ? (<div key={`d${s.day}`} className="nx-agt-day" role="row"><span role="cell">Day {s.day}</span></div>) : null;
+        return (
+          <React.Fragment key={i}>
+            {dayRow}
+            <div className={`nx-agt-row${s.featured ? " is-feat" : ""}`} role="row">
+              <time role="cell">{s.range || s.time || "Soon"}</time>
+              <div className="nx-agt-type" role="cell">
+                <span className="nx-agt-ic" aria-hidden="true"><Icon size={16} strokeWidth={1.8} /></span>
+                <span className="nx-chips">{s.kind ? <span className="nx-kind nx-kind-chip">{s.kind}</span> : null}{s.pillar ? <span className="nx-kind nx-kind-chip nx-pillar-chip">{s.pillar}</span> : null}</span>
+              </div>
+              <div className="nx-agt-det" role="cell">
+                {s.media ? <CardMedia small media={s.media} title={s.title} /> : null}
+                <h3>{s.title}</h3>
+                {s.desc ? <p className="nx-muted">{s.desc}</p> : null}
+                {s.who ? <p className="nx-who">{s.who}</p> : null}
+              </div>
+            </div>
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Event page: the agenda. head = { eyebrow: "Vancouver 2027", date: "March 29, 2027", tz: "PT" }. */
+export function DayGlance({ sessions, onFull, id = "ev-agenda", alt, full, head }) {
   // full: the event page is the event's one page, so every session is here and there is no link to another page.
   const rows = full ? (sessions || []) : (sessions || []).slice(0, 4);
+  const h = head || {};
   return (
-    <section className={`nx-s${alt ? " nx-alt" : ""}`} id={id}><div className="nx-wrap">
-      <Head title={full ? "Agenda" : "The day at a glance"} more={full ? undefined : "See the full agenda"} onMore={onFull} />
-      <div className="nx-ag">{rows.map((s, i) => <SessionRow key={i} s={s} />)}</div>
+    <section className={`nx-s nx-agsec${alt ? " nx-alt" : ""}`} id={id}><div className="nx-wrap">
+      <div className="nx-agt-top">
+        <div>
+          {h.eyebrow ? <span className="nx-agt-eyebrow">{h.eyebrow}</span> : null}
+          <h2 className="nx-agt-title">{full ? "Event Agenda" : "The day at a glance"}</h2>
+        </div>
+        {h.date ? <span className="nx-agt-date">{h.date}</span> : null}
+        {!full && onFull ? <More onClick={onFull}>See the full agenda</More> : null}
+      </div>
+      <AgendaTable sessions={rows} tz={h.tz} />
     </div></section>
   );
 }
@@ -437,7 +500,7 @@ export function PageHero({ img, label, title, line, back, onBack }) {
 }
 
 /** The Agenda page: filters by session type, the whole day, Get tickets. */
-export function AgendaPage({ hero, rail, sessions, onTickets, ticketsLabel = "Get tickets" }) {
+export function AgendaPage({ hero, rail, sessions, onTickets, ticketsLabel = "Get tickets", tz }) {
   const [f, setF] = useState("All");
   const kinds = useMemo(() => ["All", ...new Set((sessions || []).map((s) => s.kind).filter(Boolean))], [sessions]);
   const rows = (sessions || []).filter((s) => f === "All" || s.kind === f);
@@ -452,7 +515,7 @@ export function AgendaPage({ hero, rail, sessions, onTickets, ticketsLabel = "Ge
           </div>
           {onTickets ? <a href="#" className="nx-btn nx-buy nx-sm nx-hide-phone" onClick={act(onTickets)}>{ticketsLabel}</a> : null}
         </div>
-        <div className="nx-ag">{rows.map((s, i) => <SessionRow key={i} s={s} />)}</div>
+        <AgendaTable sessions={rows} tz={tz} />
       </div></section>
     </main>
   );

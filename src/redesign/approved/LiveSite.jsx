@@ -668,6 +668,17 @@ export default function ApprovedRoute({ fallback = null }) {
       .catch(() => { if (live) setHomeDoc({}); });
     return () => { live = false; };
   }, []);
+  // The Newsroom's list (Admin › Content › Newsroom, Dec 1 2026), read on the Newsroom page only. Nothing saved = data/press.js.
+  const [pressItems, setPressItems] = useState(null);
+  const onNews = !!(route && route.screen === "page" && route.page === "news");
+  useEffect(() => {
+    if (!onNews || pressItems) return undefined;
+    let live = true;
+    client.fetch(`*[_id == "newsroom"][0].items[]{ date, kind, source, title, url, read, coverage[]{ name, url }, reach }`)
+      .then((d) => { if (live) setPressItems(Array.isArray(d) ? d : []); })
+      .catch(() => { if (live) setPressItems([]); });
+    return () => { live = false; };
+  }, [onNews, pressItems]);
   const homeCity = useMemo(() => homeCityFor(homeDoc && homeDoc.heroEvent, byCity, new Date(now).toISOString().slice(0, 10)), [homeDoc, byCity, now]);
   const homeSections = useMemo(() => homeOrder(homeDoc && homeDoc.sections), [homeDoc]);
   // The home page's own words and media, and the speakers picked for Who's on stage (Admin › Content › Home page).
@@ -851,10 +862,18 @@ export default function ApprovedRoute({ fallback = null }) {
         if (ev.audience) c.audience = ev.audience;
         // A fixed date shows in full, with a countdown to it; without one, the month (and no countdown).
         if (ev.startDate) { c.date = dateRange(ev.startDate, ev.endDate); c.month = monthShort(ev.startDate); c.startDate = String(ev.startDate).slice(0, 10); c.endDate = ev.endDate ? String(ev.endDate).slice(0, 10) : ""; }
+        // No fixed day yet (Dec 1 2026): the month from the event's status note in Admin › Event pages ("April 2027 · One day").
+        else {
+          const m = /^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})/.exec(String(ev.statusNote || "").trim());
+          if (m) { c.date = `${m[1]} ${m[2]}`; c.month = m[1].slice(0, 3); }
+        }
         Object.assign(c, countdownTo(ev.startDate, id, now));
         if (ev.theme) c.theme = ev.theme;
         if (ev.formatLine) c.format = ev.formatLine;
         if (ev.tagline) c.blurb = ev.tagline; // "One line under the name" (the older long descriptions belong to the previous design)
+        // Dec 1 2026 (Admin › Event pages): the Exhibit page's switch, and the event's own "Who's invited" list.
+        c.exhibitOpen = ev.exhibitOpen === true;
+        if (Array.isArray(ev.invited) && ev.invited.length) { c.invited = ev.invited; c.invitedNote = ev.invitedNote || ""; }
         // The city photo on the approved design: the event's "City skyline" photo when one is set
         // in the admin panel (the older hero photos belong to the previous design).
         if (ev.citySkyline && ev.citySkyline.asset) { c.img = urlFor(ev.citySkyline).width(2000).quality(78).auto("format").url(); c.credit = ev.photoCredit || ""; c.ownPhoto = true; }
@@ -966,6 +985,7 @@ export default function ApprovedRoute({ fallback = null }) {
       homeOwn={homeOwn}
       heroWait={eventsLoading || (route.screen === "home" && homeDoc === null)}
       homeSpeakers={homeSpeakers}
+      pressItems={pressItems}
       loaderMs={0}
     />
   );

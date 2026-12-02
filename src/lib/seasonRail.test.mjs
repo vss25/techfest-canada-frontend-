@@ -32,3 +32,11 @@ test("no records: the design's months, Vancouver next", () => {
   assert.equal(s[1].when, "Mar 2027 · Next");
   assert.equal(s[3].when, "Jun 2027");
 });
+
+test("an undated event's month comes from its status note (Dec 1 2026)", async () => {
+  const { noteMonth, seasonStops } = await import("./seasonRail.js");
+  assert.equal(noteMonth("April 2027 · One day"), "2027-04");
+  assert.equal(noteMonth("Spring 2027"), "");
+  const stops = seasonStops({ mtl: { statusNote: "May 2027 · One day" } }, "2026-12-01");
+  assert.equal(stops.find((x) => x.id === "mtl").when, "May 2027");
+});

@@ -11,6 +11,13 @@ const FALLBACK = { van: "2027-03", mtl: "2027-04", cgy: "2027-06", tob: "2027-06
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const ymd = (d) => String(d || "").slice(0, 10);
+const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "April 2027 · One day" (the event's status note in Admin › Event pages) → "2027-04"; "" when it doesn't start with a month. */
+export function noteMonth(note) {
+  const m = /^([A-Z][a-z]+) (\d{4})/.exec(String(note || "").trim());
+  const i = m ? LONG.indexOf(m[1]) : -1;
+  return i < 0 ? "" : `${m[2]}-${String(i + 1).padStart(2, "0")}`;
+}
 const label = (d, withDay) => {
   const [y, m, day] = ymd(d).split("-");
   const mon = MONTHS[Number(m) - 1] || "";
@@ -23,7 +30,7 @@ export function seasonStops(byCity, today) {
   const t = ymd(today);
   const stops = SEASON_IDS.map((id) => {
     const ev = (byCity || {})[id] || {};
-    const start = ymd(ev.startDate) || FALLBACK[id];
+    const start = ymd(ev.startDate) || noteMonth(ev.statusNote) || FALLBACK[id];
     const end = ymd(ev.endDate) || ymd(ev.startDate);
     const exact = ymd(ev.startDate).length === 10;
     return { id, name: NAMES[id], start, exact, done: !!(end && end.length === 10 && end < t), main: id === "tor" };

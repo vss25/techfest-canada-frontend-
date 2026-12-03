@@ -37,6 +37,7 @@ import {
   CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_FORM, PAGE_PATH, SCREEN_PATH, cityPath, countdownTo, dateRange, fieldsNear, fullDate, monthShort, pick, post, routeFor, sendForm, splitName, scrollToSection, eventPagePath,
 } from "./liveShared";
 import { fetchTicketTypes, multiCheckout } from "../../lib/ticketsApi";
+import VenueMap from "./VenueMap";
 
 // The Toronto 2026 post-show report (public/, the same file the backend emails: services/brochureDownloads.js "report2026").
 const REPORT_PDF = "/TTFC-2026-Post-Show-Report-2027-Prospectus.pdf";
@@ -223,7 +224,7 @@ class LiveSite extends ApprovedSite {
       v.tickets = [];
       v.discountHint = "Tickets for this event aren't on sale yet. Leave your email on this page and we'll tell you the moment they open.";
     }
-    if (v.c && v.c.mapsUrl) { v.mapsUrl = v.c.mapsUrl; v.mapNote = v.c.venueLine + ". Open it in Maps for directions."; }
+    if (v.c && v.c.mapsUrl) { v.mapsUrl = v.c.mapsUrl; v.mapNote = <VenueMap query={v.c.mapQuery} title={`Map: ${v.c.venueLine}`} radius={16} />; }
     v.spkSearch = (e) => this.setState({ spkQ: e.target.value });
     const spk = this.props.evSpeakers;
     const goSpk = this.go("speakers", { spkF: "All" }, "Loading speakers");
@@ -858,6 +859,7 @@ export default function ApprovedRoute({ fallback = null }) {
           // Nov 20 2026: a named venue replaces "venue announced soon" everywhere and gets a real Maps link.
           c.venueLine = [ev.venueName, ev.venueAddress].filter(Boolean).join(" · ");
           c.mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([ev.venueName, ev.venueAddress].filter(Boolean).join(", "));
+          c.mapQuery = [ev.venueName, ev.venueAddress].filter(Boolean).join(", ");
         }
         if (ev.venueAddress) c.venueArea = ev.venueAddress;
         if (ev.audience) c.audience = ev.audience;

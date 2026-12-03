@@ -4,6 +4,14 @@
   },
   "headers": [
     {
+      "source": "/((?!assets/|app/|api/|.*\\.[a-z0-9]+$).*)",
+      "has": [
+        { "type": "header", "key": "x-vercel-ip-country", "value": "CA" },
+        { "type": "header", "key": "x-vercel-ip-country-region", "value": "(?<region>[A-Z]{2})" }
+      ],
+      "headers": [{ "key": "Set-Cookie", "value": "ttfc_geo=:region; Path=/; Max-Age=86400; SameSite=Lax; Secure" }]
+    },
+    {
       "source": "/(.*)",
       "has": [{ "type": "host", "value": "techfest-canada-frontend.vercel.app" }],
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]

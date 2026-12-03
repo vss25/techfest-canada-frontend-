@@ -1236,6 +1236,18 @@ html .ap-phone .ap-root footer nav a.nl-here:is(:hover, :active) {
 .ap-root .nl-top-phone .nl-top-drop { flex: 0 0 auto; padding-right: 6px; }
 .ap-root .nl-top-phone .nl-top-ttfc { padding: 0 8px; }
 .ap-root .nl-top-phone .nl-top-menu.nl-top-menu-r { right: 6px; }
+/* Signed in (Dec 3 2026): the phone's "More" is a circle with the person's initials, in More's slot; a computer shows
+   the board's circle and "My TTFC" beside More. Their menus start with the account. */
+.ap-root .nl-top-av { width: 32px; height: 32px; border-radius: 999px; background: #3F3F46; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; flex: 0 0 auto; }
+.ap-root .nl-top-acct-btn { color: #FFFFFF; font-size: 14px; gap: 8px; padding: 0 10px 0 4px; }
+.ap-root .nl-top-phone .nl-top-me { padding: 0 2px; }
+.ap-root .nl-top-phone .nl-top-me .nl-top-caret { display: none; }
+.ap-root .nl-top-phone .nl-top-me[aria-expanded="true"] .nl-top-av { box-shadow: 0 0 0 2px #C5408A; }
+.ap-root .nl-top-who { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 10px; margin-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); min-width: 0; }
+.ap-root .nl-top-who b { color: #FFFFFF; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-root .nl-top-who small { overflow: hidden; text-overflow: ellipsis; }
+.ap-root .nl-top-menu a.nl-top-out { margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.12); border-radius: 0 0 9px 9px; color: #CFC9E6; }
+.ap-root .nl-top-menu a.nl-top-in-link { font-weight: 700; color: #FFFFFF; }
 
 /* A coming-soon event's Agenda, Speakers and Partners sections: short, so the page stays light. */
 .ap-root .nx-s.nx-soon { padding: 64px 0; }

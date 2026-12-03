@@ -184,3 +184,18 @@ export function scrollToSection(name) {
 }
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/* Dec 2 2026, the owner on the event pages' floor plan ("where is this coming from? We haven't uploaded",
+   then "Hide it"): the board's floor plan is a mock-up (sample booked / on-hold booths, a made-up layout), and
+   no real plan exists yet. Every button or link that opens it is hidden after each render; the board's note
+   "The floor plan is published closer to the event." stays, since it isn't a button. Remove this once a real
+   plan is uploaded. */
+export function hideFloorPlan(root) {
+  if (!root || typeof document === "undefined") return;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!/floor plan|plan du salon|plan d'étage|plan du site/i.test(n.nodeValue || "")) continue;  // English, and the French site's words
+    const el = n.parentElement && n.parentElement.closest("button, a");
+    if (el && el.style.display !== "none") el.style.display = "none";
+  }
+}

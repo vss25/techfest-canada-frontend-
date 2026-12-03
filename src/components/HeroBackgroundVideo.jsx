@@ -9,13 +9,30 @@ import { heroStillOnly, heroVideoSrc } from "../lib/siteFiles";
    - It's requested only after the page has loaded (the photo is the first paint), and fades in once it plays.
    - It pauses when scrolled away or the tab is hidden, and plays again when it's back.
    - One small file (≤ 1080p, ≤ 20 s, silent: admin cms/heroVideoPrep.js) from Sanity's CDN, cached by browsers.
+   - mobileSrc (Dec 2 2026, the owner: "I also have a mobile version of the video"): a portrait cut for screens
+     taller than they are wide (phones, upright tablets), so a phone doesn't crop a wide video to a sliver and
+     stretch it. Wide screens keep src. Turning the device swaps the file.
 ========================================================= */
 
-export default function HeroBackgroundVideo({ src, position = "center", anyDevice = false, onPlaying }) {
-  const url = heroVideoSrc(src);
+const TALL = "(max-aspect-ratio: 1/1)";
+const isTall = () => { try { return !!window.matchMedia?.(TALL).matches; } catch { return false; } };
+
+export default function HeroBackgroundVideo({ src, mobileSrc, position = "center", anyDevice = false, onPlaying }) {
+  const wide = heroVideoSrc(src);
+  const tallUrl = heroVideoSrc(mobileSrc);
+  const [tall, setTall] = useState(() => (typeof window !== "undefined" && isTall()));
+  const url = (tall && tallUrl) || wide;
   const ref = useRef(null);
   const [ready, setReady] = useState(false);   // allowed and the page has loaded: render the <video>
   const [playing, setPlaying] = useState(false);
+  // The device turned: the other cut, faded in again once it plays.
+  useEffect(() => {
+    if (!tallUrl || !window.matchMedia) return undefined;
+    const mq = window.matchMedia(TALL);
+    const on = () => { setPlaying(false); setTall(mq.matches); };
+    mq.addEventListener?.("change", on);
+    return () => mq.removeEventListener?.("change", on);
+  }, [tallUrl]);
 
   // Give it key={src}: a new video is a new component, so nothing here resets by hand.
   useEffect(() => {
@@ -52,11 +69,12 @@ export default function HeroBackgroundVideo({ src, position = "center", anyDevic
     io?.observe(v);
     document.addEventListener("visibilitychange", sync);
     return () => { io?.disconnect(); document.removeEventListener("visibilitychange", sync); };
-  }, [ready]);
+  }, [ready, url]);
 
   if (!ready) return null;
   return (
     <video
+      key={url}
       ref={ref}
       src={url}
       muted

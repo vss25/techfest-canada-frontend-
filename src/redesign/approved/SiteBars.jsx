@@ -90,25 +90,21 @@ export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, log
   const siteLinks = (pick) => ttfc.map((l) => <a key={l.label} href="#" role="menuitem" onClick={pick(l.go)}>{l.label}</a>);
   const outLink = (pick) => <a href="#" role="menuitem" className="nl-top-out" onClick={pick(signOut)}>Sign out</a>;
   // The More menu (About us, Newsroom, Contact, Get the app; Website review, Nov 30 2026: it was called "TTFC"): the
-  // site's own links, so they live in header 1. On a phone it is also the account menu once a person is signed in;
-  // signed out it offers Log in at its top (while the site offers Log in at all, see noLogin in newLookVals.jsx).
-  const phoneAcct = phone && user;
-  const menu = ttfc.length || phoneAcct ? (
-    <Drop cls={`nl-top-ttfc${phoneAcct ? " nl-top-me" : ""}`} label={phoneAcct ? "Your account and more: about us, newsroom, contact, app" : "More: about us, newsroom, contact, app"} button={phoneAcct ? avatar : "More"}>
+  // site's own links, so they live in header 1. Once a person is signed in it is also the account menu, on a phone
+  // and on a computer: the circle with their initials takes More's slot, so the header is no wider signed in than
+  // signed out (Dec 3 2026, the owner: "UX issue"; a separate "My TTFC" item pushed the event names under FR and
+  // More at every computer width). Signed out, a phone offers Log in at its top (while the site offers Log in at
+  // all, see noLogin in newLookVals.jsx).
+  const menu = ttfc.length || user ? (
+    <Drop cls={`nl-top-ttfc${user ? " nl-top-me" : ""}`} label={user ? "Your account and more: about us, newsroom, contact, app" : "More: about us, newsroom, contact, app"} button={user ? avatar : "More"}>
       {(pick) => (
         <>
-          {phoneAcct ? who : null}
+          {who}
           {phone && !user && login ? <a href="#" role="menuitem" className="nl-top-in-link" onClick={pick(login)}>Log in</a> : null}
           {siteLinks(pick)}
-          {phoneAcct ? outLink(pick) : null}
+          {user ? outLink(pick) : null}
         </>
       )}
-    </Drop>
-  ) : null;
-  // A computer has room: the board's signed-in item, with the account under it.
-  const acct = !phone && user ? (
-    <Drop cls="nl-top-acct-btn" label="Your account" button={<>{avatar}My TTFC</>}>
-      {(pick) => <>{who}{outLink(pick)}</>}
     </Drop>
   ) : null;
   useEffect(() => {
@@ -143,7 +139,7 @@ export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, log
           <div className="nl-top-side">
             {langBtn}
             {menu}
-            {account || acct || (login ? <a href="#" className="nl-top-login" onClick={act(login)}>Log in</a> : null)}
+            {account || (user || !login ? null : <a href="#" className="nl-top-login" onClick={act(login)}>Log in</a>)}
             {onTickets ? <button type="button" className="nx-btn nx-buy nl-top-buy" onClick={onTickets}>Tickets</button> : null}
           </div>
         )}

@@ -15,12 +15,46 @@ var VISITOR_ID_SRC =
 
 var loaded = false;
 
-export function getConsent() {
+// The choice is kept twice (Dec 2 2026; the owner kept seeing the banner after accepting, on
+// computer and phone): in localStorage and in a first-party cookie good for a year. Some browsers
+// (Safari's tracking prevention, storage cleaners, some in-app browsers) wipe one but not the
+// other; whichever survives restores the other, so the banner isn't asked again.
+var COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+var VALID = { all: 1, essential: 1 };
+
+function readCookie() {
   try {
-    return window.localStorage.getItem(CONSENT_KEY);
+    var m = document.cookie.match(new RegExp("(?:^|; )" + CONSENT_KEY + "=([^;]*)"));
+    return m && VALID[m[1]] ? m[1] : null;
   } catch {
     return null;
   }
+}
+
+function writeCookie(value) {
+  try {
+    var secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = value
+      ? CONSENT_KEY + "=" + value + "; Max-Age=" + COOKIE_MAX_AGE + "; Path=/; SameSite=Lax" + secure
+      : CONSENT_KEY + "=; Max-Age=0; Path=/; SameSite=Lax" + secure;
+  } catch {
+    /* cookies blocked */
+  }
+}
+
+export function getConsent() {
+  var stored = null;
+  try {
+    stored = window.localStorage.getItem(CONSENT_KEY);
+  } catch {
+    stored = null;
+  }
+  var cookie = readCookie();
+  if (stored && !cookie) writeCookie(stored);
+  if (!stored && cookie) {
+    try { window.localStorage.setItem(CONSENT_KEY, cookie); } catch { /* storage blocked */ }
+  }
+  return stored || cookie;
 }
 
 // Fired after the visitor picks in the cookie banner (src/lib/purchaseSource.js keeps or drops
@@ -31,8 +65,9 @@ export function setConsent(value) {
   try {
     window.localStorage.setItem(CONSENT_KEY, value);
   } catch {
-    /* storage blocked: the choice applies to this page view only */
+    /* storage blocked: the cookie below still keeps it */
   }
+  writeCookie(value);
   try {
     window.dispatchEvent(new Event(CONSENT_EVENT));
   } catch {
@@ -46,6 +81,7 @@ export function clearConsent() {
   } catch {
     /* storage blocked */
   }
+  writeCookie(null);
 }
 
 export function hasTrackingConsent() {

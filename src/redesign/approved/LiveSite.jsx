@@ -35,6 +35,7 @@ import { AGENDA_SOON, toDesignSessions } from "../../data/approvedAgendas";
 import { STAND_IN_DEFAULT_FROM, standInLabel, standInWords } from "../../lib/standIns";
 import {
   CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_FORM, PAGE_PATH, SCREEN_PATH, cityPath, countdownTo, dateRange, fieldsNear, fullDate, monthShort, pick, post, routeFor, sendForm, splitName, scrollToSection, eventPagePath,
+  hideFloorPlan,
 } from "./liveShared";
 import { fetchTicketTypes, multiCheckout } from "../../lib/ticketsApi";
 import VenueMap from "./VenueMap";
@@ -110,6 +111,7 @@ class LiveSite extends ApprovedSite {
     if (this.props.data?.types) this.setState({ q: this.props.data.types.map(() => 0) });
     this.afterRoute();
     this.fixSpeakerDrawer();
+    hideFloorPlan(this.rootEl);
     this.onSpkResize = () => { const c = speakerCols(); if (c !== this.state.spkCols) this.setState({ spkCols: c }); };
     this.onSpkResize();
     window.addEventListener("resize", this.onSpkResize);
@@ -147,6 +149,7 @@ class LiveSite extends ApprovedSite {
   }
   componentDidUpdate(prev) {
     this.fixSpeakerDrawer();
+    hideFloorPlan(this.rootEl);
     if (prev.routeKey !== this.props.routeKey) this.afterRoute();
     if (prev.data?.types !== this.props.data?.types && this.props.data?.types) {
       this.setState({ q: this.props.data.types.map(() => 0), step: 1, done: false });

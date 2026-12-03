@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   getConsent, setConsent, clearConsent, loadTrackers, trackersLoaded, OPEN_SETTINGS_EVENT,
 } from "../lib/trackers";
+import { isStagingSite } from "../lib/preview";
 
 /* The cookie banner in the approved design's style language (Nov 2026): Poppins, navy #151035
    text and primary button, an outlined secondary button, a white card with a #E8E5F1 edge and
@@ -32,7 +33,10 @@ export default function CookieConsent() {
   const [details, setDetails] = useState(false);
 
   useEffect(() => {
-    if (getConsent()) return undefined;
+    // Not on the staging site (Dec 2 2026): every staging or preview address is a separate site to
+    // the browser, so it asked again there after "Accept all" on the live site. "Cookie settings"
+    // in the footer still opens it there for review.
+    if (getConsent() || isStagingSite()) return undefined;
     const t = setTimeout(() => setVisible(true), 1200);
     return () => clearTimeout(t);
   }, []);

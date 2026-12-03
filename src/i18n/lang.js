@@ -7,7 +7,7 @@
    stays the source, so nothing about how pages are built changes.
 
    - Choosing: the header's FR / EN button (SiteBars.jsx), remembered in this browser; ?lang=fr or ?lang=en in an
-     address sets it too, so a French link can be shared.
+     address sets it too, so a French link can be shared. With no choice yet, visitors in Quebec get French.
    - Loading: the dictionary is its own file, fetched only when French is on (English visitors don't download it).
    - Scope: the public website (.ap-root and the page title). The staff panel (/admin) stays in English.
    - New wording that isn't in the dictionary yet shows in English until it's added (scripts: see fr.json's note).
@@ -15,14 +15,25 @@
 
 const KEY = "ttfc.lang";
 
-/** "fr" or "en" for this visit: ?lang= first (and remembered), then what this browser chose, else English. */
+/** "fr" or "en" for this visit: ?lang= first (and remembered), then what this browser chose, then French in
+    Quebec, else English. */
 export function currentLang() {
   if (typeof window === "undefined") return "en";
   try {
     const q = new URLSearchParams(window.location.search).get("lang");
     if (q === "fr" || q === "en") { localStorage.setItem(KEY, q); return q; }
-    return localStorage.getItem(KEY) === "fr" ? "fr" : "en";
-  } catch { return "en"; }
+    const saved = localStorage.getItem(KEY);
+    if (saved === "fr" || saved === "en") return saved;
+  } catch { /* storage blocked: the region below still applies */ }
+  return inQuebec() ? "fr" : "en";
+}
+
+/* French by default in Quebec (Dec 3 2026, the owner: "load the website in French by default in Quebec region").
+   Vercel knows the visitor's province from their connection and vercel.json hands it to the page as the short-lived
+   cookie ttfc_geo (Canada only; no address or city, and nothing is stored on our side). A visitor in Quebec who
+   hasn't picked a language gets French; the FR / EN button still switches, and that choice is remembered and wins. */
+function inQuebec() {
+  try { return /(?:^|; )ttfc_geo=QC(?:;|$)/.test(document.cookie); } catch { return false; }
 }
 
 /** Switch language and reload, keeping the page the visitor is on (minus any ?lang=). */

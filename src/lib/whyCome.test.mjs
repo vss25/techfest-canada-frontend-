@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { VANCOUVER_BODY, WHY_DEFAULT_PHOTO, paragraphs, resolveWhy, whyBoxHeight, whyImageSrc } from "./whyCome.js";
+import { VANCOUVER_BODY, WHY_DEFAULT_PHOTO, imageRatio, paragraphs, resolveWhy, whyBoxHeight, whyImageBoxHeight, whyImageSrc } from "./whyCome.js";
 
 const IMG = "https://cdn.sanity.io/images/021qtoci/production/abc-1600x900.jpg";
 const GIF = "https://cdn.sanity.io/images/021qtoci/production/def-800x450.gif";
@@ -49,6 +49,12 @@ assert.equal(sized.position, "10% 100%");
 assert.equal(sized.loop, false);
 assert.equal(resolveWhy({ whyHeight: "xl" }).heightPx, 340);
 assert.equal(whyBoxHeight("s"), "clamp(200px, 62vw, 260px)");
+
+assert.equal(imageRatio("https://cdn.sanity.io/images/a/b/f7-720x653.gif"), 653 / 720);
+assert.equal(imageRatio("https://cdn.sanity.io/images/a/b/f7.gif"), null);
+assert.equal(whyImageBoxHeight("l", 0.5), "clamp(160px, calc((100vw - 32px) * 0.5), 440px)");
+assert.equal(resolveWhy({ whyImageUrl: "https://cdn.sanity.io/images/a/b/f7-720x653.gif", whyHeight: "l" }).boxHeight, "clamp(160px, calc((100vw - 32px) * 0.9069), 440px)");
+assert.equal(resolveWhy({ whyHeight: "s" }).boxHeight, "clamp(200px, 62vw, 260px)");
 
 assert.equal(whyImageSrc(GIF), GIF);
 assert.equal(whyImageSrc("http://cdn.sanity.io/images/a/b/c.jpg"), "");

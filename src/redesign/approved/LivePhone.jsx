@@ -14,6 +14,7 @@ import WhyWheel from "./WhyWheel";
 import { EMAIL_RE, PAGE_FORM, PAGE_PATH, SCREEN_PATH, cityPath, fieldsNear, pick, post, sendForm, splitName } from "./liveShared";
 import AttendeeForm from "./AttendeeForm";
 import { orderFrom } from "./attendeeOrder";
+import VenueMap from "./VenueMap";
 
 /* The approved phone design (board 13), live: the phone counterpart of LiveSite.jsx.
    ApprovedPhone is generated 1:1 from the board; here it gets real addresses, data,
@@ -132,7 +133,7 @@ export default class LivePhone extends ApprovedPhone {
     const tt = this.props.data && this.props.data.types;
     if (this.props.ticketsSoon) { v.tickets = []; v.hint = "Tickets for this event aren't on sale yet. Leave your email on this page and we'll tell you the moment they open."; v.fromPrice = "Tickets on sale soon"; }
     else if (tt && tt.length) v.fromPrice = "From $" + Math.round(Math.min(...tt.map((t) => Number(t.cents) || 0)) / 100);
-    if (v.c && v.c.mapsUrl) { v.mapsUrl = v.c.mapsUrl; v.mapNote = v.c.venueLine + ". Open it in Maps for directions."; }
+    if (v.c && v.c.mapsUrl) { v.mapsUrl = v.c.mapsUrl; v.mapNote = <VenueMap query={v.c.mapQuery || v.c.venueLine} title={`Map: ${v.c.venueLine}`} radius={12} />; }
     const spk = this.props.evSpeakers;
     // Same rule as the desktop site (LiveSite.jsx): "coming soon" until SPK_MIN, then two rows of two at most.
     const grid = speakerGrid(spk, 4, (e) => v.goSpeakers(e));

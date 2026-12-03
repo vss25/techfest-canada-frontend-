@@ -26,6 +26,18 @@ export const WHY_FITS = Object.freeze([
 export const whyHeightPx = (k) => (WHY_HEIGHTS.find((h) => h.key === k) || WHY_HEIGHTS[1]).px;
 /** The box's CSS height: the chosen size on computers, never taller than ~60% of a narrow screen's width. */
 export const whyBoxHeight = (k) => `clamp(200px, 62vw, ${whyHeightPx(k)}px)`;
+/** Height ÷ width of an upload, read from Sanity's image file name (…-720x653.gif); null when unknown. */
+export const imageRatio = (u) => {
+  const m = /-(\d+)x(\d+)\.\w+(\?|$)/.exec(clean(u));
+  return m && +m[1] > 0 && +m[2] > 0 ? +m[2] / +m[1] : null;
+};
+/**
+ * A photo or GIF of known shape (Dec 2 2026, the owner: "This is getting cropped"): on a phone the box is the full
+ * width (screen less the 16 px side margins), so it takes the picture's own shape and shows it whole, never taller
+ * than the size chosen in admin. On computers that width term is larger, so the chosen size applies as before.
+ */
+export const whyImageBoxHeight = (k, ratio) =>
+  `clamp(160px, calc((100vw - 32px) * ${Math.round(ratio * 10000) / 10000}), ${whyHeightPx(k)}px)`;
 
 export const defaultHeading = (cityName) => `Where ${cityName || "the city"}’s buyers, builders and policymakers meet.`;
 export const neutralBody = (cityName) =>
@@ -84,12 +96,14 @@ export function resolveWhy(ev, { cityId = "", cityName = "", preview = false } =
 
   const height = WHY_HEIGHTS.some((h) => h.key === e.whyHeight) ? e.whyHeight : "m";
   const fit = e.whyFit === "contain" ? "contain" : "cover";
+  const ratio = media.kind === "image" ? imageRatio(e.whyImageUrl) : null;
   const x = pct(e.whyFocusX);
   const y = pct(e.whyFocusY);
   return {
     eyebrow, heading, body,
     custom: { eyebrow: !!clean(e.whyEyebrow), heading: !!clean(e.whyHeading), body: !!clean(e.whyBody) },
-    media, height, heightPx: whyHeightPx(height), boxHeight: whyBoxHeight(height), fit,
+    media, height, heightPx: whyHeightPx(height), ratio,
+    boxHeight: ratio ? whyImageBoxHeight(height, ratio) : whyBoxHeight(height), fit,
     position: `${x === null ? 50 : x}% ${y === null ? 50 : y}%`,
     loop: e.whyLoop !== false,
   };

@@ -98,7 +98,7 @@ function SectionPreview({ why, phone, onPick }) {
           const r = e.currentTarget.getBoundingClientRect();
           onPick(Math.round(((e.clientX - r.left) / r.width) * 100), Math.round(((e.clientY - r.top) / r.height) * 100));
         } : undefined}>
-        <WhyComeBox why={phone ? { ...why, boxHeight: `${Math.min(why.heightPx, Math.round(375 * 0.62))}px` } : why} eager style={{ flex: "none", width: "100%" }} />
+        <WhyComeBox why={phone ? { ...why, boxHeight: `${why.ratio ? Math.max(160, Math.min(why.heightPx, Math.round(343 * why.ratio))) : Math.min(why.heightPx, Math.round(375 * 0.62))}px` } : why} eager style={{ flex: "none", width: "100%" }} />
       </div>
     </section>
   );

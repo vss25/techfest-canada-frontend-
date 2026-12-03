@@ -53,6 +53,9 @@ const MON_RE = Object.keys(MON).join("|");
 /** Changing text the dictionary can't list: dates, ranges, prices, the countdown, "Day 1 · 10:00", counts. */
 export function frRules(s) {
   let t = s;
+  // "Vancouver City Briefing · Mar 30" (the header's tooltips): the event's name, whatever its date becomes
+  // (Dec 3 2026, Vancouver moved to March 30 and the dictionary only knew "Mar 29").
+  t = t.replace(/\b(?!The\b)([A-Z][A-Za-zÀ-ÿ.'-]+) City Briefing(?= ·)/g, (_, c) => { const n = c === "Montreal" ? "Montréal" : c; return `Briefing municipal ${/^[AEIOUH]/.test(n) ? "d'" : "de "}${n}`; });
   // "Tuesday–Wednesday, November 9–10, 2027" / "Tuesday, November 9, 2027"
   t = t.replace(new RegExp(`\\b(${Object.keys(DAYS).join("|")})(?:–(${Object.keys(DAYS).join("|")}))?, (${M_RE}) (\\d{1,2})(?:–(\\d{1,2}))?, (\\d{4})`, "g"),
     (_, d1, d2, m, a, b, y) => `${DAYS[d1]}${d2 ? ` et ${DAYS[d2]}` : ""} ${a}${b ? ` et ${b}` : ""} ${MONTHS[m]} ${y}`);

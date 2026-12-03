@@ -335,7 +335,7 @@ export function applyNewLook(v, self, opts) {
       const base = v.homeHero || { img: c.img, alt: "The Tech Festival Canada", eyebrow: "", title: "", blurb: "", credit: c.credit, posD: c.posD || "center", pos: c.pos || c.posD || "center" };
       v.homeHero = { ...base, img: own.img, credit: "", posD: "center", pos: "center" };
     }
-    if (own.video) { v.heroVideo = <HeroBackgroundVideo key={own.video} src={own.video} position="center" anyDevice />; v.hideCredit = true; }
+    if (own.video) { v.heroVideo = <HeroBackgroundVideo key={own.video + (own.videoMobile || "")} src={own.video} mobileSrc={own.videoMobile} position="center" anyDevice />; v.hideCredit = true; }
     else if (own.img) v.heroVideo = null;   // its own picture, no video of its own: the picture shows, not the event's video
     // The pictures chosen in Admin › Home page (and how many of them), else the built-in five.
     const hl = (p.homeOwn && p.homeOwn.photos) || [];

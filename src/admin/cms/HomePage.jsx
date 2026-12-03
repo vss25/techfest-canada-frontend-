@@ -52,7 +52,7 @@ const plain = (d) => ({
   heroEvent: refOf(d && d.heroEvent), sections: editorRows(d && d.sections),
   heroEyebrow: (d && d.heroEyebrow) || "", heroHeadline: (d && d.heroHeadline) || "", heroText: (d && d.heroText) || "",
   heroImage: (d && d.heroImage && d.heroImage.asset && d.heroImage.asset._ref) || "", heroImageUrl: (d && d.heroImageUrl) || "",
-  heroVideoUrl: (d && d.heroVideoUrl) || "",
+  heroVideoUrl: (d && d.heroVideoUrl) || "", heroVideoMobileUrl: (d && d.heroVideoMobileUrl) || "",
   featuredSpeakers: ((d && d.featuredSpeakers) || []).map(refOf).filter(Boolean),
   // Last year's highlight pictures and how many of them the home page shows ("" = the usual 5).
   highlightPhotos: ((d && d.highlightPhotos) || []).map((ph) => ({ asset: (ph && ph.asset && ph.asset._ref) || "", alt: (ph && ph.alt) || "" })).filter((ph) => ph.asset),
@@ -62,7 +62,7 @@ const plain = (d) => ({
 const toBody = (f) => ({
   heroEvent: f.heroEvent || null, sections: f.sections,
   heroEyebrow: f.heroEyebrow.trim() || null, heroHeadline: f.heroHeadline.trim() || null, heroText: f.heroText.trim() || null,
-  heroImage: f.heroImage || null, heroVideoUrl: f.heroVideoUrl || null,
+  heroImage: f.heroImage || null, heroVideoUrl: f.heroVideoUrl || null, heroVideoMobileUrl: f.heroVideoMobileUrl || null,
   featuredSpeakers: f.featuredSpeakers,
   highlightPhotos: f.highlightPhotos.map((ph) => ({ asset: ph.asset, alt: ph.alt.trim() })),
   highlightCount: f.highlightCount === "" ? null : Number(f.highlightCount),
@@ -90,18 +90,19 @@ export default function HomePage() {
   const speakerList = useApi("/cms/speaker?drafts=1");
   const allSpeakers = useMemo(() => (Array.isArray(speakerList.data) ? speakerList.data : []).filter((x) => x && x._id && x.name && !String(x._id).startsWith("drafts.")), [speakerList.data]);
   const [spkQuery, setSpkQuery] = useState("");
-  const [videoBusy, setVideoBusy] = useState(null);
-  const [videoErr, setVideoErr] = useState("");
-  const videoInput = useRef(null);
-  const pickVideo = async (file) => {
+  // Two videos (Dec 2 2026): the wide one for computers, and a portrait cut for phones (optional).
+  const [videoBusy, setVideoBusy] = useState({});   // field → upload progress 0..1
+  const [videoErr, setVideoErr] = useState({});     // field → message
+  const pickVideo = async (field, file, input) => {
     if (!file) return;
-    setVideoErr("");
-    if (file.type !== "video/mp4") { setVideoErr("Choose an MP4 video."); return; }
-    if (file.size > 40 * 1024 * 1024) { setVideoErr("That video is over 40 MB. Use a shorter or smaller one."); return; }
-    setVideoBusy(0);
-    try { const out = await uploadRaw(file, (p) => setVideoBusy(p)); setForm((f) => ({ ...f, heroVideoUrl: out.url })); toast.success("Video uploaded. Remember to save."); }
-    catch (e) { setVideoErr(e.message); toast.error(e); }
-    finally { setVideoBusy(null); if (videoInput.current) videoInput.current.value = ""; }
+    setVideoErr((m) => ({ ...m, [field]: "" }));
+    const fail = (msg) => setVideoErr((m) => ({ ...m, [field]: msg }));
+    if (file.type !== "video/mp4") { fail("Choose an MP4 video."); return; }
+    if (file.size > 40 * 1024 * 1024) { fail("That video is over 40 MB. Use a shorter or smaller one."); return; }
+    setVideoBusy((b) => ({ ...b, [field]: 0 }));
+    try { const out = await uploadRaw(file, (p) => setVideoBusy((b) => ({ ...b, [field]: p }))); setForm((f) => ({ ...f, [field]: out.url })); toast.success("Video uploaded. Remember to save."); }
+    catch (e) { fail(e.message); toast.error(e); }
+    finally { setVideoBusy((b) => { const n = { ...b }; delete n[field]; return n; }); if (input) input.value = ""; }
   };
   const toggleSpeaker = (id) => setForm((f) => {
     const has = f.featuredSpeakers.includes(id);
@@ -200,24 +201,10 @@ export default function HomePage() {
                   ? <Button size="sm" variant="ghost" icon={Trash2} disabled={readOnly} onClick={() => setForm((f) => ({ ...f, heroImage: "", heroImageUrl: "" }))}>Remove picture</Button>
                   : <p className="text-xs text-ttfc-dim">Shows while the video loads, and when there is no video.</p>}
               </div>
-              <div className="space-y-2">
-                <span className="block text-[13px] font-semibold text-ttfc-text/90">Video</span>
-                <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-xl border border-dashed border-ttfc-line bg-ttfc-ink/40">
-                  {heroVideoSrc(form.heroVideoUrl)
-                    ? <video key={form.heroVideoUrl} src={form.heroVideoUrl} muted loop autoPlay playsInline preload="metadata" aria-label="Home page video preview" className="h-full w-full object-cover" />
-                    : <div className="flex flex-col items-center gap-2 px-4 text-center text-sm text-ttfc-muted"><Film className="h-7 w-7" aria-hidden="true" /><span>{videoBusy !== null ? `Uploading… ${Math.round(videoBusy * 100)}%` : "No video of its own"}</span></div>}
-                </div>
-                <input ref={videoInput} type="file" accept="video/mp4" className="sr-only" aria-label="Upload a home page video" disabled={readOnly || !isManagement || videoBusy !== null} onChange={(e) => pickVideo(e.target.files?.[0])} />
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button size="sm" icon={UploadCloud} disabled={readOnly || !isManagement || videoBusy !== null} onClick={() => videoInput.current?.click()}>
-                    {videoBusy !== null ? `Uploading… ${Math.round(videoBusy * 100)}%` : form.heroVideoUrl ? "Replace video" : "Upload MP4"}
-                  </Button>
-                  {form.heroVideoUrl && <Button size="sm" variant="ghost" icon={Trash2} disabled={readOnly} onClick={() => setForm((f) => ({ ...f, heroVideoUrl: "" }))}>Remove</Button>}
-                </div>
-                {!isManagement && !readOnly && <p className="flex items-center gap-1.5 text-xs text-ttfc-muted"><Lock className="h-3 w-3" aria-hidden="true" /> Only management can upload videos.</p>}
-                {videoErr && <p role="alert" className="text-xs text-red-300">{videoErr}</p>}
-                <p className="text-xs text-ttfc-dim">MP4, up to 40 MB, plays silently on a loop.</p>
-              </div>
+              <HomeVideo field="heroVideoUrl" label="Video for computers" shape="aspect-[16/9]" hint="Wide (landscape) MP4, about 1920 pixels wide, up to 40 MB. Plays silently on a loop."
+                form={form} setForm={setForm} busy={videoBusy.heroVideoUrl} err={videoErr.heroVideoUrl} onPick={pickVideo} readOnly={readOnly} isManagement={isManagement} />
+              <HomeVideo field="heroVideoMobileUrl" label="Video for phones (optional)" shape="aspect-[4/5] max-w-[220px]" hint="Upright (portrait) MP4, e.g. 1080 × 1350. Phones show it instead of cropping the wide one. Empty = phones get the wide one."
+                form={form} setForm={setForm} busy={videoBusy.heroVideoMobileUrl} err={videoErr.heroVideoMobileUrl} onPick={pickVideo} readOnly={readOnly} isManagement={isManagement} />
             </div>
           </div>
         </Card>
@@ -344,6 +331,33 @@ export default function HomePage() {
           ? "The home page's banner, speakers and sections go on thetechfestival.com, for all visitors, within about a minute."
           : `${dirty ? "Your changes are saved, then the" : "The"} home page's banner, speakers and sections show on the staging site for review. The live website doesn't change.`}
       />
+    </div>
+  );
+}
+
+/* One of the home page's two videos: preview, upload / replace, remove. */
+function HomeVideo({ field, label, shape, hint, form, setForm, busy, err, onPick, readOnly, isManagement }) {
+  const input = useRef(null);
+  const url = form[field];
+  const uploading = busy !== undefined;
+  return (
+    <div className="space-y-2">
+      <span className="block text-[13px] font-semibold text-ttfc-text/90">{label}</span>
+      <div className={`relative flex ${shape} items-center justify-center overflow-hidden rounded-xl border border-dashed border-ttfc-line bg-ttfc-ink/40`}>
+        {heroVideoSrc(url)
+          ? <video key={url} src={url} muted loop autoPlay playsInline preload="metadata" aria-label={`${label} preview`} className="h-full w-full object-cover" />
+          : <div className="flex flex-col items-center gap-2 px-4 text-center text-sm text-ttfc-muted"><Film className="h-7 w-7" aria-hidden="true" /><span>{uploading ? `Uploading… ${Math.round(busy * 100)}%` : "No video"}</span></div>}
+      </div>
+      <input ref={input} type="file" accept="video/mp4" className="sr-only" aria-label={`Upload the ${label.toLowerCase()}`} disabled={readOnly || !isManagement || uploading} onChange={(e) => onPick(field, e.target.files?.[0], input.current)} />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" icon={UploadCloud} disabled={readOnly || !isManagement || uploading} onClick={() => input.current?.click()}>
+          {uploading ? `Uploading… ${Math.round(busy * 100)}%` : url ? "Replace video" : "Upload MP4"}
+        </Button>
+        {url && <Button size="sm" variant="ghost" icon={Trash2} disabled={readOnly} onClick={() => setForm((f) => ({ ...f, [field]: "" }))}>Remove</Button>}
+      </div>
+      {!isManagement && !readOnly && <p className="flex items-center gap-1.5 text-xs text-ttfc-muted"><Lock className="h-3 w-3" aria-hidden="true" /> Only management can upload videos.</p>}
+      {err && <p role="alert" className="text-xs text-red-300">{err}</p>}
+      <p className="text-xs text-ttfc-dim">{hint}</p>
     </div>
   );
 }

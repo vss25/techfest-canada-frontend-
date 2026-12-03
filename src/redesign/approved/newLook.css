@@ -623,6 +623,26 @@ html.nx-reveal .ap-root .nx-logo-run[data-nx-r]:not(.nx-seen) { transform: none;
   letter-spacing: 0.14em !important; color: var(--nl-pink) !important;
 }
 .ap-phone .ap-root a.m-press ~ span[style*="letter-spacing: 0.1em"]::after { content: ""; flex: 1; height: 1px; background: var(--nl-line2, var(--nl-line)); }
+/* The phone's menu, tidied and tighter (the owner, Dec 3 2026: "make it slightly better UX organized and compressed
+   in font"). Links sit two to a row under their headings, in smaller type, so the whole menu fits in about one
+   screen instead of three. Same links, same order. */
+.ap-phone .ap-root .m-menu > div:first-child { padding: 6px 16px !important; }
+.ap-phone .ap-root .m-menu > div:first-child > strong { font-size: 15px !important; }
+.ap-phone .ap-root .m-menu > div:first-child > button { width: 36px !important; height: 36px !important; }
+.ap-phone .ap-root .m-menu > div:last-child {
+  display: grid !important; grid-template-columns: 1fr 1fr; gap: 2px 12px !important; padding: 12px 16px 18px !important;
+}
+.ap-phone .ap-root .m-menu > div:last-child > span,
+.ap-phone .ap-root .m-menu > div:last-child > div,
+.ap-phone .ap-root .m-menu > div:last-child > button { grid-column: 1 / -1; }
+.ap-phone .ap-root .m-menu > div:last-child > button:first-child { height: 44px !important; margin-bottom: 6px !important; font-size: 15px !important; }
+.ap-phone .ap-root .m-menu > div:last-child > button:first-child + a { grid-column: 1 / -1; }
+.ap-phone .ap-root .m-menu > div:last-child > a.m-press { min-height: 40px !important; padding: 0 10px !important; font-size: 14px !important; }
+.ap-phone .ap-root .m-menu > div:last-child > a.m-press > span + span { font-size: 12px !important; }
+.ap-phone .ap-root .m-menu > div:last-child > a:not(.m-press) { min-height: 36px !important; padding: 0 10px; font-size: 14px !important; }
+.ap-phone .ap-root .m-menu > div:last-child > span { margin-top: 10px !important; padding: 4px 2px !important; font-size: 11px !important; }
+.ap-phone .ap-root .m-menu > div:last-child > div[style*="grid"] { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)) !important; gap: 6px !important; }
+.ap-phone .ap-root .m-menu > div:last-child > div[style*="grid"] > a { height: 40px !important; padding: 0 6px !important; justify-content: center; font-size: 13px !important; }
 
 /* The passes section: the designer's "Pass bg" (Nov 26 2026): deep indigo, a magenta light top-left, a violet
    one bottom-right. The moving lights of the other bands are off here so the gradient reads as designed. */

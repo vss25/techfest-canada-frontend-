@@ -168,6 +168,9 @@ export function applyNewLook(v, self, opts) {
   };
   if (v.menuItems) v.menuItems = group(v.menuItems, "label");
   if (v.cities) v.cities = group(v.cities, "label");
+  // The phone's menu puts the cities two to a row (Dec 3 2026), so the tag is the month alone; the highlighted
+  // row already says which event you're on ("Mar · You're here" wrapped onto three lines).
+  if (v.cities) v.cities = v.cities.map((x) => (x && x.tag ? { ...x, tag: String(x.tag).split(" · ")[0] } : x));
   // The pill reads "Home" on the home page.
   if (s.screen === "home") { if (v.pillLabel !== undefined) v.pillLabel = "Home"; if (v.pill !== undefined) v.pill = "Home"; }
 
@@ -242,6 +245,24 @@ export function applyNewLook(v, self, opts) {
   // Log in is hidden (the owner, Nov 27 2026: "Hide the login option, till the entire login flow is complete and
   // can work fully based on the approved design"). The header and the phone's menu no longer offer it.
   v.noLogin = true;
+  // The phone footer's "Take part" and "About us" both opened the menu at its top (the owner, Dec 3 2026: "When I
+  // click on take part, this shows up... What's this for?"). Take part now opens the menu at its Take part links,
+  // and About us opens the About page (the menu no longer lists it, see ttfcTop above).
+  const openMenuTop = v.openMenu;
+  if (openMenuTop) {
+    v.openMenu = (e) => {
+      const a = e && e.currentTarget;
+      const inFoot = !!(a && a.closest && a.closest("footer"));
+      const at = inFoot ? Array.prototype.indexOf.call(a.parentNode.children, a) : -1;
+      if (at === 3 && v.openPage && v.openPage.about) return v.openPage.about(e);
+      openMenuTop(e);
+      const menu = a && a.closest && a.closest(".ap-root") ? a.closest(".ap-root").querySelector(".m-menu") : null;
+      if (!menu) return undefined;
+      const head = at === 2 ? menu.querySelectorAll(':scope > div:last-child > span:not([style*="letter-spacing"])')[2] : null;
+      menu.scrollTop = head ? Math.max(0, head.offsetTop - 64) : 0;
+      return undefined;
+    };
+  }
   const pages = v.openPage || {};
   // Website review (Nov 30 2026): no "Past events" here (redundant: the post-show report does that job).
   const ttfc = [["About us", pages.about], ["Newsroom", pages.news], ["Contact", pages.contact], ["Get the app", pages.app]].filter((x) => x[1]).map(([label, go]) => ({ label, go }));

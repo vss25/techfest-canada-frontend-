@@ -10,11 +10,49 @@ import React, { useEffect, useRef, useState } from "react";
 
 const act = (fn) => (e) => { if (e && e.preventDefault) e.preventDefault(); if (fn) fn(e); };
 
-export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, login, account, onTickets, ttfc = [] }) {
-  // The owner, later the same day: "name all the cities on the header both mobile and desktop instead of a drop
-  // down". On a phone the row of names scrolls sideways beside the logo, and the current event is scrolled into view.
-  const row = useRef(null);
-  // The More menu (About us, Newsroom, Contact, Get the app; Website review, Nov 30 2026: it was called "TTFC"): the site's own links, so they live in header 1.
+/* Who is signed in (Dec 3 2026, the owner: "The top bar on mobile will get busy when I have sign in functionality
+   available... I like the current header as such"). Nothing is added to the bar: once a person is signed in, the
+   phone's "More" becomes a circle with their initials, in the same slot, and the menu it opens starts with their
+   account. On a computer the board's own signed-in item (the circle and "My TTFC") sits beside More.
+   The token is the website's own (localStorage "token"); the name comes from the account API, asked for only when
+   there is a token. null = signed out. */
+const initialsOf = (u) => {
+  const words = String((u && u.name) || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length) return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
+  return String((u && u.email) || "").trim().charAt(0).toUpperCase();
+};
+function useAccount() {
+  const [user, setUser] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const load = async (e) => {
+      let token = null;
+      try { token = localStorage.getItem("token"); } catch { token = null; }
+      if (!token) { setUser(null); return; }
+      const name = e && e.detail && e.detail.name;
+      if (name) setUser((u) => u || { name });
+      try {
+        const { fetchMe } = await import("../../utils/api");
+        const me = await fetchMe();
+        if (live) setUser(me && (me.user || me));
+      } catch { /* the bar stays as it is */ }
+    };
+    load();
+    window.addEventListener("authStateChanged", load);
+    window.addEventListener("authChanged", load);
+    return () => { live = false; window.removeEventListener("authStateChanged", load); window.removeEventListener("authChanged", load); };
+  }, []);
+  const signOut = () => {
+    try { localStorage.removeItem("token"); } catch { /* nothing to clear */ }
+    setUser(null);
+    window.dispatchEvent(new CustomEvent("authStateChanged", { detail: { token: null } }));
+    window.dispatchEvent(new Event("authChanged"));
+  };
+  return [user, signOut];
+}
+
+/* One of header 1's menus: its button, and the list that opens under it (closes on a tap away or Escape). */
+function Drop({ cls = "", label, button, children }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   useEffect(() => {
@@ -25,18 +63,53 @@ export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, log
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
   }, [open]);
-  const menu = ttfc.length ? (
+  const pick = (fn) => act((e) => { setOpen(false); if (fn) fn(e); });
+  return (
     <div className="nl-top-drop" ref={box}>
-      <button type="button" className="nl-top-item nl-top-ttfc" aria-expanded={open} aria-label="More: about us, newsroom, contact, app" onClick={() => setOpen(!open)}>
-        More
-        <svg className={open ? "up" : ""} width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <button type="button" className={`nl-top-item ${cls}`} aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)}>
+        {button}
+        <svg className={`nl-top-caret${open ? " up" : ""}`} width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
-      {open ? (
-        <div className="nl-top-menu nl-top-menu-r" role="menu" aria-label="More">
-          {ttfc.map((l) => <a key={l.label} href="#" role="menuitem" onClick={act((e) => { setOpen(false); l.go(e); })}>{l.label}</a>)}
-        </div>
-      ) : null}
+      {open ? <div className="nl-top-menu nl-top-menu-r" role="menu" aria-label={label}>{children(pick)}</div> : null}
     </div>
+  );
+}
+
+export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, login, account, onTickets, ttfc = [] }) {
+  // The owner, later the same day: "name all the cities on the header both mobile and desktop instead of a drop
+  // down". On a phone the row of names scrolls sideways beside the logo, and the current event is scrolled into view.
+  const row = useRef(null);
+  const [user, signOut] = useAccount();
+  const who = user ? (
+    <span className="nl-top-who" translate="no">
+      <b>{user.name || "Signed in"}</b>
+      {user.email ? <small>{user.email}</small> : null}
+    </span>
+  ) : null;
+  const avatar = user ? <span className="nl-top-av" translate="no" aria-hidden="true">{initialsOf(user) || "•"}</span> : null;
+  const siteLinks = (pick) => ttfc.map((l) => <a key={l.label} href="#" role="menuitem" onClick={pick(l.go)}>{l.label}</a>);
+  const outLink = (pick) => <a href="#" role="menuitem" className="nl-top-out" onClick={pick(signOut)}>Sign out</a>;
+  // The More menu (About us, Newsroom, Contact, Get the app; Website review, Nov 30 2026: it was called "TTFC"): the
+  // site's own links, so they live in header 1. On a phone it is also the account menu once a person is signed in;
+  // signed out it offers Log in at its top (while the site offers Log in at all, see noLogin in newLookVals.jsx).
+  const phoneAcct = phone && user;
+  const menu = ttfc.length || phoneAcct ? (
+    <Drop cls={`nl-top-ttfc${phoneAcct ? " nl-top-me" : ""}`} label={phoneAcct ? "Your account and more: about us, newsroom, contact, app" : "More: about us, newsroom, contact, app"} button={phoneAcct ? avatar : "More"}>
+      {(pick) => (
+        <>
+          {phoneAcct ? who : null}
+          {phone && !user && login ? <a href="#" role="menuitem" className="nl-top-in-link" onClick={pick(login)}>Log in</a> : null}
+          {siteLinks(pick)}
+          {phoneAcct ? outLink(pick) : null}
+        </>
+      )}
+    </Drop>
+  ) : null;
+  // A computer has room: the board's signed-in item, with the account under it.
+  const acct = !phone && user ? (
+    <Drop cls="nl-top-acct-btn" label="Your account" button={<>{avatar}My TTFC</>}>
+      {(pick) => <>{who}{outLink(pick)}</>}
+    </Drop>
   ) : null;
   useEffect(() => {
     const el = row.current;
@@ -70,7 +143,7 @@ export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, log
           <div className="nl-top-side">
             {langBtn}
             {menu}
-            {account || (login ? <a href="#" className="nl-top-login" onClick={act(login)}>Log in</a> : null)}
+            {account || acct || (login ? <a href="#" className="nl-top-login" onClick={act(login)}>Log in</a> : null)}
             {onTickets ? <button type="button" className="nx-btn nx-buy nl-top-buy" onClick={onTickets}>Tickets</button> : null}
           </div>
         )}

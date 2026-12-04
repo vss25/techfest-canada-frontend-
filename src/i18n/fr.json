@@ -1409,5 +1409,16 @@
 "○ Agenda and speakers": "○ Ordre du jour et conférenciers",
 "○ Tickets on sale": "○ Billets en vente",
 "● Theme and venue announced": "● Thème et lieu annoncés",
-"★ 2026 winner": "★ Lauréat 2026"
+"★ 2026 winner": "★ Lauréat 2026",
+"Have a coupon code?": "Vous avez un code promo?",
+"Coupon code": "Code promo",
+"Apply": "Appliquer",
+"Checking": "Vérification",
+"Remove": "Retirer",
+"Code applied. You save": "Code appliqué. Vous économisez",
+"New total before tax:": "Nouveau total avant taxes :",
+"Code applied. It doesn't lower the price of these tickets.": "Code appliqué. Il ne réduit pas le prix de ces billets.",
+"Code applied. Your discount shows on the payment page.": "Code appliqué. Votre rabais s'affiche sur la page de paiement.",
+"That code isn't valid for these tickets. Check the spelling, or continue without it.": "Ce code n'est pas valide pour ces billets. Vérifiez l'orthographe ou continuez sans code.",
+"We couldn't check the code just now. It is applied on the payment page if it is valid.": "Nous n'avons pas pu vérifier le code pour l'instant. S'il est valide, il sera appliqué sur la page de paiement."
 }

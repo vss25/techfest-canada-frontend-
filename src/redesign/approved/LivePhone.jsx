@@ -7,12 +7,13 @@ import { speakerGrid, speakersSoon } from "./speakerGrid";
 import HeroBackgroundVideo from "../../components/HeroBackgroundVideo";
 import { HOME_HEIGHTS } from "../../lib/heroFrame";
 import { homeEyebrow } from "../../lib/homeLayout";
-import { multiCheckout } from "../../lib/ticketsApi";
+import { multiCheckout, panelMoney } from "../../lib/ticketsApi";
 import WhyComeBox, { WhyComeBody } from "../../components/WhyComeBox";
 import { openCallBooking } from "./bookCall";
 import WhyWheel from "./WhyWheel";
 import { EMAIL_RE, PAGE_FORM, hideFloorPlan, PAGE_PATH, SCREEN_PATH, cityPath, fieldsNear, pick, post, sendForm, splitName } from "./liveShared";
 import AttendeeForm from "./AttendeeForm";
+import CouponBox from "./CouponBox";
 import { orderFrom } from "./attendeeOrder";
 import VenueMap from "./VenueMap";
 
@@ -90,7 +91,7 @@ export default class LivePhone extends ApprovedPhone {
     if (order.error) { this.setState({ attTry: (this.state.attTry || 0) + 1 }); this.toastIt(order.error); return; }
     const items = types.map((t, i) => ({ ticketTypeId: t.id, quantity: this.state.q[i] || 0 })).filter((x) => x.quantity > 0);
     this.run("Securing your tickets", async () => {
-      const res = await multiCheckout({ eventKey: evKey, booker: order.booker, items, attendees: order.attendees });
+      const res = await multiCheckout({ eventKey: evKey, booker: order.booker, items, attendees: order.attendees, promoCode: this.coupon || undefined });
       if (res && res.url) { window.location.assign(res.url); return; }
       this.setState({ step: 3 });
     });
@@ -237,7 +238,16 @@ export default class LivePhone extends ApprovedPhone {
     if (s.step === 2 && this.props.data?.types) {
       const names = [];
       this.props.data.types.forEach((t, i) => { for (let k = 0; k < (s.q[i] || 0); k++) names.push(t.name); });
-      v.attendeeForm = <AttendeeForm key={names.join("|")} names={names} draft={this.attDraft} attempt={s.attTry || 0} onChange={(d) => { this.attDraft = d; }} />;
+      // The coupon code (CouponBox.jsx, Dec 3 2026) sits under the attendee cards and goes with the order.
+      const lines = this.props.data.types.map((t, i) => ({ id: t.id, quantity: s.q[i] || 0 })).filter((x) => x.quantity > 0);
+      v.attendeeForm = (
+        <>
+          <AttendeeForm key={names.join("|")} names={names} draft={this.attDraft} attempt={s.attTry || 0} onChange={(d) => { this.attDraft = d; }} />
+          <CouponBox eventKey={this.props.eventKey} lines={lines} value={this.coupon || ""} onChange={(code, total) => { this.coupon = code; const t = total == null ? null : total; if (t !== (this.state.cpnTotal ?? null)) this.setState({ cpnTotal: t }); }} />
+        </>
+      );
+      // With a code applied the panel's total is the discounted one (before tax, like the rest of the panel).
+      if (s.cpnTotal != null && this.coupon) v.total = panelMoney(s.cpnTotal);
     }
     return applyNewLook(v, this, { openTix: v.openSheet, phone: true });
   }

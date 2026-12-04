@@ -78,3 +78,9 @@ export async function multiCheckout({ eventKey, booker, items, attendees, promoC
 
 export const money = (cents, currency = "CAD") =>
   new Intl.NumberFormat("en-CA", { style: "currency", currency }).format((Number(cents) || 0) / 100);
+
+/** The ticket panel's way of writing a price: "$698", or "$558.40" when there are cents. */
+export const panelMoney = (cents) => {
+  const c = Math.round(Number(cents) || 0);
+  return c % 100 === 0 ? `$${(c / 100).toLocaleString("en-CA")}` : `$${(c / 100).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};

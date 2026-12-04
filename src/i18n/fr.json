@@ -1427,7 +1427,7 @@
 "You, the buyer": "Vous, l'acheteur",
 "Someone else": "Quelqu'un d'autre",
 "A colleague or guest": "Un collègue ou un invité",
-"Details needed": "Renseignements requis",
+"Details needed": "À remplir",
 "Done": "Terminé",
 "This ticket is for me": "Ce billet est pour moi",
 "← Change tickets": "← Modifier les billets",
@@ -1445,5 +1445,6 @@
 "You": "Vous",
 "Total": "Total",
 "Buying for a team? Add one ticket for each person.": "Vous achetez pour une équipe? Ajoutez un billet par personne.",
-"Press + to add a ticket. Buying for a team? Add one ticket for each person.": "Appuyez sur + pour ajouter un billet. Vous achetez pour une équipe? Ajoutez un billet par personne."
+"Press + to add a ticket. Buying for a team? Add one ticket for each person.": "Appuyez sur + pour ajouter un billet. Vous achetez pour une équipe? Ajoutez un billet par personne.",
+"Yes. Add as many as you need, and each attendee gets their own named ticket.": "Oui. Ajoutez-en autant qu'il vous en faut; chaque participant reçoit son propre billet nominatif."
 }

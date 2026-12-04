@@ -7,6 +7,9 @@ export const ITEM_STATUS = {
   missed: ["#B91C1C", "#FEF2F2", "Not done"],
 };
 
+/** The Toronto day ("2026-11-23") of a moment, now by default: calendar days are Toronto's, wherever the browser is. */
+export const torontoDay = (when = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(when));
+
 /** A CSV file's text → rows of cells (quotes, commas and line breaks inside quotes handled). */
 export function parseCsv(text) {
   const rows = [];

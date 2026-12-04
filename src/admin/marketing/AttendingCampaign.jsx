@@ -4,6 +4,7 @@ import {
   AlertTriangle, CheckCircle2, Clock, ExternalLink, Info, Mail, MailCheck, MailWarning, Search, Send, Users,
 } from "lucide-react";
 import { useApi } from "../hooks";
+import EventOnly from "../EventOnly";
 import { api } from "../api";
 import { useAdmin } from "../adminContext";
 import { useToast } from "../toastContext";
@@ -156,11 +157,13 @@ export function SendTest({ base = BASE, hint = "The sample (Jane Doe), subject s
   );
 }
 
-export default function AttendingCampaign() {
+function AttendingCampaignForEvent() {
   const { isManagement } = useAdmin();
-  const [kickedAt, setKickedAt] = useState(0); // when this page started a send
+  // True from the moment this page starts a send until the server's next answer about it. (It used to compare the
+  // browser's clock with the server's finish time, so a fast clock kept the page asking every 3 seconds for good.)
+  const [kicked, setKicked] = useState(false);
   const [lastJob, setLastJob] = useState(null);
-  const polling = !!lastJob?.running || (kickedAt > 0 && !(lastJob?.finishedAt && new Date(lastJob.finishedAt).getTime() >= kickedAt));
+  const polling = !!lastJob?.running || kicked;
   const recipients = useApi(`${BASE}/recipients`, { interval: polling ? 3000 : undefined });
   const preview = useApi(`${BASE}/preview-sample`);
   const [q, setQ] = useState("");
@@ -174,7 +177,7 @@ export default function AttendingCampaign() {
   const job = data?.job;
   const running = !!job?.running;
   // Poll while a send runs, and from the moment this page starts one until it has finished.
-  if (job !== lastJob) setLastJob(job);
+  if (job !== lastJob) { setLastJob(job); if (kicked && job && !job.running) setKicked(false); }
   const toSend = counts.pending + counts.failed;
 
   const rows = useMemo(() => data?.recipients || [], [data]);
@@ -354,8 +357,13 @@ export default function AttendingCampaign() {
 
       {confirmOpen && (
         <SendAllDialog toSend={toSend} alreadySent={counts.sent} unconfirmed={counts.sending}
-          onClose={() => setConfirmOpen(false)} onStarted={() => { setKickedAt(Date.now()); recipients.reload(); }} />
+          onClose={() => setConfirmOpen(false)} onStarted={() => { setKicked(true); recipients.reload(); }} />
       )}
     </>
   );
+}
+
+/* The backend's list and sends are the 2026 main event's only, so with another event chosen the page says so. */
+export default function AttendingCampaign() {
+  return <EventOnly title="I'm attending campaign" eyebrow="More › Records" what="“I'm attending” emails" because="The “I'm attending” email goes to The Tech Festival Canada 2026's ticket holders. Other events don't have one yet."><AttendingCampaignForEvent /></EventOnly>;
 }

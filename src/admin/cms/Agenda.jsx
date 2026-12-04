@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useAutosave } from "./useAutosave";
 import { AutosaveNote } from "./AutosaveNote";
 import {
@@ -191,6 +191,8 @@ function SessionDrawer({ types = [], onEditTypes, doc, creating, defaultDay, def
   const { isManagement } = useAdmin();
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const inFlight = useRef(null);   // the save request on its way, if any
+  const madeId = useRef(null);     // the id a new session got from its first save
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v?.target ? (v.target.type === "checkbox" ? v.target.checked : v.target.value) : v }));
   const setSpeaker = (i, patch) => setForm((f) => ({ ...f, speakers: f.speakers.map((p, j) => (j === i ? { ...p, ...patch } : p)) }));
   const move = (i, d) => setForm((f) => {
@@ -216,15 +218,30 @@ function SessionDrawer({ types = [], onEditTypes, doc, creating, defaultDay, def
     }
     const body = toBody(form, creating ? null : doc);
     if (creating) body.sessionId = uniqueSessionId(form.day, all);
+    // One request at a time, and a new session is created once: if the other kind of save (the button
+    // or the autosave) made it a moment ago, this one edits that session instead of adding a second.
+    const send = () => {
+      const id = creating ? madeId.current : doc._id;
+      if (creating && id) delete body.sessionId;
+      const job = (id ? api.patch(`/cms/session/${id}?draft=1`, body) : api.post("/cms/session?draft=1", body))
+        .then((saved) => { if (creating && saved?._id) madeId.current = saved._id; return saved; });
+      inFlight.current = job;
+      const done = () => { if (inFlight.current === job) inFlight.current = null; };
+      job.then(done, done);
+      return job;
+    };
     if (isAuto) {
+      // The button's save is on its way with this same form (and closes the editor): nothing left to do.
+      if (inFlight.current && await inFlight.current.then(() => true, () => false)) return false;
       // Autosave: saved as a draft, quietly, and the editor stays open.
-      const saved = creating ? await api.post("/cms/session?draft=1", body) : await api.patch(`/cms/session/${doc._id}?draft=1`, body);
+      const saved = await send();
       onAutoSaved({ ...(doc || {}), ...body, ...(saved || {}), hasDraft: true, imageUrl: form.image.url, mediaUrl: (form.mediaUrl || "").trim() });
       return true;
     }
     setSaving(true);
     try {
-      const saved = creating ? await api.post("/cms/session?draft=1", body) : await api.patch(`/cms/session/${doc._id}?draft=1`, body);
+      if (inFlight.current) await inFlight.current.catch(() => {});
+      const saved = await send();
       auto.markSaved();
       toast.success(creating ? `Session added. ${LIVE_NOTE}` : `Saved. ${LIVE_NOTE}`);
       onSaved({ ...(doc || {}), ...body, ...(saved || {}), imageUrl: form.image.url, mediaUrl: (form.mediaUrl || "").trim() });
@@ -622,9 +639,11 @@ export default function Agenda() {
   const duplicate = async (s) => {
     const body = toBody({ ...toForm(s), title: `${s.title} (copy)` }, null);
     body.sessionId = uniqueSessionId(s.day, list);
+    // The card's picture: the form only carries a picture uploaded in it, so the copy is given the original's.
+    if (s.image?.asset?._ref) body.image = s.image.asset._ref;
     try {
       const saved = await api.post("/cms/session?draft=1", body);
-      setData((xs) => [...(xs || []), { ...body, ...(saved || {}) }]);
+      setData((xs) => [...(xs || []), { ...body, imageUrl: s.imageUrl, ...(saved || {}) }]);
       toast.success("Session duplicated — edit the copy to change it");
     } catch (err) { toast.error(err); }
   };

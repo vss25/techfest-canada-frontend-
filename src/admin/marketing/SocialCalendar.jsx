@@ -5,7 +5,7 @@ import { useApi } from "../hooks";
 import { Button, Card, ErrorState, LoadingState, PageHeader } from "../ui";
 import { CHANNELS, STATUS, channelOfPromise } from "./socialShared";
 import { ItemModal, PlanTable, UploadModal } from "./CalendarItems";
-import { ITEM_STATUS } from "./calendarShared";
+import { ITEM_STATUS, torontoDay } from "./calendarShared";
 
 /* =========================================================
    Admin › Marketing › Social media calendar (Nov 18 2026), the approved design's month plan:
@@ -19,11 +19,10 @@ import { ITEM_STATUS } from "./calendarShared";
 const pad = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const LEGEND = ["posted", "late", "missed", "scheduled", "review", "draft", "promised"];
-const torontoDay = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
 
 export default function SocialCalendar() {
   const navigate = useNavigate();
-  const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const [month, setMonth] = useState(() => { const [y, m] = torontoDay().split("-"); return new Date(+y, +m - 1, 1); });   // Toronto's month and "today", not the browser's
   const first = month;
   const last = useMemo(() => new Date(month.getFullYear(), month.getMonth() + 1, 0), [month]);
   const { data, error, loading, reload } = useApi(`/console/social/calendar?from=${ymd(first)}&to=${ymd(last)}`);
@@ -45,7 +44,7 @@ export default function SocialCalendar() {
   if (error) return <ErrorState error={error} onRetry={reload} />;
 
   const k = data.kpis;
-  const today = ymd(new Date());
+  const today = torontoDay();
   const promisedDated = data.promised.filter((p) => p.dueDate);
   const promisedUndated = data.promised.filter((p) => !p.dueDate);
   const startPromise = (p, date) => {
@@ -108,7 +107,7 @@ export default function SocialCalendar() {
                   <button type="button" aria-label={`Add something on ${d.toDateString()}`} title="Add to this day" onClick={() => setModal({ kind: "item", date: key })} className="ml-auto flex h-5 w-5 items-center justify-center rounded text-[#D6308C] hover:bg-[#FDF2F8]"><Plus className="h-3.5 w-3.5" /></button>
                 </div>
                 {posts.map((p) => (
-                  <button key={p.id} type="button" title={`${p.title || p.text.slice(0, 60)} · ${STATUS[p.status][2]}`} onClick={() => navigate(`/admin/social?id=${p.id}`)}
+                  <button key={p.id} type="button" title={`${p.title || p.text.slice(0, 60)} · ${STATUS[p.status][2]}${p.eventName ? ` · ${p.eventName}` : ""}`} onClick={() => navigate(`/admin/social?id=${p.id}`)}
                     className="truncate rounded px-1.5 py-[3px] text-left text-[10px] leading-[13px] text-[#151035]" style={{ borderLeft: `3px solid ${STATUS[p.status][0]}`, background: STATUS[p.status][1] }}>
                     {CHANNELS.filter((c) => p.channels?.[c.key]).map((c) => c.short).join(" ")} {p.title || p.text.split("\n")[0] || "Untitled"}
                   </button>

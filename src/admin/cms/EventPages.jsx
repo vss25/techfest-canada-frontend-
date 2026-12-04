@@ -180,10 +180,14 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
   const [busy, setBusy] = useState("");
   const [confirmDelete, setConfirmDelete] = useState("");
   // After a save the page reloads from what was saved; edits typed while it was saving are kept.
+  // Send to staging and Publish reload it twice (the save, then the send), so the form as it was sent is
+  // kept until the whole step is over, or typing during the second half would be lost.
   const sentRef = useRef(null);
+  const busyRef = useRef(false);
   useEffect(() => {
-    setForm((f) => (sentRef.current && f !== sentRef.current ? { ...base, ...diff(f, sentRef.current) } : base));
-    sentRef.current = null;
+    const sent = sentRef.current;
+    setForm((f) => (sent && f !== sent ? { ...base, ...diff(f, sent) } : base));
+    if (!busyRef.current) sentRef.current = null;
     setConfirmDelete("");
   }, [base]);
   const changes = diff(form, base);
@@ -200,7 +204,8 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
   };
   const run = (name, fn) => async () => {
     setBusy(name);
-    try { await fn(); } catch (err) { toast.error(err); } finally { setBusy(""); }
+    busyRef.current = true;
+    try { await fn(); } catch (err) { toast.error(err); } finally { busyRef.current = false; setBusy(""); }
   };
   const onSave = run("save", async () => { await saveDraft(); auto.markSaved(); toast.success("Saved. Send it to staging when it's ready."); });
   // 30 seconds after the last change (or on leaving the page), save as a draft without asking.
@@ -215,6 +220,7 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
     },
   });
   const onStage = run("stage", async () => {
+    sentRef.current = form;
     await saveDraft();
     auto.markSaved();
     const out = await api.post(`/cms/event/${ev._id}/stage`);
@@ -223,6 +229,7 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
   });
   const onOpenStaging = () => window.open(stagingUrl(path), "_blank", "noopener");
   const onPublish = run("publish", async () => {
+    sentRef.current = form;
     const out = await api.post(`/cms/event/${ev._id}/publish`);
     onSaved({ ...ev, ...out, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, _id: ev._id });
     toast.success("Published. The page is live on the website within about a minute.");

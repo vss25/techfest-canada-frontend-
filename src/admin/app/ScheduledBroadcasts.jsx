@@ -20,7 +20,7 @@ import { parseToronto } from "../../lib/swag";
    only, or people on an older app version). A ready-made "Update the
    app" fills the form. Previews of the phone notification and the
    feed post.
-   Notifications aren't sent in the quiet hours (the server's, 10 PM
+   Nothing is scheduled in the quiet hours (the server's, 10 PM
    to 8 AM): the form refuses those times. The list: status chips,
    who it reached (or about how many it will), Edit, Cancel and Send
    now, each confirmed on the page. Rules and server calls:

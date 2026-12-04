@@ -80,10 +80,16 @@ export default function HomePage() {
   const formRef = useRef(form);
   formRef.current = form;
 
-  const adopt = useCallback((d) => {
+  // `sent`: the form as it was when the save (or send / publish) started. Anything typed since then stays
+  // on screen, still unsaved, instead of being replaced by the server's answer.
+  const adopt = useCallback((d, sent) => {
     const p = plain(d);
-    // A picture uploaded in this visit keeps its preview until the list sends its address back.
-    setForm((cur) => { if (cur.heroImage && cur.heroImage === p.heroImage && !p.heroImageUrl) p.heroImageUrl = cur.heroImageUrl; return p; });
+    setForm((cur) => {
+      if (sent && JSON.stringify(cur) !== JSON.stringify(sent)) return cur;
+      // A picture uploaded in this visit keeps its preview until the list sends its address back.
+      if (cur.heroImage && cur.heroImage === p.heroImage && !p.heroImageUrl) p.heroImageUrl = cur.heroImageUrl;
+      return p;
+    });
     setDoc(d || null); setBase(p);
   }, []);
   const { isManagement } = useAdmin();
@@ -123,9 +129,9 @@ export default function HomePage() {
     [list[i], list[j]] = [list[j], list[i]];
     return { ...f, featuredSpeakers: list };
   });
-  const load = useCallback(async () => {
+  const load = useCallback(async (sent) => {
     setLoadError(null);
-    try { const list = await api.get("/cms/homePage?drafts=1"); adopt((Array.isArray(list) ? list : [])[0] || null); }
+    try { const list = await api.get("/cms/homePage?drafts=1"); adopt((Array.isArray(list) ? list : [])[0] || null, sent); }
     catch (e) { setLoadError(e); setDoc(null); }
   }, [adopt]);
   useEffect(() => { load(); }, [load]);
@@ -141,7 +147,7 @@ export default function HomePage() {
       const list = await api.get("/cms/homePage?drafts=1");
       const latest = (Array.isArray(list) ? list : [])[0] || null;
       const out = latest ? await api.patch("/cms/homePage/homePage?draft=1", body) : await api.post("/cms/homePage?draft=1", body);
-      adopt(out);
+      adopt(out, sent);
       return true;
     } catch (e) {
       if (auto) throw e;
@@ -154,9 +160,10 @@ export default function HomePage() {
   const move = async (step) => {
     if (dirty && !(await save())) throw new Error("Your changes couldn't be saved, so nothing was sent.");
     auto.markSaved();
+    const sent = formRef.current;
     await api.post(`/cms/homePage/homePage/${step}`);
     toast.success(step === "stage" ? "Sent to staging. Check the home page there, then publish." : "Published. It's on the website within a minute.");
-    await load();
+    await load(sent);
   };
 
   const setSection = (i, patch) => setForm((f) => ({ ...f, sections: f.sections.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));

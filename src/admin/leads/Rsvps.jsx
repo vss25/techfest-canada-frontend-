@@ -378,7 +378,8 @@ export default function Rsvps() {
   const { data, error, loading, reload, refreshing } = useApi(`/console/rsvps?${qs}`);
   const cat = useCatalog(data);
   // Passes eligible for each pass extra (their pass, or staff's Yes in People); none when it can't be read.
-  const eligibleApi = useApi("/console/people/eligible");
+  // For the chosen event only, like the headcounts it sits beside.
+  const eligibleApi = useApi(`/console/people/eligible${chosenKey ? `?eventKey=${encodeURIComponent(chosenKey)}` : ""}`);
   const eligible = eligibleApi.data?.byOption || null;
 
   const update = (next) => {

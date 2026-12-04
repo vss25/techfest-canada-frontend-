@@ -417,7 +417,7 @@ const range12 = (a, b) => (b ? `${formatTime12(a)}\u2013${formatTime12(b)}` : fo
 const SHIFT_NOTE = "The app and website update within a minute. Reminders move with the new times.";
 
 /** "Running late": pick minutes and scope, preview what moves, then one server call. */
-function ShiftDialog({ session, all, readOnly, onClose, onShifted, onStale }) {
+function ShiftDialog({ session, all, eventId = "", readOnly, onClose, onShifted, onStale }) {
   const minutesName = useId();
   const scopeName = useId();
   const [minutes, setMinutes] = useState(5);
@@ -425,9 +425,9 @@ function ShiftDialog({ session, all, readOnly, onClose, onShifted, onStale }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const plans = useMemo(() => ({
-    stage: planShift(all, session._id, minutes, "stage"),
-    day: planShift(all, session._id, minutes, "day"),
-  }), [all, session._id, minutes]);
+    stage: planShift(all, session._id, minutes, "stage", { event: eventId }),
+    day: planShift(all, session._id, minutes, "day", { event: eventId }),
+  }), [all, session._id, minutes, eventId]);
   const plan = plans[scope];
   const n = plan.changes?.length || 0;
   const stage = stageOf(session.stage);
@@ -436,8 +436,9 @@ function ShiftDialog({ session, all, readOnly, onClose, onShifted, onStale }) {
   const confirm = async () => {
     setBusy(true); setError("");
     try {
-      const r = await api.post("/cms/session/shift", { id: session._id, minutes, scope });
-      onShifted(r, { id: session._id, minutes, scope });
+      // The event on screen goes with it, so the server moves only that event's sessions (and Undo the same ones).
+      const r = await api.post("/cms/session/shift", { id: session._id, minutes, scope, event: eventId || undefined });
+      onShifted(r, { id: session._id, minutes, scope, event: eventId || undefined });
     } catch (err) {
       setBusy(false);
       setError(err?.message || "Something went wrong");
@@ -636,7 +637,7 @@ export default function Agenda() {
   // Undo = the same shift with the opposite minutes, limited to exactly the sessions that moved.
   const undoShift = async (req, only) => {
     try {
-      const r = await api.post("/cms/session/shift", { id: req.id, minutes: -req.minutes, scope: req.scope, only });
+      const r = await api.post("/cms/session/shift", { id: req.id, minutes: -req.minutes, scope: req.scope, only, event: req.event });
       applyMoved(r.moved);
       toast.success("Shift undone. The times are back to how they were.");
     } catch (err) { toast.error(err); } finally { reload(); }
@@ -781,6 +782,7 @@ export default function Agenda() {
           key={shifting._id}
           session={shifting}
           all={list}
+          eventId={eventId}
           readOnly={readOnly}
           onClose={() => setShifting(null)}
           onShifted={onShifted}

@@ -1312,6 +1312,24 @@ html[lang^="fr"] .ap-root .nl-top-group { display: none; }
 .ap-root .nx-att-f em { font-style: normal; font-weight: 500; font-size: 12.5px; color: #FFB4B4; }
 .ap-root .nx-att-note { margin: 0; font-size: 13px; color: #A9A3C4; }
 .ap-phone .ap-root .nx-att-grid { grid-template-columns: 1fr; }
+/* The coupon code box under the attendee cards (CouponBox.jsx, Dec 3 2026). */
+.ap-root .nx-cpn-open { align-self: flex-start; margin-top: 12px; padding: 6px 0; border: 0; background: transparent; color: #F0A8D2; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ap-root .nx-cpn-open:hover, .ap-root .nx-cpn-open:focus-visible { color: #FFFFFF; }
+.ap-root .nx-cpn { margin-top: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.03); display: flex; flex-direction: column; gap: 8px; }
+.ap-root .nx-cpn-l { font-size: 13.5px; font-weight: 600; color: #D9D5EC; }
+.ap-root .nx-cpn-row { display: flex; gap: 8px; }
+.ap-root .nx-cpn-row input { flex: 1 1 auto; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(12, 9, 31, 0.6); color: #FFFFFF; font: inherit; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; }
+.ap-root .nx-cpn-row input:focus { outline: 2px solid #C5408A; outline-offset: 1px; }
+.ap-root .nx-cpn-row input[readonly] { border-color: rgba(46, 160, 90, 0.6); }
+.ap-root .nx-cpn.is-err .nx-cpn-row input { border-color: #FF8A8A; }
+.ap-root .nx-cpn-btn { flex: 0 0 auto; height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.08); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ap-root .nx-cpn-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+.ap-root .nx-cpn-btn:disabled { opacity: 0.5; cursor: default; }
+.ap-root .nx-cpn-msg { margin: 0; min-height: 0; font-size: 13px; line-height: 19px; color: #A9A3C4; }
+.ap-root .nx-cpn-msg:empty { display: none; }
+.ap-root .nx-cpn-msg.ok { color: #9BE7B5; }
+.ap-root .nx-cpn-msg.ok b { color: #FFFFFF; }
+.ap-root .nx-cpn-msg.bad { color: #FFB4B4; }
 
 /* About › Team (Website review, Nov 30 2026): photo, name, role and professional bio, three across. */
 .ap-root .nx-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }

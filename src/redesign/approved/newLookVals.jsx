@@ -89,6 +89,11 @@ export function applyNewLook(v, self, opts) {
   let { openTix } = opts;
   const p = self.props;
   const s = self.state;
+  // The boards' FAQ promised "5 or more get 10% off"; the checkout gives no such discount (Dec 3 2026).
+  if (Array.isArray(v.faqs)) {
+    v.faqs = v.faqs.map((f) => (f && typeof f.a === "string" && /10% off/.test(f.a)
+      ? { ...f, a: "Yes. Add as many as you need, and each attendee gets their own named ticket." } : f));
+  }
   // Nov 27 2026 (the owner: "there is an image that loads... before the actual image is loaded. I don't want the
   // backup image to load"). Until the event's own record has arrived, the banner has no picture at all (the
   // design's stand-in photo used to show for a moment, then swap). heroWait comes from the route (LiveSite.jsx).

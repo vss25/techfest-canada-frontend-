@@ -402,6 +402,19 @@ class LiveSite extends ApprovedSite {
       }, "Welcome to TTFC. Check your email to verify");
     };
     v.checkout = () => this.checkout();
+    // The boards' "10% off for 5 or more tickets" is not a real offer: the checkout (routes/orders.js) gives a
+    // quantity discount only when staff set one on the event, and none is set. The panel said so and took 10% off
+    // its own total, then Stripe charged the full price (found Dec 3 2026). It now shows what will be charged.
+    if (this.props.data?.types && !this.props.ticketsSoon) {
+      const qty = s.q || [];
+      const count = qty.reduce((a, b) => a + (b || 0), 0);
+      const sub = this.props.data.types.reduce((a, t, i) => a + (Number(t.cents) || 0) * (qty[i] || 0), 0);
+      v.total = panelMoney(sub);
+      v.subtotal = panelMoney(sub);
+      v.discount = panelMoney(0);
+      v.hasDiscount = false;
+      v.discountHint = "Buying for a team? Add one ticket for each person.";
+    }
     if (s.step === 2 && this.props.data?.types) {
       const names = [];
       this.props.data.types.forEach((t, i) => { for (let k = 0; k < (s.q[i] || 0); k++) names.push(t.name); });

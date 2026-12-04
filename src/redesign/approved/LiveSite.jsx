@@ -20,6 +20,7 @@ import SeasonRail from "./SeasonRail";
 import "./newLook.css";
 import { applyNewLook } from "./newLookVals";
 import AttendeeForm from "./AttendeeForm";
+import CouponBox from "./CouponBox";
 import { orderFrom } from "./attendeeOrder";
 import useNewLookEffects from "./useNewLookEffects";
 import useFrench from "../../i18n/useFrench";
@@ -37,7 +38,7 @@ import {
   CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_FORM, PAGE_PATH, SCREEN_PATH, cityPath, countdownTo, dateRange, fieldsNear, fullDate, monthShort, pick, post, routeFor, sendForm, splitName, scrollToSection, eventPagePath,
   hideFloorPlan,
 } from "./liveShared";
-import { fetchTicketTypes, multiCheckout } from "../../lib/ticketsApi";
+import { fetchTicketTypes, multiCheckout, panelMoney } from "../../lib/ticketsApi";
 import VenueMap from "./VenueMap";
 
 // The Toronto 2026 post-show report (public/, the same file the backend emails: services/brochureDownloads.js "report2026").
@@ -207,7 +208,7 @@ class LiveSite extends ApprovedSite {
     if (order.error) { this.setState({ attTry: (this.state.attTry || 0) + 1 }); this.toast(order.error); return; }
     const items = types.map((t, i) => ({ ticketTypeId: t.id, quantity: this.state.q[i] || 0 })).filter((x) => x.quantity > 0);
     this.run("Securing your tickets", async () => {
-      const res = await multiCheckout({ eventKey: evKey, booker: order.booker, items, attendees: order.attendees });
+      const res = await multiCheckout({ eventKey: evKey, booker: order.booker, items, attendees: order.attendees, promoCode: this.coupon || undefined });
       if (res && res.url) { window.location.assign(res.url); return; }
       this.setState({ done: true });
     });
@@ -404,7 +405,16 @@ class LiveSite extends ApprovedSite {
     if (s.step === 2 && this.props.data?.types) {
       const names = [];
       this.props.data.types.forEach((t, i) => { for (let k = 0; k < (s.q[i] || 0); k++) names.push(t.name); });
-      v.attendeeForm = <AttendeeForm key={names.join("|")} names={names} draft={this.attDraft} attempt={s.attTry || 0} onChange={(d) => { this.attDraft = d; }} />;
+      // The coupon code (CouponBox.jsx, Dec 3 2026) sits under the attendee cards and goes with the order.
+      const lines = this.props.data.types.map((t, i) => ({ id: t.id, quantity: s.q[i] || 0 })).filter((x) => x.quantity > 0);
+      v.attendeeForm = (
+        <>
+          <AttendeeForm key={names.join("|")} names={names} draft={this.attDraft} attempt={s.attTry || 0} onChange={(d) => { this.attDraft = d; }} />
+          <CouponBox eventKey={this.props.eventKey} lines={lines} value={this.coupon || ""} onChange={(code, total) => { this.coupon = code; const t = total == null ? null : total; if (t !== (this.state.cpnTotal ?? null)) this.setState({ cpnTotal: t }); }} />
+        </>
+      );
+      // With a code applied the panel's total is the discounted one (before tax, like the rest of the panel).
+      if (s.cpnTotal != null && this.coupon) v.total = panelMoney(s.cpnTotal);
     }
     const toAtt = v.toAttendees;
     v.toAttendees = () => { if (!this.props.data?.types) { this.toast("Tickets go on sale soon"); return; } this.attDraft = null; this.setState({ attTry: 0 }); toAtt(); };

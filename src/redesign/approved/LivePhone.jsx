@@ -243,11 +243,11 @@ export default class LivePhone extends ApprovedPhone {
       v.attendeeForm = (
         <>
           <AttendeeForm key={names.join("|")} names={names} draft={this.attDraft} attempt={s.attTry || 0} onChange={(d) => { this.attDraft = d; }} />
-          <CouponBox eventKey={this.props.eventKey} lines={lines} value={this.coupon || ""} onChange={(code, total) => { this.coupon = code; const t = total == null ? null : total; if (t !== (this.state.cpnTotal ?? null)) this.setState({ cpnTotal: t });
-      // With a code applied the panel's total is the discounted one (before tax, like the rest of the panel).
-      if (this.state.cpnTotal != null && this.coupon) v.total = panelMoney(this.state.cpnTotal); }} />
+          <CouponBox eventKey={this.props.eventKey} lines={lines} value={this.coupon || ""} onChange={(code, total) => { this.coupon = code; const t = total == null ? null : total; if (t !== (this.state.cpnTotal ?? null)) this.setState({ cpnTotal: t }); }} />
         </>
       );
+      // With a code applied the panel's total is the discounted one (before tax, like the rest of the panel).
+      if (s.cpnTotal != null && this.coupon) v.total = panelMoney(s.cpnTotal);
     }
     return applyNewLook(v, this, { openTix: v.openSheet, phone: true });
   }

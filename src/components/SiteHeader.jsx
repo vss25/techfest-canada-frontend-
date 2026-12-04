@@ -147,17 +147,25 @@ export function LegacySiteHeader({ homeEvent = null } = {}) {
   }, [pillOpen]);
 
   useEffect(() => {
+    let live = true;
+    let turn = 0; // only the newest answer counts (a slow one must not undo a sign-out)
     const load = async () => {
-      const token = localStorage.getItem("token");
+      const mine = ++turn;
+      let token = "";
+      try { token = localStorage.getItem("token") || ""; } catch { token = ""; }
       if (!token) { setUser(null); return; }
       try {
         const { fetchMe } = await import("../utils/api");
-        setUser(await fetchMe());
-      } catch { setUser(null); }
+        const me = await fetchMe();
+        if (live && mine === turn) setUser(me && (me.user || me));
+      } catch { /* offline: the header stays as it is */ }
     };
+    const stored = (e) => { if (!e.key || e.key === "token") load(); }; // another tab signed in or out
     load();
     window.addEventListener("authChanged", load);
-    return () => window.removeEventListener("authChanged", load);
+    window.addEventListener("authStateChanged", load);
+    window.addEventListener("storage", stored);
+    return () => { live = false; window.removeEventListener("authChanged", load); window.removeEventListener("authStateChanged", load); window.removeEventListener("storage", stored); };
   }, []);
 
   const bg = dark ? "rgba(6,2,15,0.92)" : "rgba(255,255,255,0.94)";
@@ -340,7 +348,7 @@ export function LegacySiteHeader({ homeEvent = null } = {}) {
               <span className="sh-avatar" title={user.name || user.email || "Signed in"} aria-label="Signed in">
                 {String(user.name || user.email || "?").trim().charAt(0).toUpperCase()}
               </span>
-            ) : (
+            ) : LOGIN_HIDDEN ? null : (
               <button type="button" className="sh-login" style={{ color: textMain }} onClick={() => setAuthOpen(true)}>Log in</button>
             )}
             <Link to={ticketsTo} className="sh-gold" aria-label={ticketsNotify ? ticketsLabel : `Tickets${ticketEvent ? ` for ${ticketEvent.name || eventPillLabel(ticketEvent)}` : ""}`}>
@@ -378,7 +386,7 @@ export function LegacySiteHeader({ homeEvent = null } = {}) {
               </a>
             )}
             <Link to="/stay-updated" style={{ color: textMain, borderBottom: `1px solid ${border}` }}>Stay updated for 2027</Link>
-            {!user && (
+            {!user && !LOGIN_HIDDEN && (
               <button type="button" onClick={() => { setMenuOpen(false); setAuthOpen(true); }}
                 style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: "13px 4px", cursor: "pointer", fontFamily: "'Orbitron', sans-serif", fontSize: "0.82rem", fontWeight: 800, letterSpacing: 1, textTransform: "uppercase", color: textMain }}>
                 Log in
@@ -405,6 +413,11 @@ export function LegacySiteHeader({ homeEvent = null } = {}) {
 
 /* Redesign step 2: every page gets the approved navy header. It stays fixed at the top
    because the older page bodies leave room for a fixed header. */
+/* Log in is hidden across the site until the whole sign-in flow is complete (the owner, Nov 27 and Dec 3 2026:
+   "Keep the sign in option hidden for now"). The new header hides it with noLogin (redesign/approved/
+   newLookVals.jsx); this older header, still on the highlights, city and speaker pages, was missed. */
+const LOGIN_HIDDEN = true;
+
 export default function SiteHeader({ homeEvent = null } = {}) {
   return <div className="tb" style={{ background: "transparent" }}><BrandHeader ev={homeEvent} fixed /></div>;
 }

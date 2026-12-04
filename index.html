@@ -144,6 +144,20 @@
       })();
     </script>
 
+    <!-- The LinkedIn sign-in's return (/auth-success?token=…): the same, so the sign-in never sits in the
+         address bar, the browser's history or an analytics page view. src/pages/AuthSuccess.jsx picks it up. -->
+    <script>
+      (function () {
+        try {
+          if (location.pathname.replace(/\/+$/, "") !== "/auth-success") return;
+          var t = new URLSearchParams(location.search).get("token");
+          if (!t) return;
+          sessionStorage.setItem("ttfc.authSuccessToken", t);
+          history.replaceState(null, "", "/auth-success");
+        } catch (e) { /* storage blocked: AuthSuccess falls back to the URL */ }
+      })();
+    </script>
+
     <!-- Personal RSVP links (/rsvp#t=<ticketId>&fn=<first>&ln=<last>, from the Speaker
          Pass email; the same keys in the query string work too): take the ticket ID and
          name out of the address bar before any analytics script reads the page URL.

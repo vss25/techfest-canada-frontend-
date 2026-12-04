@@ -20,7 +20,7 @@ export default function useFrench(on) {
 
     const tr = (raw) => {
       const s = raw.replace(/\s+/g, " ").trim();
-      if (!s || !/[A-Za-z]/.test(s)) return null;
+      if (!s || !/[A-Za-z]|\$\d/.test(s)) return null; // words, or a bare price ("$349" → "349 $")
       const hit = dict[s];
       const out = hit !== undefined ? hit : frRules(s);
       if (out === s) return null;

@@ -82,6 +82,10 @@ export function frRules(s) {
   t = t.replace(/\b(\d+) sessions?\b/g, (_, n) => `${n} séance${n === "1" ? "" : "s"}`);
   t = t.replace(/\bvenue to be announced\b/g, "lieu à confirmer").replace(/\bvenue TBA\b/g, "lieu à confirmer");
   t = t.replace(/(\d) total\b/g, "$1 au total");
+  // The ticket panel (Dec 3 2026): "2 tickets", "Ticket 2 · Connect Pass", "Ticket 2: add a first name, last name and email".
+  t = t.replace(/\b(\d+) tickets?\b/g, (_, n) => `${n} billet${Number(n) > 1 ? "s" : ""}`);
+  t = t.replace(/\bTicket (\d+): add a first name, last name and email\b/g, (_, n) => `Billet ${n} : ajoutez un prénom, un nom de famille et un courriel`);
+  t = t.replace(/\bTicket (\d+) · /g, (_, n) => `Billet ${n} · `);
   // A line that began with a capital still does ("Tuesday, …" → "Mardi …").
   if (/^[A-Z]/.test(s) && /^[a-zà-ÿ]/.test(t)) t = t[0].toUpperCase() + t.slice(1);
   return t;

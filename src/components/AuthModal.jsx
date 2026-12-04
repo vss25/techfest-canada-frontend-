@@ -102,11 +102,14 @@ export default function AuthModal({ isOpen, onClose, onSurvey }) {
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const finishAuth = (token, isNew = false, name = "") => {
+    // An answer without a sign-in must not be kept (it used to be stored as the word "undefined").
+    if (!token || typeof token !== "string") throw new Error("Sign-in didn't complete. Please try again.");
     localStorage.setItem("token", token);
     const pending = getPendingPurchase();
     onClose();
     // Dispatch auth event so Navbar/App updates without full reload
     window.dispatchEvent(new CustomEvent("authStateChanged", { detail: { token, name } }));
+    window.dispatchEvent(new Event("authChanged")); // the older header (SiteHeader.jsx) listens for this one
     if (pending) {
       clearPendingPurchase();
       window.dispatchEvent(new CustomEvent("resumePurchase", { detail: pending }));
@@ -134,7 +137,11 @@ export default function AuthModal({ isOpen, onClose, onSurvey }) {
     if (btn) btn.click();
   };
 
-  const handleLinkedIn = () => { window.location.href = `${API}/linkedin`; };
+  const handleLinkedIn = () => {
+    // Marks that this tab started the sign-in: /auth-success takes a sign-in only then (pages/AuthSuccess.jsx).
+    try { sessionStorage.setItem("ttfc.oauthStarted", String(Date.now())); } catch { /* storage blocked */ }
+    window.location.href = `${API}/linkedin`;
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault(); setLoading(true);

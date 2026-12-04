@@ -40,6 +40,12 @@ function Menu({ label, items, id }) {
   );
 }
 
+/* Log in is hidden across the site until the whole sign-in flow is complete (the owner, Nov 27 and Dec 3 2026:
+   "Keep the sign in option hidden for now"). The new header hides it with noLogin (approved/newLookVals.jsx);
+   this one, still on the highlights, city and speaker pages, was missed. /app-login itself still works for the
+   links in emails. */
+const LOGIN_HIDDEN = true;
+
 export default function BrandHeader({ ev, fixed = false }) {
   const { events } = useEvents();
   const target = ev || featuredEvent(events);
@@ -64,7 +70,7 @@ export default function BrandHeader({ ev, fixed = false }) {
           <Menu key={`m${pathname}`} label="More" items={MORE} id="tb-more-menu" />
         </nav>
         <div className="tb-header-cta">
-          <Link className="tb-btn tb-btn-ghost tb-btn-sm tb-hide-sm" to="/app-login">Log in</Link>
+          {LOGIN_HIDDEN ? null : <Link className="tb-btn tb-btn-ghost tb-btn-sm tb-hide-sm" to="/app-login">Log in</Link>}
           {target && <Link className="tb-btn tb-btn-gold tb-btn-sm" to={eventTicketsPath(target)}>Tickets</Link>}
           <button type="button" className="tb-burger" aria-label="Menu" aria-expanded={phoneOpen} onClick={() => setPhoneFor(phoneOpen ? null : pathname)}>
             <span aria-hidden="true">{phoneOpen ? "✕" : "☰"}</span>
@@ -81,7 +87,7 @@ export default function BrandHeader({ ev, fixed = false }) {
           <Link to="/partners">Partners</Link>
           <Link to="/awards">Awards</Link>
           {MORE.map(([l, to]) => <Link key={to} to={to}>{l}</Link>)}
-          <Link to="/app-login">Log in</Link>
+          {LOGIN_HIDDEN ? null : <Link to="/app-login">Log in</Link>}
         </div>
       )}
     </header>

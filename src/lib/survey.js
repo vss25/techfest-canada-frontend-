@@ -66,9 +66,11 @@ export const NA = "na";
 /** Types another question can depend on (`showIf`). */
 export const CAN_CONTROL = Object.freeze(["choice", "multi"]);
 
+// The server's limits (backend services/surveyRules.js LIMITS, MAX_QUESTIONS): change both together. A wider limit
+// here lets someone type what the server then refuses, and one refused field refuses the whole save.
 export const LIMITS = Object.freeze({
-  text: 300, longtext: 2000, label: 200, help: 300, option: 80, options: 12, section: 60, questions: 40, scaleLabel: 40,
-  title: 120, intro: 1000, thankYou: 1000, notifyTitle: 80, notifyBody: 240, name: 80, email: 254, jobTitle: 120, company: 120,
+  text: 200, longtext: 4000, label: 300, help: 300, option: 120, options: 20, section: 80, questions: 40, scaleLabel: 40,
+  title: 120, intro: 600, thankYou: 300, notifyTitle: 80, notifyBody: 300, name: 80, email: 254, jobTitle: 120, company: 120,
 });
 
 export const SURVEY_DEFAULTS = Object.freeze({
@@ -428,6 +430,9 @@ export function configToForm(config) {
     notifyStartDelayMin: String(intIn(c.notifyStartDelayMin, NOTIFY_LIMITS.delay)),
     notifyBatchSize: String(intIn(c.notifyBatchSize, NOTIFY_LIMITS.batch)),
     notifyIntervalMin: String(intIn(c.notifyIntervalMin, NOTIFY_LIMITS.interval)),
+    // Answer keys a new question must not take: the saved questions' and the deleted ones' (their answers are kept
+    // under that key, so a new question with an old label would show them as its own).
+    reserved: [...(Array.isArray(c.retired) ? c.retired : []), ...(Array.isArray(c.questions) ? c.questions : [])].map((q) => str(q?.id)).filter(Boolean),
     questions: keysForShowIf((Array.isArray(c.questions) ? c.questions : []).map((q, i) => ({ ...normalizeQuestion(q, i), key: `k${i}-${str(q?.id, "q")}` }))),
   };
 }
@@ -456,7 +461,7 @@ export function uniqueId(label, taken) {
 /** The PUT body from the admin form: times with Toronto's offset; new questions get an id from their label. */
 export function formToConfig(form) {
   const f = form || {};
-  const taken = (f.questions || []).map((q) => q.id).filter(Boolean);
+  const taken = [...(f.questions || []).map((q) => q.id), ...(Array.isArray(f.reserved) ? f.reserved : [])].filter(Boolean);
   const ids = (f.questions || []).map((q) => {
     if (q.id) return normalizeQuestion(q).id;
     const id = uniqueId(normalizeQuestion(q).label, taken);
@@ -476,7 +481,8 @@ export function formToConfig(form) {
       ...(HAS_OPTIONS.includes(n.type) ? { options: n.options } : {}),
       ...(HAS_SCALE.includes(n.type) && n.minLabel ? { minLabel: n.minLabel } : {}),
       ...(HAS_SCALE.includes(n.type) && n.maxLabel ? { maxLabel: n.maxLabel } : {}),
-      ...(n.allowNA ? { allowNA: true } : {}),
+      // Always said for these types: the server reads a missing allowNA as on, so "off" has to be sent.
+      ...(HAS_NA.includes(n.type) ? { allowNA: n.allowNA } : {}),
       ...(cond ? { showIf: cond } : {}),
     };
   });
@@ -510,6 +516,10 @@ export function checkConfig(form) {
     const raw = String(f[key] ?? "").trim();
     const n = Number(raw);
     if (raw && (!Number.isInteger(n) || n < lim.min || n > lim.max)) out.push({ where: key, message: `${words} must be a whole number from ${lim.min} to ${lim.max}.` });
+  }
+  // The server refuses a save with one of these empty.
+  for (const [key, words] of [["title", "The survey needs a title."], ["notifyTitle", "The app notification needs a title."], ["notifyBody", "The app notification needs its text."]]) {
+    if (!tidy(f[key])) out.push({ where: key, message: words });
   }
   const qs = f.questions || [];
   if (!qs.length) out.push({ where: "questions", message: "Add at least one question." });
@@ -676,11 +686,12 @@ export const linksText = (rows) => (rows || []).filter((r) => r.url).map((r) => 
 
 /* ---------------- tracking: who answered, who was told (admin) ---------------- */
 
-/** The automatic app notification's waves: minutes after opening, people per wave, minutes between waves. */
+/** The automatic app notification's waves: minutes after opening, people per wave, minutes between waves.
+    The server's ranges (backend services/surveyRules.js PACE_LIMITS). */
 export const NOTIFY_LIMITS = Object.freeze({
   delay: Object.freeze({ min: 0, max: 240, def: 15 }),
-  batch: Object.freeze({ min: 1, max: 500, def: 30 }),
-  interval: Object.freeze({ min: 1, max: 120, def: 5 }),
+  batch: Object.freeze({ min: 1, max: 200, def: 30 }),
+  interval: Object.freeze({ min: 1, max: 60, def: 5 }),
 });
 
 /** A whole number within the limits, else the default. */

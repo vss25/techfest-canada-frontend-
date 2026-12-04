@@ -200,7 +200,7 @@ function SettingsTab({ data, onSaved }) {
               <Field label="Title">{(id) => <Input id={id} value={sg.title} disabled={!can} onChange={(e) => setSig(i, "title", e.target.value)} />}</Field>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {sg.signature ? <img src={sg.signature} alt={`${sg.name || "Director"}'s signature`} className="h-10 rounded border border-[#F0EEF6] bg-white px-2" /> : <span className="text-xs text-ttfc-muted">No signature image</span>}
+              {sg.signature ? <img src={sg.signature} alt={`${sg.name || "Director"}'s signature`} className="h-10 rounded border border-[#F0EEF6] bg-white px-2" /> : <span className="text-xs text-ttfc-muted">{sg.hasSignature ? "Signature image on file" : "No signature image"}</span>}
               {can && (
                 <label className="inline-flex cursor-pointer items-center rounded-lg border border-ttfc-line px-3 py-1.5 text-xs font-semibold hover:bg-ttfc-panel2">
                   {sg.signature ? "Replace signature" : "Add signature image"}

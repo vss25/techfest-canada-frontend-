@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Download, Trash2, Upload } from "lucide-react";
 import { api } from "../api";
 import { useToast } from "../toastContext";
-import { ITEM_STATUS, parseCsv } from "./calendarShared";
+import { ITEM_STATUS, parseCsv, torontoDay } from "./calendarShared";
 import { Badge, Banner, Button, Card, Field, Input, Modal, Select, TableWrap, Textarea } from "../ui";
 
 /* Content calendar items (Nov 20 2026): anything planned for a day that isn't one of TTFC's own
@@ -102,7 +102,8 @@ export function ItemModal({ item, date, channels, onClose, onSaved }) {
   const [doneUrl, setDoneUrl] = useState(item?.doneUrl || "");
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const today = new Date().toLocaleDateString("en-CA");
+  // Toronto's day, like the server's "late" check: the browser's own date marked things done a day late from India.
+  const today = torontoDay();
 
   const run = async (fn, msg) => { setBusy(true); try { await fn(); toast.success(msg); onSaved(); } catch (err) { toast.error(err); } finally { setBusy(false); } };
   const save = () => run(() => (isNew ? api.post("/console/content-calendar", form) : api.patch(`/console/content-calendar/${item.id}`, form)), isNew ? "Added to the calendar." : "Saved.");

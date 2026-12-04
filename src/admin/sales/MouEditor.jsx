@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, CheckCircle2, CircleAlert, Copy, Download, FileText, Plus, Send, Trash2, Undo2, X } from "lucide-react";
 import { useApi } from "../hooks";
@@ -255,6 +255,11 @@ export default function MouEditor() {
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Leaving a new MOU still saves it as a draft, but must not pull the person back to it; and a Save
+  // pressed while the autosave is creating it joins that one create (two used to make two MOUs).
+  const alive = useRef(true);
+  const creating = useRef(null);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   useEffect(() => {
     if (form || !cat) return;
@@ -280,9 +285,17 @@ export default function MouEditor() {
     if (!form.partner.name.trim()) { if (!quiet) toast.error("Enter the partner's name."); return "Enter the partner's name."; }
     const body = bodyOf(form);
     if (isNew) {
-      const r = await adminFetch("/console/mous", { method: "POST", body: { ...body, eventKey, eventName: current?.name || "", eventYear: current?.year || String(current?.startDate || "").slice(0, 4) } });
+      const first = !creating.current;
+      if (first) {
+        creating.current = adminFetch("/console/mous", { method: "POST", body: { ...body, eventKey, eventName: current?.name || "", eventYear: current?.year || String(current?.startDate || "").slice(0, 4) } })
+          .catch((err) => { creating.current = null; throw err; });
+      }
+      const r = await creating.current;
+      // Joined a create already on its way: what's typed since goes on that same MOU.
+      if (!first) await adminFetch(`/console/mous/${r.mou.id}`, { method: "PATCH", body });
       setBase(value);
-      navigate(`/admin/mous/${r.mou.id}`, { replace: true });
+      if (alive.current) navigate(`/admin/mous/${r.mou.id}`, { replace: true });
+      else if (first) toast.success("MOU saved as a draft");
       return true;
     }
     const r = await adminFetch(`/console/mous/${mou.id}`, { method: "PATCH", body });

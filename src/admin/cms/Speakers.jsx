@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useAutosave } from "./useAutosave";
 import { AutosaveNote } from "./AutosaveNote";
 import { ArrowDown, ArrowUp, Bold, Crop, Italic, List, GripVertical, Mic2, Plus, Search, Star, Trash2, Pencil, X as XIcon } from "lucide-react";
@@ -42,6 +42,8 @@ const refIds = (d) => (d?.events || []).map((r) => r?._ref).filter(Boolean).sort
 function SpeakerDrawer({ open, doc, creating, defaultOrder, readOnly, onClose, onSaved, onAutoSaved, onDelete, eventList = [], chosenEvent = null }) {
   const toast = useToast();
   const [form, setForm] = useState(() => (doc ? toForm(doc) : blank(defaultOrder)));
+  const inFlight = useRef(null);   // the save request on its way, if any
+  const madeId = useRef(null);     // the id a new speaker got from its first save
   const [image, setImage] = useState({ assetId: null, url: doc?.imageUrl || "" });
   // Framing ("Adjust photo"): Sanity crop + hotspot. `framingChanged` = needs saving.
   const [framing, setFraming] = useState(() => (doc?.image?.crop || doc?.image?.hotspot ? { crop: doc.image.crop, hotspot: doc.image.hotspot } : null));
@@ -102,10 +104,23 @@ function SpeakerDrawer({ open, doc, creating, defaultOrder, readOnly, onClose, o
     }
     const evSorted = [...evs].sort();
     if (creating ? evSorted.length : JSON.stringify(evSorted) !== JSON.stringify(refIds(doc))) body.events = evSorted;
+    // One request at a time, and a new speaker is created once: if the other kind of save (the button
+    // or the autosave) made them a moment ago, this one edits that speaker instead of adding a second.
+    const send = () => {
+      const id = creating ? madeId.current : doc._id;
+      const job = (id ? api.patch(`/cms/speaker/${id}?draft=1`, body) : api.post("/cms/speaker?draft=1", body))
+        .then((saved) => { if (creating && saved?._id) madeId.current = saved._id; return saved; });
+      inFlight.current = job;
+      const done = () => { if (inFlight.current === job) inFlight.current = null; };
+      job.then(done, done);
+      return job;
+    };
     if (isAuto) {
       // Autosave: saved as a draft, quietly, and the editor stays open.
       if (!creating && !Object.keys(body).length) return false;
-      const saved = creating ? await api.post("/cms/speaker?draft=1", body) : await api.patch(`/cms/speaker/${doc._id}?draft=1`, body);
+      // The button's save is on its way with this same form (and closes the editor): nothing left to do.
+      if (inFlight.current && await inFlight.current.then(() => true, () => false)) return false;
+      const saved = await send();
       setImage((i) => ({ ...i, assetId: null }));
       setOriginal((o) => ({ ...o, assetId: null }));
       setFramingChanged(false);
@@ -115,7 +130,8 @@ function SpeakerDrawer({ open, doc, creating, defaultOrder, readOnly, onClose, o
     if (!creating && !Object.keys(body).length) { auto.cancel(); toast.info("Nothing changed"); onClose(); return; }
     setSaving(true);
     try {
-      const saved = creating ? await api.post("/cms/speaker?draft=1", body) : await api.patch(`/cms/speaker/${doc._id}?draft=1`, body);
+      if (inFlight.current) await inFlight.current.catch(() => {});
+      const saved = await send();
       auto.markSaved();
       toast.success(creating ? `${form.name} added. ${LIVE_NOTE}` : `Saved. ${LIVE_NOTE}`);
       onSaved({ ...(doc || {}), ...saved, events: evSorted.map((id) => ({ _ref: id })), imageUrl: image.url, image: assetId ? { asset: { _ref: assetId }, ...(framing || {}) } : doc?.image });
@@ -327,7 +343,14 @@ export default function Speakers() {
     const from = ids.indexOf(fromId);
     if (from < 0 || toIndex < 0 || toIndex >= ids.length || from === toIndex) return;
     ids.splice(toIndex, 0, ids.splice(from, 1)[0]);
-    const changed = ids.map((id, i) => ({ id, order: i + 1 })).filter((x) => (list.find((s) => s._id === x.id)?.order ?? null) !== x.order);
+    // The order number is shared by every event. With one event on screen, its speakers trade places within
+    // the places they already hold in the whole list, and the whole list is numbered: numbering only the ones
+    // shown gave them 1, 2, 3… next to the other events' old numbers, and moved shared speakers there too.
+    const inView = new Set(ids);
+    const queue = [...ids];
+    const everyone = [...list].sort((x, y) => (x.order ?? 9999) - (y.order ?? 9999) || (x.name || "").localeCompare(y.name || ""))
+      .map((x) => (inView.has(x._id) ? queue.shift() : x._id));
+    const changed = everyone.map((id, i) => ({ id, order: i + 1 })).filter((x) => (list.find((s) => s._id === x.id)?.order ?? null) !== x.order);
     if (!changed.length) return;
     const before = data;
     const newOrder = new Map(changed.map((x) => [x.id, x.order]));

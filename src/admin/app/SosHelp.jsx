@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { CheckCheck, Eye, LifeBuoy, Mail, MapPin, Phone, RotateCcw, Send } from "lucide-react";
 import { useApi } from "../hooks";
 import { useAdminEvent, withEvent } from "../eventContext";
@@ -49,6 +49,14 @@ export default function SosHelp() {
   const counts = list.data?.counts || {};
   const r = detail.data?.request || null;
 
+  // Another event's list: the request picked before (and a reply typed for it) belongs to the old one.
+  const eventId = current?._id || current?.eventKey?.current || current?.eventKey || "";
+  useEffect(() => { setPicked(""); setDraft(""); }, [eventId]);
+  // A reply is written to one person: picking someone else starts it again.
+  const pickedNow = useRef(picked);
+  useEffect(() => { pickedNow.current = picked; }, [picked]);
+  const pick = (id) => { if (id !== picked) setDraft(""); setPicked(id); };
+
   // The first request is shown when nothing is picked yet (on a wide screen there's room for both).
   useEffect(() => { if (!picked && requests[0]) setPicked(idOf(requests[0])); }, [picked, requests]);
 
@@ -56,7 +64,8 @@ export default function SosHelp() {
     setBusy(what);
     try {
       const res = await fn();
-      if (res?.request) detail.setData(res);
+      // The answer is about the request it was sent for; if someone else was picked meanwhile, it isn't shown under them.
+      if (res?.request && idOf(res.request) === pickedNow.current) detail.setData(res);
       list.reload();
       if (what === "reply") setDraft("");
       toast.success(what === "reply" ? "Reply sent. They get a notification." : what === "resolved" ? "Marked resolved" : what === "acknowledged" ? "Marked as seen" : "Reopened");
@@ -95,7 +104,7 @@ export default function SosHelp() {
               <ul className="flex flex-col gap-2">
                 {requests.map((x) => (
                   <li key={idOf(x)}>
-                    <button type="button" onClick={() => setPicked(idOf(x))} aria-current={picked === idOf(x) ? "true" : undefined}
+                    <button type="button" onClick={() => pick(idOf(x))} aria-current={picked === idOf(x) ? "true" : undefined}
                       className={`w-full rounded-xl border px-3 py-2.5 text-left transition ${picked === idOf(x) ? "border-ttfc-pink/60 bg-ttfc-contrast/10" : x.status === "open" ? "border-red-400/50 hover:bg-ttfc-contrast/5" : "border-ttfc-line hover:bg-ttfc-contrast/5"}`}>
                       <span className="flex items-center gap-2">
                         <b className="truncate text-sm">{x.categoryLabel || x.category}</b>

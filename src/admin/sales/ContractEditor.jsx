@@ -89,6 +89,11 @@ export default function ContractEditor() {
   const [signer, setSigner] = useState("");
   const [confirm, setConfirm] = useState(null); // "cancel" | "delete"
   const fileRef = useRef(null);
+  // Leaving a new contract still saves it as a draft, but must not pull the person back to it; and a Save
+  // pressed while the autosave is creating it joins that one create (two used to make two contracts).
+  const alive = useRef(true);
+  const creating = useRef(null);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   // Load the form once: the contract's own values, or a new draft with the catalogue's settings.
   useEffect(() => {
@@ -118,9 +123,17 @@ export default function ContractEditor() {
     if (!form.company.name.trim()) { if (!quiet) toast.error("Enter the company's name."); return "Enter the company's name."; }
     const body = bodyOf(form);
     if (isNew) {
-      const r = await adminFetch("/console/contracts", { method: "POST", body: { ...body, eventKey, eventName: current?.name || "", eventYear: current?.year || String(current?.startDate || "").slice(0, 4) } });
+      const first = !creating.current;
+      if (first) {
+        creating.current = adminFetch("/console/contracts", { method: "POST", body: { ...body, eventKey, eventName: current?.name || "", eventYear: current?.year || String(current?.startDate || "").slice(0, 4) } })
+          .catch((err) => { creating.current = null; throw err; });
+      }
+      const r = await creating.current;
+      // Joined a create already on its way: what's typed since goes on that same contract.
+      if (!first) await adminFetch(`/console/contracts/${r.contract.id}`, { method: "PATCH", body });
       setBase(value);
-      navigate(`/admin/contracts/${r.contract.id}`, { replace: true });
+      if (alive.current) navigate(`/admin/contracts/${r.contract.id}`, { replace: true });
+      else if (first) toast.success("Contract saved as a draft");
       return true;
     }
     const r = await adminFetch(`/console/contracts/${contract.id}`, { method: "PATCH", body });
@@ -168,7 +181,8 @@ export default function ContractEditor() {
   // Live totals (the server works out the same on save).
   let subtotal = 0, list = 0, taxable = 0;
   const lineInfo = form.lines.map((l) => {
-    const unit = toCents(l.unitPrice) ?? 0, qty = Number(l.qty) || 0;
+    // An empty price is the catalogue price (what the server saves), not $0.
+    const unit = String(l.unitPrice ?? "").trim() === "" ? l.listPrice : toCents(l.unitPrice) ?? 0, qty = Number(l.qty) || 0;
     subtotal += unit * qty; list += l.listPrice * qty; if (l.taxable !== false) taxable += unit * qty;
     const pct = l.listPrice > 0 ? Math.round(((l.listPrice - unit) / l.listPrice) * 1000) / 10 : 0;
     return { amount: unit * qty, pct };
@@ -238,7 +252,7 @@ export default function ContractEditor() {
                     {l.kind === "package" && <span className="block text-xs text-ttfc-muted">{(l.items || []).map((it) => `${it.qty} × ${it.name}`).join(", ")}</span>}
                     {editable && left(l.offeringId) != null && <span className="block text-[11px] text-ttfc-muted">{left(l.offeringId)} left to sell</span>}</td>
                   <td><Input inputMode="numeric" aria-label={`${l.name} quantity`} value={l.qty} disabled={!editable} onChange={(e) => setLine(i, "qty", e.target.value)} /></td>
-                  <td><Input inputMode="decimal" aria-label={`${l.name} unit price`} value={l.unitPrice} disabled={!editable} onChange={(e) => setLine(i, "unitPrice", e.target.value)} />
+                  <td><Input inputMode="decimal" aria-label={`${l.name} unit price`} value={l.unitPrice} placeholder={dollars(l.listPrice)} disabled={!editable} onChange={(e) => setLine(i, "unitPrice", e.target.value)} />
                     {lineInfo[i].pct > 0 && <span className={`block text-[11px] ${lineInfo[i].pct > (settings?.maxDiscountPct ?? 10) ? "font-semibold text-[#92400E]" : "text-ttfc-muted"}`}>{lineInfo[i].pct}% off</span>}</td>
                   <td className="text-right tabular-nums text-ttfc-muted">{money(l.listPrice)}</td>
                   <td className="text-right font-semibold tabular-nums">{money(lineInfo[i].amount)}</td>

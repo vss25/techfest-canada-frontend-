@@ -39,11 +39,18 @@ test("the form: a new draft avoids the quiet hours; the checks; the body; editin
   const ok = { ...d, title: "Closing remarks", body: "Join us at Centre Stage at 5 PM.", linkUrl: QUICK_LINKS[2].value };
   assert.deepEqual(checkDraft(ok, NOW), {});
   assert.match(checkDraft({ ...ok, sendAt: "2026-10-27T23:00" }, NOW).sendAt, /quiet hours \(10:00 PM to 8:00 AM, Toronto time\)/);
-  assert.deepEqual(checkDraft({ ...ok, sendAt: "2026-10-27T23:00", notify: false }, NOW), {}); // no notification: no quiet hours
-  assert.match(checkDraft({ ...ok, sendAt: "2026-10-27T14:00" }, NOW).sendAt, /at least a minute from now/);
+  // The server's rules: quiet hours for a feed post or the banner alone too, and 2 minutes ahead.
+  assert.match(checkDraft({ ...ok, sendAt: "2026-10-27T23:00", notify: false }, NOW).sendAt, /quiet hours/);
+  assert.match(checkDraft({ ...ok, sendAt: "2026-10-27T14:00" }, NOW).sendAt, /at least 2 minutes from now/);
+  assert.ok(checkDraft({ ...ok, sendAt: "2026-10-27T16:00" }, T("2026-10-27T15:58:30-04:00")).sendAt);
+  assert.deepEqual(checkDraft({ ...ok, sendAt: "2026-10-27T16:00" }, T("2026-10-27T15:58:00-04:00")), {});
+  // A title is needed only with the notification.
+  assert.deepEqual(checkDraft({ ...ok, title: " ", notify: false }, NOW), {});
+  assert.ok(checkDraft({ ...ok, title: " " }, NOW).title);
   assert.equal(checkDraft({ ...ok, sendAt: "" }, NOW).sendAt, "Pick a date and time.");
-  assert.deepEqual(Object.keys(checkDraft({ ...ok, title: " ", body: "", linkUrl: "javascript:alert(1)", feedPost: false, notify: false }, NOW)), ["title", "body", "linkUrl", "channels"]);
-  assert.ok(checkDraft({ ...ok, body: "x".repeat(1001) }, NOW).body);
+  assert.deepEqual(Object.keys(checkDraft({ ...ok, title: " ", body: "", linkUrl: "javascript:alert(1)", feedPost: false, notify: false }, NOW)), ["body", "linkUrl", "channels"]);
+  assert.ok(checkDraft({ ...ok, body: "x".repeat(501) }, NOW).body);
+  assert.equal(checkDraft({ ...ok, body: "x".repeat(500) }, NOW).body, undefined);
   assert.equal(linkOk("https://www.thetechfestival.com/rate"), true);
   assert.equal(linkOk("ttfc://tab/feed"), true);
   assert.equal(linkOk("http://x.com"), false);

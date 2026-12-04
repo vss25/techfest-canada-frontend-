@@ -227,6 +227,13 @@ export default function AppInvite() {
   const [skipUsing, setSkipUsing] = useState(true);
   const [kickedAt, setKickedAt] = useState(0);
   const [lastJob, setLastJob] = useState(null);
+  // "Just started" only lasts two minutes: if the job never shows as finished after our click (it was refused, or
+  // this computer's clock is ahead of the server's), the page stops asking every 3 seconds.
+  useEffect(() => {
+    if (!kickedAt) return undefined;
+    const t = setTimeout(() => setKickedAt(0), 120000);
+    return () => clearTimeout(t);
+  }, [kickedAt]);
   const polling = !!lastJob?.running || (kickedAt > 0 && !(lastJob?.finishedAt && new Date(lastJob.finishedAt).getTime() >= kickedAt));
   const recipients = useApi(`${BASE}/recipients?skipUsing=${skipUsing ? 1 : 0}`, { interval: polling ? 3000 : undefined });
   const template = useApi(`${BASE}/template`);

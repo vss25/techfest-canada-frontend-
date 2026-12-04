@@ -369,12 +369,15 @@ export default function GlobalSearch({ onNavigated }) {
   const navigate = useNavigate();
   const { isVolunteer } = useAdmin();
   const [open, setOpen] = useState(null); // null = closed, else { initial }
+  const anchor = useRef(null);
 
   useEffect(() => {
     const onKey = (e) => {
       if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== "k") return;
       // Rich-text editors keep ⌘K for their own link button.
       if (e.target?.closest?.('[contenteditable="true"], .ql-editor')) return;
+      // The phone bar and the desktop bar each hold a search; only the one on screen answers (it opened two).
+      if (anchor.current && anchor.current.offsetParent === null) return;
       e.preventDefault();
       setOpen((o) => (o ? null : { initial: "" }));
     };
@@ -384,6 +387,7 @@ export default function GlobalSearch({ onNavigated }) {
 
   return (
     <>
+      <span ref={anchor} aria-hidden="true" />
       <SearchTrigger onOpen={(initial) => setOpen({ initial })} volunteer={isVolunteer} />
       {open && (
         <Palette

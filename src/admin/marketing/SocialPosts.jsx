@@ -12,6 +12,7 @@ import {
   Badge, Banner, Button, Card, ConfirmDialog, EmptyState, ErrorState, Field, Input, LoadingState, PageHeader, Select, Tabs, Textarea,
 } from "../ui";
 import { CHANNELS, STATUS, TIMEZONES, isoToZoned, lengthFor, textFor, whenLabel, zonedToIso } from "./socialShared";
+import { torontoDay } from "./calendarShared";
 import TemplatePost from "./TemplatePost";
 
 /* =========================================================
@@ -104,7 +105,7 @@ function WriteAbout({ onWritten, eventName, disabled }) {
 function Composer({ id, settings, onSaved, onDeleted }) {
   const toast = useToast();
   const navigate = useNavigate();
-  const { isManagement } = useAdmin();
+  const { isManagement, me } = useAdmin();
   const { current } = useAdminEvent();
   const [params] = useSearchParams();
   const isNew = id === "new";
@@ -121,6 +122,9 @@ function Composer({ id, settings, onSaved, onDeleted }) {
   const [reviewNote, setReviewNote] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const fileRef = useRef(null);
+  const creating = useRef(null);   // the one request that creates a new post
+  const gone = useRef(false);      // the composer was left
+  useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
 
   useEffect(() => {
     if (form) return;
@@ -146,9 +150,12 @@ function Composer({ id, settings, onSaved, onDeleted }) {
 
   const save = async ({ quiet = false } = {}) => {
     if (isNew) {
-      const r = await adminFetch("/console/social/posts", { method: "POST", body: form });
+      // One create, however many saves ask for it: the autosave and the Save button can overlap, and made two posts.
+      if (!creating.current) creating.current = adminFetch("/console/social/posts", { method: "POST", body: form }).catch((err) => { creating.current = null; throw err; });
+      const r = await creating.current;
       setBase(value); onSaved?.(r.post);
-      navigate(`/admin/social?id=${r.post.id}`, { replace: true });
+      // Leaving a new post saves it (autosave); that save must not pull them back into the composer.
+      if (!gone.current) navigate(`/admin/social?id=${r.post.id}`, { replace: true });
       return true;
     }
     const r = await adminFetch(`/console/social/posts/${id}`, { method: "PATCH", body: form });
@@ -231,6 +238,8 @@ function Composer({ id, settings, onSaved, onDeleted }) {
   const problems = [!form.text.trim() && "Write the post.", ...CHANNELS.filter((c) => over(c.key)).map((c) => `Shorten the ${c.label} text, or switch ${c.label} off.`)].filter(Boolean);
   const editable = status !== "posted" && status !== "late";
   const anyPosted = CHANNELS.some((c) => posted[c.key]?.at);
+  // The server lets whoever wrote it, or management, delete it.
+  const canDelete = isManagement || (!!me?.id && String(post?.createdById || "") === String(me.id));
 
   // Preview
   const pv = preview;
@@ -368,9 +377,10 @@ function Composer({ id, settings, onSaved, onDeleted }) {
                     </div>
                   </>
                 ) : <p className="text-[13px] text-[#6B6688]">Sent for approval. A manager approves it in Social posts.</p>
-              ) : ["approved", "scheduled", "missed", "posted", "late"].includes(status) || post.review?.state === "approved" ? (
+              ) : post.review?.state === "approved" || ["posted", "late"].includes(status) ? (
+                // "Missed" alone isn't approved: a draft past its time still has to be submitted (below).
                 <>
-                  <b className="text-[13px]">Approved by {post.review?.by}. Post it from the TTFC accounts:</b>
+                  <b className="text-[13px]">Approved{post.review?.by ? ` by ${post.review.by}` : ""}. Post it from the TTFC accounts:</b>
                   {CHANNELS.filter((c) => form.channels[c.key]).map((c) => {
                     const done = posted[c.key]?.at;
                     return (
@@ -405,7 +415,7 @@ function Composer({ id, settings, onSaved, onDeleted }) {
           )}
 
           <div className="flex flex-wrap items-center gap-2 border-t border-[#F0EEF6] px-3 py-2">
-            {!isNew && !anyPosted && <Button size="sm" variant="ghost" icon={Trash2} onClick={() => setConfirmDelete(true)}>Delete</Button>}
+            {!isNew && !anyPosted && canDelete && <Button size="sm" variant="ghost" icon={Trash2} onClick={() => setConfirmDelete(true)}>Delete</Button>}
             <span className="ml-auto text-xs text-[#6B6688]">{form.scheduledAt ? `Goes out ${whenLabel(form.scheduledAt, form.timezone)}` : "No time set"}</span>
             {!isNew && <AutosaveNote auto={auto} />}
             {editable && <Button variant="primary" loading={saving} disabled={!dirty && !isNew} onClick={saveNow}>{isNew ? "Save post" : "Save"}</Button>}
@@ -450,27 +460,31 @@ function Composer({ id, settings, onSaved, onDeleted }) {
 function WeekStrip({ posts }) {
   const navigate = useNavigate();
   const [offset, setOffset] = useState(0);
-  const start = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + offset * 7); return d; }, [offset]);
-  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return d; });
-  const todayKey = new Date().toDateString();
+  // Days are Toronto days, like the month calendar and the server's range (not the browser's). A day is held as
+  // noon UTC of its date, so adding days and naming them never slips with anyone's clock.
+  const todayKey = torontoDay();
+  const start = useMemo(() => { const d = new Date(`${todayKey}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + offset * 7); return d; }, [todayKey, offset]);
+  const days = Array.from({ length: 7 }, (_, i) => new Date(start.getTime() + i * 86400000));
+  const keyOf = (d) => d.toISOString().slice(0, 10);
   return (
     <Card className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-baseline gap-2.5">
-        <h2 className="text-base font-bold">Schedule · week of {start.toLocaleDateString("en-CA", { month: "short", day: "numeric" })}</h2>
-        <span className="text-xs text-[#6B6688]">Click a post to open it</span>
+        <h2 className="text-base font-bold">Schedule · week of {start.toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" })}</h2>
+        <span className="text-xs text-[#6B6688]">Toronto time · click a post to open it</span>
         <span className="ml-auto text-[13px] font-semibold text-[#D6308C]">
           <button type="button" onClick={() => setOffset((o) => o - 1)}>‹ Previous week</button> · <button type="button" onClick={() => setOffset((o) => o + 1)}>Next week ›</button>
         </span>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
         {days.map((d) => {
-          const list = posts.filter((p) => p.scheduledAt && new Date(p.scheduledAt).toDateString() === d.toDateString());
+          const key = keyOf(d);
+          const list = posts.filter((p) => p.scheduledAt && torontoDay(p.scheduledAt) === key);
           return (
-            <div key={d.toISOString()} className="flex min-h-[120px] flex-col gap-1.5 rounded-[10px] border border-[#F0EEF6] p-2" style={{ background: d.toDateString() === todayKey ? "#FFFBFD" : "#fff" }}>
-              <span className="text-xs font-semibold text-[#4A4566]">{d.toLocaleDateString("en-CA", { weekday: "short", day: "numeric" })}</span>
+            <div key={key} className="flex min-h-[120px] flex-col gap-1.5 rounded-[10px] border border-[#F0EEF6] p-2" style={{ background: key === todayKey ? "#FFFBFD" : "#fff" }}>
+              <span className="text-xs font-semibold text-[#4A4566]">{d.toLocaleDateString("en-CA", { weekday: "short", day: "numeric", timeZone: "UTC" })}</span>
               {list.map((p) => (
                 <button key={p.id} type="button" onClick={() => navigate(`/admin/social?id=${p.id}`)} className="rounded-md bg-[#F6F5FA] px-2 py-1.5 text-left text-[11px] leading-[15px] text-[#151035]" style={{ borderLeft: `3px solid ${STATUS[p.status]?.[0]}` }}>
-                  <b>{new Date(p.scheduledAt).toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit", timeZone: p.timezone })}</b><br />{p.title || p.text.slice(0, 40) || "Untitled"}
+                  <b>{new Date(p.scheduledAt).toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" })}</b><br />{p.title || p.text.slice(0, 40) || "Untitled"}
                 </button>
               ))}
             </div>
@@ -583,6 +597,7 @@ export default function SocialPosts() {
                   <p className="line-clamp-3 text-xs leading-[18px] text-[#4A4566]">{p.text || "Nothing written yet"}</p>
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#6B6688]">
                     {CHANNELS.filter((c) => p.channels?.[c.key]).map((c) => <span key={c.key} className="rounded bg-[#F1F0F5] px-1.5 py-0.5 font-semibold">{c.label}{p.posted?.[c.key]?.at ? " ✓" : ""}</span>)}
+                    {p.eventName && <span className="truncate">{p.eventName}</span>}
                     <span className="ml-auto">{p.scheduledAt ? whenLabel(p.scheduledAt, p.timezone) : "No time set"}</span>
                   </div>
                 </button>

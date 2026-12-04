@@ -4,6 +4,7 @@ import {
   AlertTriangle, BellRing, CalendarCheck, CheckCircle2, Clock, Info, MailCheck, MailWarning, Search, Send, Users,
 } from "lucide-react";
 import { useApi } from "../hooks";
+import EventOnly from "../EventOnly";
 import { api } from "../api";
 import { useAdmin } from "../adminContext";
 import { useToast } from "../toastContext";
@@ -94,12 +95,14 @@ function SendAllDialog({ toSend, notDue, cooldownHours, onClose, onStarted }) {
   );
 }
 
-export default function RsvpReminders() {
+function RsvpRemindersForEvent() {
   const { isManagement } = useAdmin();
   const toast = useToast();
-  const [kickedAt, setKickedAt] = useState(0);
+  // True from the moment this page starts a send until the server's next answer about it. (It used to compare the
+  // browser's clock with the server's finish time, so a fast clock kept the page asking every 3 seconds for good.)
+  const [kicked, setKicked] = useState(false);
   const [lastJob, setLastJob] = useState(null);
-  const polling = !!lastJob?.running || (kickedAt > 0 && !(lastJob?.finishedAt && new Date(lastJob.finishedAt).getTime() >= kickedAt));
+  const polling = !!lastJob?.running || kicked;
   const list = useApi(BASE, { interval: polling ? 3000 : undefined });
   const preview = useApi(`${BASE}/preview-sample`);
   const [q, setQ] = useState("");
@@ -112,7 +115,7 @@ export default function RsvpReminders() {
   const cooldownHours = data?.cooldownHours || 20;
   const job = data?.job;
   const running = !!job?.running;
-  if (job !== lastJob) setLastJob(job);
+  if (job !== lastJob) { setLastJob(job); if (kicked && job && !job.running) setKicked(false); }
 
   const rows = useMemo(() => data?.rows || [], [data]);
   const needle = q.trim().toLowerCase();
@@ -269,8 +272,13 @@ export default function RsvpReminders() {
 
       {confirmOpen && (
         <SendAllDialog toSend={counts.due} notDue={counts.notRsvpd - counts.due} cooldownHours={cooldownHours}
-          onClose={() => setConfirmOpen(false)} onStarted={() => { setKickedAt(Date.now()); list.reload(); }} />
+          onClose={() => setConfirmOpen(false)} onStarted={() => { setKicked(true); list.reload(); }} />
       )}
     </>
   );
+}
+
+/* The backend's list and sends are the 2026 main event's only, so with another event chosen the page says so. */
+export default function RsvpReminders() {
+  return <EventOnly title="RSVP reminders" eyebrow="RSVPs &amp; meals" what="RSVP reminders" because="RSVP reminders go to The Tech Festival Canada 2026's pass holders who haven't RSVP'd. Other events don't have them yet."><RsvpRemindersForEvent /></EventOnly>;
 }

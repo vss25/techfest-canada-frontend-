@@ -138,6 +138,13 @@ async function saveRsvp({ personId, body, toast, onSaved, setError, setSaving })
     if (r.warning) toast.info(r.warning);
     onSaved();
   } catch (err) {
+    // Someone else changed it since this form opened: the form still holds the old version, so every further
+    // Save would be refused too. Close it and load the latest; they can open it again from there.
+    if (err?.status === 409 && err?.code === "changed") {
+      toast.error("Someone else changed this RSVP while you were editing. Here's the latest: open it again to make your change.");
+      onSaved();
+      return;
+    }
     setError(err?.message || "Couldn't save the RSVP");
   } finally { setSaving(false); }
 }

@@ -35,6 +35,8 @@ function TaskFields({ form, setForm, data, events, autoFocus }) {
       <Field label="Who will do it?">
         {(id) => (
           <Select id={id} value={form.ownerId} onChange={set("ownerId")}>
+            {/* A flag raised with no owner stays ownerless until someone is picked on purpose. */}
+            {form.ownerId === "" && <option value="">Nobody yet</option>}
             {(data?.people || []).map((p) => <option key={p.id} value={p.id}>{p.id === data.me ? `Me (${p.name})` : p.name}</option>)}
           </Select>
         )}
@@ -126,7 +128,7 @@ function ResolveModal({ item, onClose, onSaved }) {
 
 function EditModal({ item, data, events, onClose, onSaved, onDeleted }) {
   const toast = useToast();
-  const [form, setForm] = useState({ title: item.title, ownerId: item.ownerId || data.me, dueDate: item.dueDate, about: item.about, area: item.area, eventKey: item.eventKey, notes: item.notes });
+  const [form, setForm] = useState({ title: item.title, ownerId: item.ownerId || "", dueDate: item.dueDate, about: item.about, area: item.area, eventKey: item.eventKey, notes: item.notes });
   const [busy, setBusy] = useState(false);
   const save = async () => {
     setBusy(true);

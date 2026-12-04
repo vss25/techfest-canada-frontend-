@@ -20,7 +20,7 @@ export default function PastParticipants() {
   const toast = useToast();
   const { current: ev } = useAdminEvent();
   const eventKey = ev?.eventKey?.current || ev?.eventKey || "";
-  const { data, error, loading, reload, setData } = useApi(eventKey ? `/console/sales-event/past?event=${eventKey}` : null);
+  const { data, error, reload, setData } = useApi(eventKey ? `/console/sales-event/past?event=${eventKey}` : null);
   const [q, setQ] = useState("");
   const [role, setRole] = useState("");
   const [show, setShow] = useState("todo");
@@ -61,7 +61,7 @@ export default function PastParticipants() {
         title="Past participants"
         description={`People and organisations who took part in an earlier event and aren't part of ${ev.name} yet. Nothing here has been sold for ${ev.name}: this is who to invite back.`}
       />
-      {loading && !data ? <LoadingState /> : error && !data ? <ErrorState error={error} onRetry={reload} /> : (
+      {error && !data ? <ErrorState error={error} onRetry={reload} /> : !data ? <LoadingState /> : (
         <>
           {!data.partnersLoaded && <Banner tone="warn" className="mb-4" title="Past partners couldn't be loaded just now">People are listed below. Refresh in a minute to see partner organisations too.</Banner>}
           {c.total > 0 && (

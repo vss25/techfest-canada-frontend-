@@ -47,8 +47,9 @@ function AddStaff({ onAdded }) {
       if (volunteer) {
         toast.success(r.created ? `${r.email} can now look people up here and use the app's staff sign-in as a volunteer` : `${r.email} is now a volunteer`);
       } else {
-        const lvl = f.staffRole === "management" ? "management" : "staff";
-        toast.success(r.created ? `${r.email} can now sign in (${lvl} access)` : `${r.email} now has ${lvl} access`);
+        // Someone who was already staff keeps their level (the server's answer says which); only their password changes.
+        const lvl = (r.staffRole || f.staffRole) === "management" ? "management" : "staff";
+        toast.success(r.created ? `${r.email} can now sign in (${lvl} access)` : f.password ? `${r.email}: password updated (${lvl} access)` : `${r.email} has ${lvl} access`);
       }
       setF(blank);
       onAdded();
@@ -63,7 +64,7 @@ function AddStaff({ onAdded }) {
       <div>
         <h2 className="flex items-center gap-2 text-base font-semibold"><UserPlus className="h-4 w-4 text-ttfc-pink" aria-hidden="true" /> Add staff or a volunteer</h2>
         <p className="mt-1 text-xs leading-relaxed text-ttfc-muted">
-          New people need a password (8+ characters) — share it with them privately. If the email already has an account, they're promoted and the password is optional. To reset a staff member's password, add them again with a new one.
+          New people need a password (8+ characters) — share it with them privately. If the email already has an account, they're promoted and the password is optional. To reset a staff member's password, add them again with a new one: their access level stays as it is (change it in the list below).
         </p>
       </div>
       <fieldset>

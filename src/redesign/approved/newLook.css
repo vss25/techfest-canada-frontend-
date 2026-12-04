@@ -1255,6 +1255,8 @@ html[lang^="fr"] .ap-root .nl-top-group { display: none; }
 .ap-root .nl-top-who { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 10px; margin-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); min-width: 0; }
 .ap-root .nl-top-who b { color: #FFFFFF; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ap-root .nl-top-who small { overflow: hidden; text-overflow: ellipsis; }
+/* A long name or email never widens the menu past the screen. */
+.ap-root .nl-top-menu.nl-top-menu-r { max-width: min(300px, calc(100vw - 24px)); box-sizing: border-box; }
 .ap-root .nl-top-menu a.nl-top-out { margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.12); border-radius: 0 0 9px 9px; color: #CFC9E6; }
 .ap-root .nl-top-menu a.nl-top-in-link { font-weight: 700; color: #FFFFFF; }
 

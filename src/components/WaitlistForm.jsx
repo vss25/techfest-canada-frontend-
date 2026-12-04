@@ -99,6 +99,7 @@ export default function WaitlistForm({ copy, source }) {
   const [done, setDone] = useState("");
   const refs = { name: useRef(null), company: useRef(null), email: useRef(null), phone: useRef(null) };
   const thanksRef = useRef(null);
+  const touched = useRef(false);
 
   useEffect(() => { if (done) thanksRef.current?.focus(); }, [done]);
 
@@ -110,12 +111,19 @@ export default function WaitlistForm({ copy, source }) {
     if (!token) return undefined;
     import("../utils/api")
       .then(({ fetchMe }) => fetchMe())
-      .then((user) => { if (live && user) setValues((v) => fillEmpty(v, prefillFrom(user))); })
+      .then((me) => {
+        const user = me && (me.user || me);
+        // Not for staff accounts (a booth laptop signed in to the admin panel would put the staff member's own
+        // name and phone on a visitor's sign-up), and not once the visitor has started typing.
+        const staff = user && (user.isAdmin || user.isStaff || (user.role && !/^(user|attendee|member|guest)$/i.test(String(user.role))));
+        if (live && user && !staff && !touched.current) setValues((v) => fillEmpty(v, prefillFrom(user)));
+      })
       .catch(() => {});
     return () => { live = false; };
   }, []);
 
   const set = (k) => (e) => {
+    touched.current = true;
     const v = e.target.value;
     setValues((x) => ({ ...x, [k]: v }));
     if (errors[k]) setErrors((x) => ({ ...x, [k]: "" }));

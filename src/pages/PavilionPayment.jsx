@@ -163,7 +163,8 @@ export default function PavilionPayment() {
     }
 
     try {
-      const token = localStorage.getItem("token");
+      let token = "";
+      try { token = localStorage.getItem("token") || ""; } catch { token = ""; } // storage blocked: pay as a guest
       const res = await fetch(`${API}/payments/create-checkout`, {
         method: "POST",
         headers: {

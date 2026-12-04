@@ -2,13 +2,14 @@ const API =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV
     ? "http://localhost:5000/api"
-    : "https://techfest-api.onrender.com/api");
+    : "https://techfest-canada-backend.onrender.com/api");
 export { API };
 
 // ================= GET CURRENT USER =================
 
 export async function fetchMe() {
-  const token = localStorage.getItem("token");
+  let token = "";
+  try { token = localStorage.getItem("token") || ""; } catch { token = ""; } // storage blocked: signed out
 
   if (!token) return null;
 

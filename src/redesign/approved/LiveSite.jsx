@@ -38,7 +38,7 @@ import {
   CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_FORM, PAGE_PATH, SCREEN_PATH, cityPath, countdownTo, dateRange, fieldsNear, fullDate, monthShort, pick, post, routeFor, sendForm, splitName, scrollToSection, eventPagePath,
   hideFloorPlan,
 } from "./liveShared";
-import { fetchTicketTypes, multiCheckout } from "../../lib/ticketsApi";
+import { fetchTicketTypes, multiCheckout, panelMoney } from "../../lib/ticketsApi";
 import VenueMap from "./VenueMap";
 
 // The Toronto 2026 post-show report (public/, the same file the backend emails: services/brochureDownloads.js "report2026").
@@ -410,7 +410,9 @@ class LiveSite extends ApprovedSite {
       v.attendeeForm = (
         <>
           <AttendeeForm key={names.join("|")} names={names} draft={this.attDraft} attempt={s.attTry || 0} onChange={(d) => { this.attDraft = d; }} />
-          <CouponBox eventKey={this.props.eventKey} lines={lines} value={this.coupon || ""} onChange={(code) => { this.coupon = code; }} />
+          <CouponBox eventKey={this.props.eventKey} lines={lines} value={this.coupon || ""} onChange={(code, total) => { this.coupon = code; const t = total == null ? null : total; if (t !== (this.state.cpnTotal ?? null)) this.setState({ cpnTotal: t });
+      // With a code applied the panel's total is the discounted one (before tax, like the rest of the panel).
+      if (this.state.cpnTotal != null && this.coupon) v.total = panelMoney(this.state.cpnTotal); }} />
         </>
       );
     }

@@ -12,7 +12,8 @@ import { money, quoteTickets } from "../../lib/ticketsApi";
    (routes/orders.js); a code that is wrong or used up is refused there with its own message.
 
    lines = [{ id, quantity }] (the tickets chosen); value = the code kept by the wrapper (LiveSite.jsx /
-   LivePhone.jsx), which sends it with the order. Styles: newLook.css (.nx-cpn*). Both layouts. */
+   LivePhone.jsx), which sends it with the order. onChange(code, totalCents | null): the total is given when the
+   quote priced the whole order, so the panel's own total can show it. Styles: newLook.css (.nx-cpn*). Both layouts. */
 
 const clean = (s) => String(s || "").trim().toUpperCase().slice(0, 40);
 
@@ -26,8 +27,8 @@ export default function CouponBox({ eventKey, lines = [], value = "", onChange }
   const check = async (raw) => {
     const code = clean(raw);
     const mine = ++turn.current;
-    if (!code) { setState({ kind: "" }); onChange(""); return; }
-    if (!eventKey || !lines.length) { setState({ kind: "" }); onChange(code); return; }
+    if (!code) { setState({ kind: "" }); onChange("", null); return; }
+    if (!eventKey || !lines.length) { setState({ kind: "" }); onChange(code, null); return; }
     setState({ kind: "busy" });
     try {
       const one = lines.length === 1;
@@ -36,14 +37,14 @@ export default function CouponBox({ eventKey, lines = [], value = "", onChange }
         one ? quoteTickets({ eventKey, ticketTypeId: lines[0].id, quantity: lines[0].quantity }) : null,
       ]);
       if (mine !== turn.current) return;
-      if (!withCode || withCode.announced === false) { setState({ kind: "down" }); onChange(code); return; }
-      if (withCode.promoInvalid || !withCode.promoApplied) { setState({ kind: "bad" }); onChange(""); return; }
+      if (!withCode || withCode.announced === false) { setState({ kind: "down" }); onChange(code, null); return; }
+      if (withCode.promoInvalid || !withCode.promoApplied) { setState({ kind: "bad" }); onChange("", null); return; }
       const saved = one && plain ? Math.max(0, Number(plain.totalCents) - Number(withCode.totalCents)) : null;
       setState({ kind: "ok", code, saved, total: one ? Number(withCode.totalCents) : null, currency: withCode.currency || "CAD" });
-      onChange(code);
+      onChange(code, one ? Number(withCode.totalCents) : null);
     } catch {
       // The quote could not be reached: keep the code, checkout decides.
-      if (mine === turn.current) { setState({ kind: "down" }); onChange(code); }
+      if (mine === turn.current) { setState({ kind: "down" }); onChange(code, null); }
     }
   };
 
@@ -54,14 +55,20 @@ export default function CouponBox({ eventKey, lines = [], value = "", onChange }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig]);
 
+  // Back on this step with a code already typed: check it again, so the saving shows.
+  useEffect(() => {
+    if (value) check(value);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const type = (e) => {
     const next = e.target.value;
     setText(next);
     turn.current++;
     setState({ kind: "" });
-    onChange(clean(next)); // sent with the order even if "Apply" is never pressed; the server refuses a bad one
+    onChange(clean(next), null); // sent with the order even if "Apply" is never pressed; the server refuses a bad one
   };
-  const remove = () => { turn.current++; setText(""); setState({ kind: "" }); onChange(""); };
+  const remove = () => { turn.current++; setText(""); setState({ kind: "" }); onChange("", null); };
 
   if (!open) {
     return <button type="button" className="nx-cpn-open" onClick={() => setOpen(true)}>Have a coupon code?</button>;

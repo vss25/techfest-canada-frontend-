@@ -7,7 +7,7 @@ import { speakerGrid, speakersSoon } from "./speakerGrid";
 import HeroBackgroundVideo from "../../components/HeroBackgroundVideo";
 import { HOME_HEIGHTS } from "../../lib/heroFrame";
 import { homeEyebrow } from "../../lib/homeLayout";
-import { multiCheckout } from "../../lib/ticketsApi";
+import { multiCheckout, panelMoney } from "../../lib/ticketsApi";
 import WhyComeBox, { WhyComeBody } from "../../components/WhyComeBox";
 import { openCallBooking } from "./bookCall";
 import WhyWheel from "./WhyWheel";
@@ -243,7 +243,9 @@ export default class LivePhone extends ApprovedPhone {
       v.attendeeForm = (
         <>
           <AttendeeForm key={names.join("|")} names={names} draft={this.attDraft} attempt={s.attTry || 0} onChange={(d) => { this.attDraft = d; }} />
-          <CouponBox eventKey={this.props.eventKey} lines={lines} value={this.coupon || ""} onChange={(code) => { this.coupon = code; }} />
+          <CouponBox eventKey={this.props.eventKey} lines={lines} value={this.coupon || ""} onChange={(code, total) => { this.coupon = code; const t = total == null ? null : total; if (t !== (this.state.cpnTotal ?? null)) this.setState({ cpnTotal: t });
+      // With a code applied the panel's total is the discounted one (before tax, like the rest of the panel).
+      if (this.state.cpnTotal != null && this.coupon) v.total = panelMoney(this.state.cpnTotal); }} />
         </>
       );
     }

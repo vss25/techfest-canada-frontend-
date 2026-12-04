@@ -163,7 +163,8 @@ function SurveyForEvent() {
       const body = formToConfig(form);
       const r = await surveyApi.save(body);
       main.setData((d) => ({ ...(d || {}), config: r?.config || body }));
-      setDraft(null);
+      // What was typed while the save was on its way stays as unsaved changes.
+      setDraft((d) => (d === form ? null : d));
       toast.success("Saved. /survey and the apps show the changes within about a minute");
       main.reload();
     } catch (e) { toast.error(e); } finally { setSaving(false); }
@@ -754,7 +755,7 @@ function SettingsForm({ form, update, readOnly, problems, notifiedAt, progress }
               {(id) => <Input id={id} type="datetime-local" value={form.closesAt} onChange={(e) => update({ closesAt: e.target.value })} disabled={readOnly} />}
             </Field>
           </div>
-          <Field label="Title" hint="The page's heading.">
+          <Field label="Title" hint="The page's heading." error={err("title")}>
             {(id) => <Input id={id} value={form.title} maxLength={LIMITS.title} placeholder={SURVEY_DEFAULTS.title} onChange={(e) => update({ title: e.target.value })} disabled={readOnly} />}
           </Field>
           <Field label="Introduction" hint="Under the title.">
@@ -769,10 +770,10 @@ function SettingsForm({ form, update, readOnly, problems, notifiedAt, progress }
       <Card>
         <SectionTitle hint="The in-app notification and push, and the card on the apps' Home.">App notification</SectionTitle>
         <div className="flex flex-col gap-5">
-          <Field label="Notification title">
+          <Field label="Notification title" error={err("notifyTitle")}>
             {(id) => <Input id={id} value={form.notifyTitle} maxLength={LIMITS.notifyTitle} placeholder={SURVEY_DEFAULTS.notifyTitle} onChange={(e) => update({ notifyTitle: e.target.value })} disabled={readOnly} />}
           </Field>
-          <Field label="Notification text">
+          <Field label="Notification text" error={err("notifyBody")}>
             {(id) => <Textarea id={id} rows={3} value={form.notifyBody} maxLength={LIMITS.notifyBody} placeholder={SURVEY_DEFAULTS.notifyBody} onChange={(e) => update({ notifyBody: e.target.value })} disabled={readOnly} />}
           </Field>
           <div className="rounded-2xl border border-ttfc-line bg-ttfc-panel2/60 p-3" aria-label="Notification preview">
@@ -852,7 +853,9 @@ function SendPanel({ config, progress, dirty, isManagement, onPreview, onSent, b
   const [lastEmail, setLastEmail] = useState(null);
   const email = useApi(surveyApi.emailPath(audience));
   const aud = AUDIENCES.find((a) => a.key === audience) || AUDIENCES[0];
-  const e = email.data;
+  // Only the answer for the audience chosen now counts: while another audience's count loads, the earlier one
+  // (useApi keeps it on screen) must not be what Send and its confirmation show.
+  const e = email.data && (email.data.audience ? email.data.audience === audience : !email.refreshing) ? email.data : undefined;
   const count = Number(e?.count) || 0;
   const sample = Array.isArray(e?.sample) ? e.sample.filter((x) => typeof x === "string" && x.trim()).slice(0, 8) : [];
   const notifyTitle = (config?.notifyTitle || "").trim() || SURVEY_DEFAULTS.notifyTitle;
@@ -904,7 +907,7 @@ function SendPanel({ config, progress, dirty, isManagement, onPreview, onSent, b
         </div>
 
         <div className="mt-4 rounded-2xl border border-ttfc-line p-4" aria-live="polite">
-          {email.loading && !e ? <p className="text-sm text-ttfc-muted">Counting…</p> : email.error && !e ? (
+          {(email.loading || email.refreshing) && !e ? <p className="text-sm text-ttfc-muted">Counting…</p> : email.error && !e ? (
             <p className="text-sm text-red-300">{email.error?.status === 404 ? "Not available yet: the server needs the latest backend update." : email.error.message}</p>
           ) : (
             <>
@@ -923,14 +926,14 @@ function SendPanel({ config, progress, dirty, isManagement, onPreview, onSent, b
         </div>
 
         {lastEmail && (
-          <Banner tone="good" icon={Mail} className="mt-4" title={`Emailed ${num(n(lastEmail.sent))} ${n(lastEmail.sent) === 1 ? "person" : "people"} (${lastEmail.label.toLowerCase()})`}>
-            {n(lastEmail.skipped) ? `${num(n(lastEmail.skipped))} skipped by the server (for example, people who already answered or unsubscribed). ` : ""}{when(lastEmail.at)}
+          <Banner tone={n(lastEmail.failed) ? "warn" : "good"} icon={Mail} className="mt-4" title={`Emailed ${num(n(lastEmail.sent))} ${n(lastEmail.sent) === 1 ? "person" : "people"} (${lastEmail.label.toLowerCase()})`}>
+            {n(lastEmail.failed) ? `${num(n(lastEmail.failed))} couldn't be sent: they weren't emailed. Send again to try them once more. ` : ""}{n(lastEmail.skipped) ? `${num(n(lastEmail.skipped))} skipped by the server (for example, people who already answered or unsubscribed). ` : ""}{when(lastEmail.at)}
           </Banner>
         )}
 
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-ttfc-line pt-4">
           <Button variant="primary" icon={Send} disabled={!!blocker || !count} onClick={() => setAsking("email")}>Email the survey</Button>
-          <span className="text-xs text-ttfc-dim">{blocker || (!count && e ? "Nobody to email for this choice." : `To ${num(count)} ${count === 1 ? "person" : "people"}; you confirm by typing SEND.`)}</span>
+          <span className="text-xs text-ttfc-dim">{blocker || (!e ? (email.error ? "The count couldn't be loaded." : "Counting…") : !count ? "Nobody to email for this choice." : `To ${num(count)} ${count === 1 ? "person" : "people"}; you confirm by typing SEND.`)}</span>
         </div>
 
         {(e?.html || e?.text) && (
@@ -958,8 +961,9 @@ function SendPanel({ config, progress, dirty, isManagement, onPreview, onSent, b
           description={`${aud.label}. Each gets the email shown on this page with their own link. It can't be undone.`}
           onConfirm={async () => {
             const r = await surveyApi.email(audience);
-            setLastEmail({ sent: r?.sent ?? 0, skipped: r?.skipped ?? 0, label: aud.label, at: new Date().toISOString() });
-            toast.success(`Survey emailed to ${num(n(r?.sent))}`);
+            setLastEmail({ sent: r?.sent ?? 0, skipped: r?.skipped ?? 0, failed: r?.failed ?? 0, label: aud.label, at: new Date().toISOString() });
+            if (n(r?.failed)) toast.error(`Survey emailed to ${num(n(r?.sent))}; ${num(n(r.failed))} couldn't be sent`);
+            else toast.success(`Survey emailed to ${num(n(r?.sent))}`);
             email.reload();
             onSent();
           }}>

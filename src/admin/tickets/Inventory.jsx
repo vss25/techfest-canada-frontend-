@@ -225,7 +225,10 @@ function EditPromo({ promo, passes, onClose, onSaved }) {
       toast.success(`${promo.code} updated`);
       const endsAt = out?.expiresAt ?? expiresAt;
       onSaved({ discount: out?.discount ?? d, tiers: out?.tiers ?? tiers, maxUses: out?.maxUses ?? limitValue(maxUses), expiresAt: endsAt,
-        expired: !!endsAt && new Date(endsAt).getTime() < Date.now() });
+        expired: !!endsAt && new Date(endsAt).getTime() < Date.now(),
+        // On / Off and "Waits for a manager" as the server left them: staff changing the terms can switch a code off.
+        ...(typeof out?.active === "boolean" ? { active: out.active } : {}), ...(typeof out?.waiting === "boolean" ? { waiting: out.waiting } : {}),
+        ...(out?.approval ? { approval: out.approval } : {}) });
       onClose();
     } catch (e2) { setErr(e2.message); toast.error(e2); } finally { setBusy(false); }
   };
@@ -289,7 +292,12 @@ export function PromoCodes({ passes, heading = true }) {
 
   const toggle = async (p) => {
     setData((xs) => (xs || []).map((x) => (x._id === p._id ? { ...x, active: !p.active } : x)));
-    try { await api.put(`/admin/promos/${p._id}`, { active: !p.active }); toast.success(`${p.code} ${p.active ? "turned off" : "turned on"}`); }
+    try {
+      const out = await api.put(`/admin/promos/${p._id}`, { active: !p.active });
+      // The card follows the server's answer (a manager switching a waiting code on also approves it).
+      if (typeof out?.active === "boolean") setData((xs) => (xs || []).map((x) => (x._id === p._id ? { ...x, active: out.active, waiting: !!out.waiting, canApprove: !!x.canApprove && !!out.waiting } : x)));
+      toast.success(`${p.code} ${p.active ? "turned off" : "turned on"}`);
+    }
     catch (e2) { toast.error(e2); reload(); }
   };
 

@@ -271,11 +271,11 @@ export default function TicketManager() {
     } catch (err) { toast.error(err); } finally { setBusy(""); }
   };
 
-  // Spreadsheet of every visible ticket with checkout answers (management only)
+  // Spreadsheet of the chosen event's visible tickets with checkout answers (management only)
   const exportCsv = async () => {
     setBusy("export");
     try {
-      const res = await fetch(`${ADMIN_API}/console/tickets/export`, { headers: { Authorization: `Bearer ${getToken()}` } });
+      const res = await fetch(`${ADMIN_API}/console/tickets/export${chosenKey ? `?eventKey=${encodeURIComponent(chosenKey)}` : ""}`, { headers: { Authorization: `Bearer ${getToken()}` } });
       if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error || `Export failed (${res.status})`);
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement("a");
@@ -289,7 +289,7 @@ export default function TicketManager() {
   // Who would get the "complete your profile" email, plus a sample of it. Nothing is sent here.
   const previewProfileAsk = async () => {
     setBusy("profile");
-    try { setProfileAsk(await api.post("/console/tickets/profile-request", { preview: true })); }
+    try { setProfileAsk(await api.post("/console/tickets/profile-request", { preview: true, ...(chosenKey ? { eventKey: chosenKey } : {}) })); }
     catch (err) { toast.error(err); } finally { setBusy(""); }
   };
 
@@ -319,7 +319,7 @@ export default function TicketManager() {
       />
 
       <Banner tone="info" icon={Info} className="mb-6" title="Removing a ticket here is safe">{SAFE_NOTE}</Banner>
-      <CompTicketDrawer open={compOpen} onClose={() => setCompOpen(false)} onCreated={reload} />
+      <CompTicketDrawer open={compOpen} onClose={() => setCompOpen(false)} onCreated={reload} eventKey={chosenKey} eventName={chosenEvent?.name || ""} />
 
       <Tabs tabs={tabs} value={show} onChange={changeTab} label="Which tickets" />
 

@@ -18,7 +18,7 @@ import { tidyCopy, useSpeakerWording } from "./passEmailHooks";
 import { listText, useLivePreview } from "./speakerEmailHooks";
 import { useInitialQuery } from "../search/deepLink";
 import { MediaMark } from "../people/MediaBadges";
-import { useAdminEvent, withEvent } from "../eventContext";
+import { adminEventKey, useAdminEvent, withEvent } from "../eventContext";
 
 /* =========================================================
    Admin → Tickets & attendees → Speaker passes
@@ -465,6 +465,10 @@ export default function SpeakerPasses() {
   // Nov 23 2026: the chosen event's speaker passes only.
   const { current: chosenEvent } = useAdminEvent();
   const { data, error, loading, reload, refreshing, setData } = useApi(withEvent(BASE, chosenEvent));
+  // Speaker Passes are made from the website's speaker list as TTFC 2026 passes: on another event creating them
+  // would add 2026 passes while this list stayed empty, so it isn't offered there.
+  const chosenKey = adminEventKey(chosenEvent);
+  const otherEvent = !!chosenKey && chosenKey !== "ttfc-2026-main";
   const initialQ = useInitialQuery(); // a speaker's pass from the global search (?q=<ticket ID>)
   const [q, setQ] = useState(initialQ);
   const [syncing, setSyncing] = useState(false);
@@ -518,7 +522,7 @@ export default function SpeakerPasses() {
   const sync = async () => {
     setSyncing(true);
     try {
-      const r = await api.post(`${BASE}/sync`);
+      const r = await api.post(`${BASE}/sync`, chosenKey ? { eventKey: chosenKey } : {});
       setSyncResult(r || {});
       toast.success(r?.created ? `Created ${plural(r.created, "Speaker Pass", "Speaker Passes")}` : "Every speaker already has a pass");
       reload();
@@ -562,7 +566,8 @@ export default function SpeakerPasses() {
             <Button icon={Eye} onClick={() => openPreview(null)} title="See the email speakers get, with sample details">Preview email</Button>
             <Button icon={PenLine} onClick={() => setTemplateOpen(true)} title="Change the subject, headline, message and who's cc'd">Edit email</Button>
             {isManagement && (
-              <Button icon={UserPlus} loading={syncing} onClick={sync} title="Give every speaker on the website a Speaker Pass. Speakers who already have one are left as they are. Nothing is emailed.">
+              <Button icon={UserPlus} loading={syncing} disabled={otherEvent} onClick={sync}
+                title={otherEvent ? "Speaker Passes are only made for TTFC 2026. Choose TTFC 2026 in the top bar." : "Give every speaker on the website a Speaker Pass. Speakers who already have one are left as they are. Nothing is emailed."}>
                 Create passes for all speakers
               </Button>
             )}
@@ -631,8 +636,10 @@ export default function SpeakerPasses() {
         <EmptyState
           icon={IdCard}
           title="No speaker passes yet"
-          body={isManagement ? "Click Create passes for all speakers." : "A manager can create them with Create passes for all speakers."}
-          action={isManagement && <Button variant="primary" icon={UserPlus} loading={syncing} onClick={sync}>Create passes for all speakers</Button>}
+          body={otherEvent
+            ? `Speaker Passes are only made for TTFC 2026, so there are none for ${chosenEvent?.name || "this event"}. Choose TTFC 2026 in the top bar to see or create them.`
+            : isManagement ? "Click Create passes for all speakers." : "A manager can create them with Create passes for all speakers."}
+          action={isManagement && !otherEvent && <Button variant="primary" icon={UserPlus} loading={syncing} onClick={sync}>Create passes for all speakers</Button>}
         />
       ) : !shown.length ? (
         <EmptyState icon={Search} title="No speakers match" body="Try a different name, company, email or ticket ID." />

@@ -105,7 +105,7 @@ export default function ScheduledBroadcasts() {
 
   const set = (patch) => { setD((x) => ({ ...x, ...patch })); setErrors((e) => { const n = { ...e }; for (const k of Object.keys(patch)) delete n[k]; delete n.channels; return n; }); };
   const at = parseToronto(d.sendAt);
-  const quietNow = d.notify && Number.isFinite(at) && inQuietHours(at, quiet);
+  const quietNow = Number.isFinite(at) && inQuietHours(at, quiet);
   const items = sortItems(list.data?.items);
 
   const save = async (e) => {
@@ -130,8 +130,10 @@ export default function ScheduledBroadcasts() {
   const act = async (item, kind) => {
     setBusyId(item.id);
     try {
-      await api.post(`${SCHEDULED_PATH}/${encodeURIComponent(item.id)}/${kind === "cancel" ? "cancel" : "send-now"}`);
-      toast.success(kind === "cancel" ? "Cancelled: nothing will be sent" : "Sending now");
+      const r = await api.post(`${SCHEDULED_PATH}/${encodeURIComponent(item.id)}/${kind === "cancel" ? "cancel" : "send-now"}`);
+      // "Send now" answers the item after the send: it can have failed.
+      if (kind !== "cancel" && r?.status === "failed") toast.error(r.error ? `It couldn't be sent: ${r.error}` : "It couldn't be sent. Nothing more will go out for this one.");
+      else toast.success(kind === "cancel" ? "Cancelled: nothing will be sent" : r?.status === "sent" ? "Sent" : "Sending now");
       if (d.id === item.id) setD(blankDraft(Date.now(), quiet));
       list.reload();
     } catch (err) {
@@ -142,7 +144,7 @@ export default function ScheduledBroadcasts() {
   return (
     <div className="space-y-6">
       <Banner tone="info" icon={Moon} title={`Quiet hours: ${quietLabel(quiet)}`}>
-        Phones aren't notified in the quiet hours, so notifications can't be scheduled then. A feed post or the Home banner alone can go at any time.
+        Nothing can be scheduled in the quiet hours: not a notification, a feed post or the Home banner.
       </Banner>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -160,7 +162,7 @@ export default function ScheduledBroadcasts() {
           <Field label="When (Toronto time)" error={errors.sendAt} hint={Number.isFinite(at) ? whenET(at) : "Pick a date and time"}>
             {(id) => <Input id={id} type="datetime-local" value={d.sendAt} onChange={(e) => set({ sendAt: e.target.value })} aria-invalid={errors.sendAt ? true : undefined} />}
           </Field>
-          {quietNow && !errors.sendAt && <p className="-mt-3 flex items-center gap-1.5 text-xs text-amber-200"><Moon className="h-3.5 w-3.5" aria-hidden="true" />That's in the quiet hours: pick another time, or turn the notification off.</p>}
+          {quietNow && !errors.sendAt && <p className="-mt-3 flex items-center gap-1.5 text-xs text-amber-200"><Moon className="h-3.5 w-3.5" aria-hidden="true" />That's in the quiet hours: pick another time.</p>}
           <Field label="Title" error={errors.title} hint={`${d.title.length}/${LIMITS.title}`}>
             {(id) => <Input id={id} value={d.title} maxLength={LIMITS.title} onChange={(e) => set({ title: e.target.value })} placeholder="Closing remarks at Centre Stage" />}
           </Field>

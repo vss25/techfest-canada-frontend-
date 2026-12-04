@@ -3,6 +3,7 @@ import { Info, Save } from "lucide-react";
 import { useApi } from "../hooks";
 import { api } from "../api";
 import { useToast } from "../toastContext";
+import { useAdmin } from "../adminContext";
 import { useAdminEvent } from "../eventContext";
 import {
   Badge, Banner, Button, Card, ErrorState, Field, Input, LoadingState,
@@ -136,6 +137,9 @@ export default function Events() {
 /* The per-event editor: visibility policy, grace days, pricing switch. */
 function EventEditor({ event, events, onSaved }) {
   const toast = useToast();
+  // Staff may change who sees the attendees; grace days, pricing and targets are management's (the server refuses
+  // a save that carries them), so staff's save sends the visibility alone.
+  const { isManagement } = useAdmin();
   const [mode, setMode] = useState(event.attendeeVisibility?.mode || "hidden");
   const [audience, setAudience] = useState(event.attendeeVisibility?.audience || "staff-only");
   const [sharedWith, setSharedWith] = useState(event.attendeeVisibility?.sharedWith || []);
@@ -151,17 +155,18 @@ function EventEditor({ event, events, onSaved }) {
     setSharedWith((list) => (on ? [...new Set([...list, key])] : list.filter((k) => k !== key)));
 
   const save = async () => {
-    const days = Number(graceDays);
-    if (!Number.isFinite(days) || days < 0) { toast.error("Grace days must be a number of 0 or more."); return; }
-    const target = (v) => (String(v).trim() === "" ? null : Number(v));
-    const targets = { delegates: target(targetDelegates), exhibitors: target(targetExhibitors) };
-    if (Object.values(targets).some((n) => n !== null && (!Number.isInteger(n) || n < 0))) { toast.error("Targets must be whole numbers, or empty for no target."); return; }
+    const body = { attendeeVisibility: { mode, audience, sharedWith } };
+    if (isManagement) {
+      const days = Number(graceDays);
+      if (!Number.isFinite(days) || days < 0) { toast.error("Grace days must be a number of 0 or more."); return; }
+      const target = (v) => (String(v).trim() === "" ? null : Number(v));
+      const targets = { delegates: target(targetDelegates), exhibitors: target(targetExhibitors) };
+      if (Object.values(targets).some((n) => n !== null && (!Number.isInteger(n) || n < 0))) { toast.error("Targets must be whole numbers, or empty for no target."); return; }
+      body.settings = { lifecycleGraceDays: days, pricingAnnounced, targets };
+    }
     setSaving(true);
     try {
-      await api.patch(`/admin/events/${encodeURIComponent(event.eventKey)}`, {
-        attendeeVisibility: { mode, audience, sharedWith },
-        settings: { lifecycleGraceDays: days, pricingAnnounced, targets },
-      });
+      await api.patch(`/admin/events/${encodeURIComponent(event.eventKey)}`, body);
       toast.success(`${eventName(event)} saved.`);
       onSaved();
     } catch (e) { toast.error(e); } finally { setSaving(false); }
@@ -212,16 +217,23 @@ function EventEditor({ event, events, onSaved }) {
         </div>
       )}
 
+      {!isManagement && (
+        <Banner tone="info" icon={Info} className="mt-5">
+          You can change who sees this event's attendees. Grace days, pricing and targets are set by a manager.
+        </Banner>
+      )}
+
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <Field label="“Just ended” grace days" hint="After the event ends, its full programme stays up (tickets off) for this many days before it becomes a past event.">
           {(id) => (
-            <Input id={id} type="number" min="0" step="1" value={graceDays} onChange={(e) => setGraceDays(e.target.value)} />
+            <Input id={id} type="number" min="0" step="1" value={graceDays} onChange={(e) => setGraceDays(e.target.value)} disabled={!isManagement} />
           )}
         </Field>
         <div className="flex items-end pb-1">
           <Switch
             checked={pricingAnnounced}
             onChange={setPricingAnnounced}
+            disabled={!isManagement}
             label="Pricing announced"
             description={pricingAnnounced
               ? "This event's prices can be shown and sold."
@@ -235,10 +247,10 @@ function EventEditor({ event, events, onSaved }) {
         <p className="mt-0.5 text-xs text-ttfc-dim">What you're aiming for. Private: the dashboard shows sold against these; the website never shows them. Leave empty for no target.</p>
         <div className="mt-2 grid gap-5 sm:grid-cols-2">
           <Field label="Delegates" hint="People with a ticket or pass for this event.">
-            {(id) => <Input id={id} type="number" min="0" step="1" value={targetDelegates} onChange={(e) => setTargetDelegates(e.target.value)} placeholder="e.g. 150" />}
+            {(id) => <Input id={id} type="number" min="0" step="1" value={targetDelegates} onChange={(e) => setTargetDelegates(e.target.value)} placeholder="e.g. 150" disabled={!isManagement} />}
           </Field>
           <Field label="Exhibitors" hint="Companies exhibiting at this event.">
-            {(id) => <Input id={id} type="number" min="0" step="1" value={targetExhibitors} onChange={(e) => setTargetExhibitors(e.target.value)} placeholder="e.g. 20" />}
+            {(id) => <Input id={id} type="number" min="0" step="1" value={targetExhibitors} onChange={(e) => setTargetExhibitors(e.target.value)} placeholder="e.g. 20" disabled={!isManagement} />}
           </Field>
         </div>
       </div>
@@ -258,7 +270,10 @@ function EventEditor({ event, events, onSaved }) {
 function VisibilityMatrix({ matrixApi, onChanged }) {
   const toast = useToast();
   const [toggling, setToggling] = useState("");
-  const { data, error, loading, reload } = matrixApi;
+  const { data, error, loading, reload, refreshing } = matrixApi;
+  // A save sends an event's whole shared list, built from what's on screen. Until the save is done and the grid
+  // has loaded again, a click on another cell would send a list without the share just made, so every cell waits.
+  const locked = !!toggling || refreshing;
 
   if (loading) return <LoadingState label="Loading the visibility matrix…" />;
   if (error && !data) return <ErrorState error={error} onRetry={reload} />;
@@ -269,6 +284,7 @@ function VisibilityMatrix({ matrixApi, onChanged }) {
     (byKey.get(a)?.sharedWith || []).includes(b) || (byKey.get(b)?.sharedWith || []).includes(a);
 
   const toggle = async (a, b) => {
+    if (locked) return;
     const busyKey = `${a}|${b}`;
     setToggling(busyKey);
     try {
@@ -336,12 +352,11 @@ function VisibilityMatrix({ matrixApi, onChanged }) {
                   );
                 }
                 const isShared = shared(r.eventKey, c.eventKey);
-                const busy = toggling === `${r.eventKey}|${c.eventKey}` || toggling === `${c.eventKey}|${r.eventKey}`;
                 return (
                   <td key={c.eventKey} className="text-center">
                     <button
                       type="button"
-                      disabled={busy}
+                      disabled={locked}
                       onClick={() => toggle(r.eventKey, c.eventKey)}
                       title={isShared
                         ? `Attendees of ${c.name || c.eventKey} can see attendees of ${r.name || r.eventKey}. Click to unshare.`

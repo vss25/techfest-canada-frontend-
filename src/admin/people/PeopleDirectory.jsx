@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowDown, ArrowUp, BellRing, CalendarCheck, CalendarX, ChevronLeft, ChevronRight, Contact, Crown, Download, ImagePlus, Info, Linkedin, Mail, Search, Store, Users,
@@ -107,7 +107,7 @@ function Count({ n, label, to }) {
 const Dot = () => <span className="text-ttfc-dim" aria-hidden="true"> · </span>;
 
 /* Who opened, clicked, posted and opened the RSVP form (backend services/engagement.js: people, not events). */
-function EngagementSummary({ c }) {
+function EngagementSummary({ c, link }) {
   if (typeof c?.attendingOpened !== "number") return null; // an older server: nothing to show yet
   const unnamed = c.unattributedPosts || 0;
   return (
@@ -116,21 +116,21 @@ function EngagementSummary({ c }) {
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-semibold"><Linkedin className="h-4 w-4 text-ttfc-pink" aria-hidden="true" /> I'm attending</p>
           <p className="mt-1 text-sm leading-relaxed">
-            <Count n={c.attendingSent} label="sent" to="?attending=yes" /><Dot />
-            <Count n={c.attendingOpened} label="opened" to="?attending=opened" /><Dot />
-            <Count n={c.attendingVisited} label="opened their page" to="?attending=visited" /><Dot />
-            <Count n={c.attendingPosted} label="posted on LinkedIn" to="?attending=posted" />
+            <Count n={c.attendingSent} label="sent" to={link("attending=yes")} /><Dot />
+            <Count n={c.attendingOpened} label="opened" to={link("attending=opened")} /><Dot />
+            <Count n={c.attendingVisited} label="opened their page" to={link("attending=visited")} /><Dot />
+            <Count n={c.attendingPosted} label="posted on LinkedIn" to={link("attending=posted")} />
             {unnamed > 0 && <span className="text-ttfc-muted"> (+{unnamed.toLocaleString()} from older links, names not known)</span>}
-            {c.attendingMaybe > 0 && <><Dot /><Count n={c.attendingMaybe} label="shared or opened LinkedIn (not confirmed)" to="?attending=maybe" /></>}
+            {c.attendingMaybe > 0 && <><Dot /><Count n={c.attendingMaybe} label="shared or opened LinkedIn (not confirmed)" to={link("attending=maybe")} /></>}
           </p>
         </div>
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-semibold"><Mail className="h-4 w-4 text-ttfc-pink" aria-hidden="true" /> RSVP</p>
           <p className="mt-1 text-sm leading-relaxed">
-            <Count n={c.rsvpEmailOpened} label="opened an RSVP email" to="?rsvpEmail=opened" /><Dot />
-            <Count n={c.rsvpFormOpened} label="opened the form" to="?rsvp=form" />
+            <Count n={c.rsvpEmailOpened} label="opened an RSVP email" to={link("rsvpEmail=opened")} /><Dot />
+            <Count n={c.rsvpFormOpened} label="opened the form" to={link("rsvp=form")} />
             {c.rsvpFormNotSent > 0 && <span className="text-ttfc-muted"> ({c.rsvpFormNotSent.toLocaleString()} didn't submit)</span>}<Dot />
-            <Count n={c.byRsvp?.attendee} label="submitted" to="?rsvp=attendee" />
+            <Count n={c.byRsvp?.attendee} label="submitted" to={link("rsvp=attendee")} />
           </p>
         </div>
       </div>
@@ -219,6 +219,19 @@ export default function PeopleDirectory() {
   const pages = Math.max(1, Math.ceil(total / PAGE));
   const c = data?.counts;
   const open = (id) => navigate(personPath(id));
+  // The tiles and counts open a filtered view; "Show everyone" (?all=1) has to stay on, or the link lands on
+  // the chosen event's list with numbers that no longer match the tile.
+  const keepAll = params.get("all") === "1";
+  const link = (s) => `?${[keepAll && "all=1", s].filter(Boolean).join("&")}`;
+  // A page past the end (the event or "Show everyone" changed while on page 3): go back to the first page
+  // instead of showing an empty list that reads as "nobody has a pass".
+  const pastEnd = !!data && page > 0 && !rows.length && total > 0;
+  useEffect(() => {
+    if (!pastEnd) return;
+    const p = new URLSearchParams(params);
+    p.delete("page");
+    setParams(p, { replace: true });
+  }, [pastEnd, params, setParams]);
 
   const exportCsv = async () => {
     setExporting(true);
@@ -271,19 +284,19 @@ export default function PeopleDirectory() {
       )}
       {c && (
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-          <StatTile label="People" value={c.total.toLocaleString()} icon={Users} tone="purple" to="?"
+          <StatTile label="People" value={c.total.toLocaleString()} icon={Users} tone="purple" to={link("")}
             hint={`${(c.total - (c.byStatus.none || 0)).toLocaleString()} with a pass`} />
           <StatTile label="Confirmed" value={confirmed.toLocaleString()} icon={CalendarCheck} tone="good"
             hint={`${(c.byRsvp.attendee || 0).toLocaleString()} by individual · ${(c.byRsvp.staff || 0).toLocaleString()} by staff`} />
-          <StatTile label="Unconfirmed" value={(c.byRsvp.none || 0).toLocaleString()} icon={CalendarX} tone="orange" to="?rsvp=none"
+          <StatTile label="Unconfirmed" value={(c.byRsvp.none || 0).toLocaleString()} icon={CalendarX} tone="orange" to={link("rsvp=none")}
             hint={`${(c.rsvpEmailSent || 0).toLocaleString()} sent an RSVP email`} />
-          <StatTile label="Speakers" value={(c.byType.speaker || 0).toLocaleString()} icon={Contact} tone="pink" to="?type=speaker" />
-          <StatTile label="Exhibitors" value={(c.exhibitors || 0).toLocaleString()} icon={Store} tone="neutral" to="?exhibitor=yes"
+          <StatTile label="Speakers" value={(c.byType.speaker || 0).toLocaleString()} icon={Contact} tone="pink" to={link("type=speaker")} />
+          <StatTile label="Exhibitors" value={(c.exhibitors || 0).toLocaleString()} icon={Store} tone="neutral" to={link("exhibitor=yes")}
             hint="Exhibitor pass holders and anyone staff marked" />
-          <StatTile label="VIPs" value={(c.vips || 0).toLocaleString()} icon={Crown} tone="orange" to="?vip=yes" />
+          <StatTile label="VIPs" value={(c.vips || 0).toLocaleString()} icon={Crown} tone="orange" to={link("vip=yes")} />
         </div>
       )}
-      <EngagementSummary c={c} />
+      <EngagementSummary c={c} link={link} />
 
       {data?.stripe && data.stripe !== "ok" && (
         <Banner tone="info" icon={Info} className="mb-4">
@@ -324,7 +337,7 @@ export default function PeopleDirectory() {
         </div>
       </div>
 
-      {loading ? <LoadingState label="Loading people…" /> : error && !data ? <ErrorState error={error} onRetry={reload} /> : !rows.length ? (
+      {loading || pastEnd ? <LoadingState label="Loading people…" /> : error && !data ? <ErrorState error={error} onRetry={reload} /> : !rows.length ? (
         <EmptyState icon={Users} title={filtered ? "No one matches" : everyone ? "No one yet" : `No one has a pass for ${chosenEvent.name} yet`}
           body={filtered ? "Try a different search or filter." : everyone ? undefined : "People appear here as tickets are sold or passes are given for this event. Use Show everyone to see people from every event."} />
       ) : (

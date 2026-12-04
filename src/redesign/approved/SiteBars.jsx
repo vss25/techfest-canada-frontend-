@@ -13,34 +13,58 @@ const act = (fn) => (e) => { if (e && e.preventDefault) e.preventDefault(); if (
 /* Who is signed in (Dec 3 2026, the owner: "The top bar on mobile will get busy when I have sign in functionality
    available... I like the current header as such"). Nothing is added to the bar: once a person is signed in, the
    phone's "More" becomes a circle with their initials, in the same slot, and the menu it opens starts with their
-   account. On a computer the board's own signed-in item (the circle and "My TTFC") sits beside More.
+   account. A computer does the same (see the More menu in TopBar).
    The token is the website's own (localStorage "token"); the name comes from the account API, asked for only when
    there is a token. null = signed out. */
+/* Initials for the circle: the first letter of the first and last word of the name (whole characters, so an
+   accented or non-Latin letter or an emoji is never cut in half; a word's leading punctuation is passed over),
+   else the first letter of the email. */
+const firstChar = (w) => { const chars = Array.from(String(w || "")); return chars.find((c) => /[\p{L}\p{N}]/u.test(c)) || chars[0] || ""; };
 const initialsOf = (u) => {
   const words = String((u && u.name) || "").trim().split(/\s+/).filter(Boolean);
-  if (words.length) return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
-  return String((u && u.email) || "").trim().charAt(0).toUpperCase();
+  if (words.length) return (firstChar(words[0]) + (words.length > 1 ? firstChar(words[words.length - 1]) : "")).toUpperCase();
+  return firstChar(String((u && u.email) || "").trim()).toUpperCase();
 };
+/* The account the API answered with, tidied; null when the answer names nobody (an empty or error-shaped body). */
+const accountOf = (me) => {
+  const u = me && typeof me === "object" ? (me.user && typeof me.user === "object" ? me.user : me) : null;
+  if (!u) return null;
+  const name = typeof u.name === "string" ? u.name.replace(/\s+/g, " ").trim() : "";
+  const email = typeof u.email === "string" ? u.email.trim() : "";
+  if (!name && !email && !u.id && !u._id) return null;
+  return { ...u, name, email };
+};
+const readToken = () => { try { return localStorage.getItem("token") || ""; } catch { return ""; } };
 function useAccount() {
   const [user, setUser] = useState(null);
   useEffect(() => {
     let live = true;
+    let turn = 0; // only the newest request may change the bar (a slow answer must not undo a sign-out)
     const load = async (e) => {
-      let token = null;
-      try { token = localStorage.getItem("token"); } catch { token = null; }
+      const mine = ++turn;
+      const token = readToken();
       if (!token) { setUser(null); return; }
-      const name = e && e.detail && e.detail.name;
-      if (name) setUser((u) => u || { name });
+      const name = e && e.detail && typeof e.detail.name === "string" ? e.detail.name.trim() : "";
+      if (name) setUser((u) => u || { name, email: "" });
       try {
-        const { fetchMe } = await import("../../utils/api");
-        const me = await fetchMe();
-        if (live) setUser(me && (me.user || me));
-      } catch { /* the bar stays as it is */ }
+        const { API } = await import("../../utils/api");
+        const res = await fetch(`${API}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!live || mine !== turn || readToken() !== token) return;
+        // Only "this sign-in is no good" signs the bar out; a server hiccup leaves it as it is.
+        if (res.status === 401 || res.status === 403) { setUser(null); return; }
+        if (!res.ok) return;
+        const me = accountOf(await res.json());
+        if (!live || mine !== turn || readToken() !== token) return;
+        setUser(me);
+      } catch { /* offline, or not an answer: the bar stays as it is */ }
     };
+    // Another tab signed in or out.
+    const stored = (e) => { if (!e.key || e.key === "token") load(); };
     load();
     window.addEventListener("authStateChanged", load);
     window.addEventListener("authChanged", load);
-    return () => { live = false; window.removeEventListener("authStateChanged", load); window.removeEventListener("authChanged", load); };
+    window.addEventListener("storage", stored);
+    return () => { live = false; window.removeEventListener("authStateChanged", load); window.removeEventListener("authChanged", load); window.removeEventListener("storage", stored); };
   }, []);
   const signOut = () => {
     try { localStorage.removeItem("token"); } catch { /* nothing to clear */ }
@@ -81,9 +105,9 @@ export function TopBar({ phone, cities = [], flagship, goHome, isHome, here, log
   const row = useRef(null);
   const [user, signOut] = useAccount();
   const who = user ? (
-    <span className="nl-top-who" translate="no">
-      <b>{user.name || "Signed in"}</b>
-      {user.email ? <small>{user.email}</small> : null}
+    <span className="nl-top-who">
+      {user.name ? <b translate="no">{user.name}</b> : <b>Signed in</b>}
+      {user.email ? <small translate="no">{user.email}</small> : null}
     </span>
   ) : null;
   const avatar = user ? <span className="nl-top-av" translate="no" aria-hidden="true">{initialsOf(user) || "•"}</span> : null;

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import React from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { API } from "../utils/api";
+import { API, fetchMe } from "../utils/api";
 import useSiteSettings from "../hooks/useSiteSettings";
 import { TicketSalesNotice } from "../components/SiteNotices";
 import { CustomDropdown, TickSmall } from "../components/FormDropdown";
@@ -233,7 +233,18 @@ function CheckoutInner() {
     if (!validateStep()) return;
     setSubmitting(true);
     try {
-      const token = localStorage.getItem("token");
+      // The purchase goes on the signed-in account only when that account's email is the one typed here
+      // (Dec 3 2026). Otherwise it is a guest purchase for the typed email: a leftover sign-in (staff at a shared
+      // computer, say) used to put the pass and the Stripe receipt on its own account instead.
+      let token = "";
+      try { token = localStorage.getItem("token") || ""; } catch { token = ""; }
+      if (token) {
+        try {
+          const me = await Promise.race([fetchMe(), new Promise((r) => setTimeout(() => r(null), 5000))]);
+          const acct = String((me && (me.user || me).email) || "").trim().toLowerCase();
+          if (!acct || acct !== String(form.email || "").trim().toLowerCase()) token = "";
+        } catch { token = ""; }
+      }
       const res = await fetch(API+"/payments/create-checkout", {
         method:"POST",
         headers:{ "Content-Type":"application/json", ...(token && { Authorization:"Bearer "+token }) },

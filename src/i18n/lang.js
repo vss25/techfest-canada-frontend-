@@ -86,6 +86,12 @@ export function frRules(s) {
     return `${hm(start, m1)} – ${hm(end, m2)}`;
   });
   t = t.replace(/\b(\d{1,2}):(\d{2})\s?(AM|PM)\b/g, (_, h, m, p) => hm(to24(h, p), m));
+  // The event gallery and brochure (Dec 6 2026): "14 photos and the highlights video from the day. Photos by X.",
+  // "12 pages · PDF", the photo viewer's "· Photo: X".
+  t = t.replace(/^(\d+) photos?( and the highlights video)? from the day\.(?: Photos by (.+)\.)?$/, (_, n, vid, by) =>
+    `${n} photo${n === "1" ? "" : "s"}${vid ? " et la vidéo des faits saillants" : ""} de la journée.${by ? ` Photos : ${by}.` : ""}`);
+  t = t.replace(/^(\d+) pages · PDF$/, (_, n) => `${n} pages · PDF`);
+  t = t.replace(/ · Photo: /g, " · Photo : ");
   // Countdown and agenda times
   t = t.replace(/\b(\d+) days? (\d+) hours? to go\b/g, (_, d, h) => `Plus que ${d} jours et ${h} heures`);
   t = t.replace(/\b(\d+) days? to go\b/g, (_, d) => `Plus que ${d} jours`);

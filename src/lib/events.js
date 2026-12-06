@@ -92,7 +92,8 @@ const EVENT_FIELDS = `
   standInPartnersFrom, standInPartners, standInPartnersHeading, standInPartnersText,
   exhibitOpen, invited, invitedNote,
   exhibitShow, exhibitHeading, exhibitText, exhibitLink1Label, exhibitLink1Url, exhibitLink2Label, exhibitLink2Url, exhibitLink2Show,
-  "exhibitFloorImageUrl": exhibitFloorImage.asset->url, exhibitFloorNote, exhibitFloorLinkLabel, exhibitFloorLinkUrl, exhibitFloorLinkShow
+  "exhibitFloorImageUrl": exhibitFloorImage.asset->url, exhibitFloorNote, exhibitFloorLinkLabel, exhibitFloorLinkUrl, exhibitFloorLinkShow,
+  galleryPhotos, galleryCover, galleryCredit, galleryShow, brochurePdf, brochureTitle, brochurePages, brochureCover
 `;
 
 /* Which version of the event page shows (redesign step 1). Staff choose on the event in

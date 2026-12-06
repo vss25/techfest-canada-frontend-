@@ -40,6 +40,8 @@ export function routeFor(pathname) {
   const screen = Object.keys(SCREEN_PATH).find((k) => SCREEN_PATH[k] === path);
   if (screen) return { screen, city: screen === "speakers" ? "van" : undefined };
   if (path === "/toronto/2026/main-event" || path === `/toronto/2026/${NATIONAL_SEGMENT}`) return { screen: "past" };
+  // An event's gallery page (Dec 6 2026): drawn in the design's Agenda-page slot (it's that kind of page).
+  if (path === "/highlights/2026/gallery") return { screen: "agenda", gallery: true, past: true };
   // A speaker's page (the new look, Nov 25 2026): /speakers/<name-slug>.
   const spk = path.match(/^\/speakers\/([^/]+)$/);
   if (spk) return { screen: "speaker", city: "van", slug: decodeURIComponent(spk[1]) };
@@ -55,6 +57,7 @@ export function routeFor(pathname) {
   if (ev.sub === "speakers" || ev.sub === "partners") return { screen: "event", city, sec: "", full: ev.sub };
   // …/agenda is the Agenda page (the new look, Nov 25 2026; it used to scroll the event page to its agenda).
   if (ev.sub === "agenda") return { screen: "agenda", city };
+  if (ev.sub === "gallery") return { screen: "agenda", city, gallery: true };
   return { screen: "event", city, sec: "", drawer: ev.sub === "tickets" };
 }
 

@@ -1559,3 +1559,70 @@ html .ap-root main div[style]:has(> .nx-app-shot) { background-color: transparen
 .ap-phone .ap-root .nx-agt-row > * { padding: 0; }
 .ap-phone .ap-root .nx-agt-det::before { display: none; }
 .ap-phone .ap-root .nx-agt-date { height: 38px; padding: 0 18px; font-size: 14px; }
+
+/* ---- Event gallery (Dec 6 2026, approved boards 19–20: GalleryPage.jsx) ---- */
+.ap-root .nx-evg .nx-wrap { display: flex; flex-direction: column; gap: 28px; }
+.ap-root .nx-evg-video { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 22px; border-radius: 22px; background: var(--nl-card); border: 1px solid var(--nl-line); }
+.ap-root .nx-evg-player { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #1F1847; }
+.ap-root .nx-evg-player iframe, .ap-root .nx-evg-player button { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ap-root .nx-evg-player button { cursor: pointer; background: #1F1847 center / cover no-repeat; }
+.ap-root .nx-evg-player button span { position: absolute; inset: 0; margin: auto; width: 72px; height: 72px; border-radius: 999px; background: var(--nl-gold, #F5A623); color: #1B1230; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.ap-root .nx-evg-vtext .nx-h2 { margin-top: 10px; }
+.ap-root .nx-evg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ap-root .nx-evg-n { opacity: 0.7; font-weight: 500; }
+.ap-root .nx-evg-hint { font-size: 13.5px; color: var(--nl-dim, #8780AC); }
+.ap-root .nx-evg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 200px; grid-auto-flow: dense; gap: 12px; }
+.ap-root .nx-evg-grid li.big { grid-column: span 2; grid-row: span 2; }
+.ap-root .nx-evg-grid li.wide { grid-column: span 2; }
+.ap-root .nx-evg-grid li.tall { grid-row: span 2; }
+.ap-root .nx-evg-grid button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 14px; overflow: hidden; cursor: zoom-in; background: var(--nl-card2); }
+.ap-root .nx-evg-grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+.ap-root .nx-evg-grid button:hover img { transform: scale(1.03); }
+.ap-root .nx-evg-grid button:focus-visible { outline: 2px solid #C5408A; outline-offset: 2px; }
+.ap-root .nx-evg-grid span { position: absolute; left: 10px; bottom: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(12, 9, 32, 0.6); font-size: 12px; font-weight: 600; color: #FFFFFF; }
+.ap-root .nx-evg-more { display: flex; justify-content: center; }
+.ap-root .nx-evg-next .nx-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.ap-root .nx-evg-box { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: #05030F; color: #FFFFFF; }
+.ap-root .nx-evg-bar { display: flex; align-items: center; gap: 16px; padding: 16px 24px; font-size: 14px; font-weight: 600; }
+.ap-root .nx-evg-cap { color: #B9B3D6; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-root .nx-evg-x { margin-left: auto; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28); background: transparent; color: #FFFFFF; font-size: 22px; cursor: pointer; }
+.ap-root .nx-evg-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; gap: 16px; padding: 0 24px 24px; }
+.ap-root .nx-evg-stage img { flex: 1 1 auto; min-width: 0; height: 100%; object-fit: contain; }
+.ap-root .nx-evg-arrow { width: 52px; height: 52px; flex: 0 0 auto; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.1); color: #FFFFFF; font-size: 26px; cursor: pointer; }
+@media (max-width: 760px) {
+  .ap-root .nx-evg-video { grid-template-columns: 1fr; padding: 14px; gap: 14px; }
+  .ap-root .nx-evg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 150px; gap: 8px; }
+  .ap-root .nx-evg-grid li.big, .ap-root .nx-evg-grid li.wide { grid-column: span 2; grid-row: span 1; }
+  .ap-root .nx-evg-grid li.tall { grid-row: span 1; }
+  .ap-root .nx-evg-hint { display: none; }
+  .ap-root .nx-evg-tabs, .ap-root .nx-evg .nx-tabs { flex-wrap: nowrap; overflow-x: auto; }
+  .ap-root .nx-evg .nx-tabs button { flex: 0 0 auto; }
+  .ap-root .nx-evg-bar { padding: 12px 16px; }
+  .ap-root .nx-evg-stage { padding: 0 8px 16px; gap: 6px; }
+  .ap-root .nx-evg-arrow { width: 40px; height: 40px; }
+}
+
+/* ---- Event brochure (Dec 6 2026, approved boards 21–22: BrochureSection.jsx) ---- */
+.ap-root .nx-bro-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
+.ap-root .nx-bro-text { display: flex; flex-direction: column; gap: 14px; }
+.ap-root .nx-bro-text .nx-h2, .ap-root .nx-bro-text .nx-lead { margin: 0; }
+.ap-root .nx-bro-meta { display: flex; align-items: center; gap: 18px; margin-top: 6px; }
+.ap-root .nx-bro-cover { width: 150px; aspect-ratio: 210 / 297; flex: 0 0 auto; border-radius: 10px; background: linear-gradient(160deg, #3B2A7A, #151035) center / cover no-repeat; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
+.ap-root .nx-bro-meta ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--nl-muted); }
+.ap-root .nx-bro .nx-pform-box { max-width: none; }
+.ap-root .nx-bro-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ap-root .nx-bro-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.ap-root .nx-bro-consent { margin-top: 16px; display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; color: #D9D5EC; cursor: pointer; }
+.ap-root .nx-bro-consent input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: #C5408A; }
+.ap-root .nx-bro-sent { display: flex; flex-direction: column; gap: 12px; }
+.ap-root .nx-bro-sent h3 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; color: #FFFFFF; }
+.ap-root .nx-bro-sent p { margin: 0; font-size: 16px; line-height: 1.6; color: #B9B3D6; }
+.ap-root .nx-bro-sent strong { color: #FFFFFF; }
+.ap-root .nx-bro-tick { width: 48px; height: 48px; border-radius: 999px; background: linear-gradient(90deg, #8259ED, #C5408A); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #FFFFFF; }
+.ap-root .nx-bro-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+@media (max-width: 900px) {
+  .ap-root .nx-bro-grid { grid-template-columns: 1fr; gap: 24px; }
+  .ap-root .nx-bro-fields { grid-template-columns: 1fr; }
+  .ap-root .nx-bro .nx-pform-box { padding: 18px; }
+  .ap-root .nx-bro-actions .nx-btn { flex: 1 1 100%; }
+}

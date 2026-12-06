@@ -1446,5 +1446,15 @@
 "Total": "Total",
 "Buying for a team? Add one ticket for each person.": "Vous achetez pour une équipe? Ajoutez un billet par personne.",
 "Press + to add a ticket. Buying for a team? Add one ticket for each person.": "Appuyez sur + pour ajouter un billet. Vous achetez pour une équipe? Ajoutez un billet par personne.",
-"Yes. Add as many as you need, and each attendee gets their own named ticket.": "Oui. Ajoutez-en autant qu'il vous en faut; chaque participant reçoit son propre billet nominatif."
+"Yes. Add as many as you need, and each attendee gets their own named ticket.": "Oui. Ajoutez-en autant qu'il vous en faut; chaque participant reçoit son propre billet nominatif.",
+"Event Agenda": "Programme de l'événement",
+"The day at a glance": "La journée en un coup d'œil",
+"Time": "Heure",
+"(PT)": "(HP)",
+"(MT)": "(HR)",
+"(ET)": "(HE)",
+"(CT)": "(HC)",
+"(AT)": "(HA)",
+"Session type": "Type de séance",
+"Session details": "Détails de la séance"
 }

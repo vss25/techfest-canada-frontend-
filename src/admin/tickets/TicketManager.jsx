@@ -313,7 +313,8 @@ export default function TicketManager() {
             {isManagement && <Button icon={MailQuestion} loading={busy === "profile"} onClick={previewProfileAsk} title="Email people we don't have a job title or organisation for a link to fill in their details">Ask for missing details</Button>}
             {isManagement && <Button icon={Download} loading={busy === "export"} onClick={exportCsv} title="Every visible ticket with job, company, phone, topics and more">Download attendee list</Button>}
             <Button icon={RefreshCw} loading={busy === "sync"} onClick={syncStripe} title="Pull in any recent Stripe purchases that are missing">Sync from Stripe</Button>
-            <Button icon={Sparkles} loading={busy === "dupes"} onClick={previewDupes}>Clean up duplicates</Button>
+            {/* Dec 6 2026: hiding duplicates is management only (the server refuses anyone else). */}
+            {isManagement && <Button icon={Sparkles} loading={busy === "dupes"} onClick={previewDupes}>Clean up duplicates</Button>}
           </>
         }
       />

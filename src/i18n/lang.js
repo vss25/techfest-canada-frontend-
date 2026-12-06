@@ -10,7 +10,10 @@
      address sets it too, so a French link can be shared. With no choice yet, visitors in Quebec get French.
    - Loading: the dictionary is its own file, fetched only when French is on (English visitors don't download it).
    - Scope: the public website (.ap-root and the page title). The staff panel (/admin) stays in English.
-   - New wording that isn't in the dictionary yet shows in English until it's added (scripts: see fr.json's note).
+   - New wording that isn't in the dictionary (new or edited sessions, staff's new text) is translated automatically
+     (Dec 6 2026, the owner: "My staff doesn't speak French"): the page asks the server (POST /api/translate), which
+     translates each text once with Claude, saves it and serves the saved copy to everyone after. useFrench.js keeps
+     the answers in this browser too. Until an answer arrives that text stays in English.
 ========================================================= */
 
 const KEY = "ttfc.lang";
@@ -50,6 +53,9 @@ const DAYS = { Monday: "lundi", Tuesday: "mardi", Wednesday: "mercredi", Thursda
 const M_RE = Object.keys(MONTHS).join("|");
 const MON_RE = Object.keys(MON).join("|");
 
+const to24 = (h, p) => (Number(h) % 12) + (p === "PM" ? 12 : 0);
+const hm = (h, m) => (m === "00" ? `${h} h` : `${h} h ${m}`);
+
 /** Changing text the dictionary can't list: dates, ranges, prices, the countdown, "Day 1 · 10:00", counts. */
 export function frRules(s) {
   let t = s;
@@ -72,6 +78,14 @@ export function frRules(s) {
   // Prices: "$349" → "349 $", "From $349" → "À partir de 349 $"
   t = t.replace(/\bFrom \$([\d,.]+)/g, (_, n) => `À partir de ${n.replace(/,/g, " ")} $`);
   t = t.replace(/\$([\d][\d,]*(?:\.\d{2})?)/g, (_, n) => `${n.replace(/,/g, " ").replace(".", ",")} $`);
+  // Agenda times in the Quebec style (Dec 6 2026): "8:30 – 9:00 AM" → "8 h 30 – 9 h", "11:50 AM – 12:30 PM" → "11 h 50 – 12 h 30".
+  t = t.replace(/\b(\d{1,2}):(\d{2})(?:\s?(AM|PM))?\s?[–-]\s?(\d{1,2}):(\d{2})\s?(AM|PM)\b/g, (_, h1, m1, p1, h2, m2, p2) => {
+    const end = to24(h2, p2);
+    let start = to24(h1, p1 || p2);
+    if (!p1 && start * 60 + Number(m1) > end * 60 + Number(m2)) start = to24(h1, "AM"); // "11:30 – 12:30 PM"
+    return `${hm(start, m1)} – ${hm(end, m2)}`;
+  });
+  t = t.replace(/\b(\d{1,2}):(\d{2})\s?(AM|PM)\b/g, (_, h, m, p) => hm(to24(h, p), m));
   // Countdown and agenda times
   t = t.replace(/\b(\d+) days? (\d+) hours? to go\b/g, (_, d, h) => `Plus que ${d} jours et ${h} heures`);
   t = t.replace(/\b(\d+) days? to go\b/g, (_, d) => `Plus que ${d} jours`);

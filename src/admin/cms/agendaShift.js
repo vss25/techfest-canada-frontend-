@@ -5,7 +5,10 @@
    The session running long keeps its start and its end moves by `minutes`.
    Every session after it in scope (starting at or after its ORIGINAL end)
    moves both times. Scope "stage": same day and stage (empty stage = the
-   apps' default stage). Scope "day": every stage that day. */
+   apps' default stage). Scope "day": every stage that day.
+   Only the same event's sessions move: the ones on `event` (the event the
+   agenda page is showing) when given, else the ones sharing an event with
+   the session running late. A session with no events is on every event. */
 
 export const DEFAULT_STAGE = "Centre Stage · Harbour Ballroom";
 export const LATEST_MINUTE = 23 * 60 + 55;
@@ -24,10 +27,20 @@ export function toMinutes(t) {
 }
 export const fromMinutes = (n) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
 
+const eventIdsOf = (s) => (Array.isArray(s?.events) ? s.events : [])
+  .map((r) => (typeof r === "string" ? r : r?._ref)).filter(Boolean);
+function sameEvent(a, s, event) {
+  const mine = eventIdsOf(s);
+  if (!mine.length) return true;
+  if (event) return mine.includes(event);
+  const anchors = eventIdsOf(a);
+  return !anchors.length || anchors.some((id) => mine.includes(id));
+}
+
 const quoted = (s) => `“${String(s?.title || "Untitled session").trim()}”`;
 
 /** → { changes: [{ _id, title, from: { time, endTime }, time, endTime, anchor? }] } or { error }. changes[0] is the session itself. */
-export function planShift(sessions, id, minutes, scope = "stage", { only } = {}) {
+export function planShift(sessions, id, minutes, scope = "stage", { only, event } = {}) {
   const m = Number(minutes);
   if (!Number.isInteger(m) || m === 0 || Math.abs(m) > 60 || m % 5 !== 0) return { error: "Pick how many minutes to shift by." };
   const list = (sessions || []).filter(Boolean);
@@ -46,6 +59,7 @@ export function planShift(sessions, id, minutes, scope = "stage", { only } = {})
     .filter((s) => s._id !== a._id
       && Number(s.day) === Number(a.day)
       && (scope === "day" || sameStage(s.stage, a.stage))
+      && sameEvent(a, s, event)
       && toMinutes(s.time) !== null && toMinutes(s.time) >= end
       && (!keep || keep.has(s._id)))
     .sort((x, y) => (toMinutes(x.time) - toMinutes(y.time)) || String(x.title || "").localeCompare(String(y.title || "")));

@@ -12,9 +12,11 @@
      POST  /console/broadcasts/scheduled → 201 item | 400 { error, field }
      PATCH /console/broadcasts/scheduled/:id → item | 409 unless still scheduled
      POST  /console/broadcasts/scheduled/:id/cancel, …/:id/send-now
-   Times are Toronto's ("Tue Oct 27, 7:00 PM ET"); notifications
-   aren't sent in the quiet hours (the server's, 10 PM–8 AM by
+   Times are Toronto's ("Tue Oct 27, 7:00 PM ET"); nothing can be
+   scheduled in the quiet hours (the server's, 10 PM–8 AM by
    default), and the form refuses those times before sending.
+   The limits and checks here are the server's
+   (services/scheduledBroadcastRules.js, notifyHelpers.js): change both together.
    Imports only the pure src/lib/swag.js: node --test src/admin/app/scheduled.test.mjs.
 ========================================================= */
 
@@ -22,7 +24,9 @@ import { parseToronto, torontoIso, torontoLocalInput } from "../../lib/swag.js";
 
 export const SCHEDULED_PATH = "/console/broadcasts/scheduled";
 export const DEFAULT_QUIET = Object.freeze({ from: "22:00", to: "08:00", tz: "America/Toronto" });
-export const LIMITS = Object.freeze({ title: 80, body: 1000, link: 500 });
+export const LIMITS = Object.freeze({ title: 80, body: 500, link: 500 });
+/** How far ahead a scheduled time must be (the server's MIN_LEAD_MS). */
+export const MIN_LEAD_MS = 2 * 60000;
 /** The link's quick picks (value "" = no link). */
 export const QUICK_LINKS = Object.freeze([
   { label: "2027 page", value: "https://www.thetechfestival.com/stay-updated" },
@@ -136,9 +140,11 @@ export function checkDraft(d, now = Date.now(), quiet = DEFAULT_QUIET) {
   const errors = {};
   const at = parseToronto(d?.sendAt);
   if (!Number.isFinite(at)) errors.sendAt = "Pick a date and time.";
-  else if (at < now + 60000) errors.sendAt = "Pick a time at least a minute from now.";
-  else if (d.notify && inQuietHours(at, quiet)) errors.sendAt = `That's in the quiet hours (${quietLabel(quiet)}): phones aren't notified then. Pick another time.`;
-  if (!String(d?.title ?? "").trim()) errors.title = "Write a title.";
+  else if (at < now + MIN_LEAD_MS) errors.sendAt = "Pick a time at least 2 minutes from now.";
+  // The server refuses the quiet hours for every kind of send, a feed post or the banner alone too.
+  else if (inQuietHours(at, quiet)) errors.sendAt = `That's in the quiet hours (${quietLabel(quiet)}): nothing is sent then. Pick another time.`;
+  // A title is only needed for the notification (the server's rule); a feed post or the banner uses the message.
+  if (!String(d?.title ?? "").trim()) { if (d?.notify) errors.title = "Write a title for the notification."; }
   else if (d.title.trim().length > LIMITS.title) errors.title = `Keep the title to ${LIMITS.title} characters.`;
   if (!String(d?.body ?? "").trim()) errors.body = "Write the message.";
   else if (d.body.trim().length > LIMITS.body) errors.body = `Keep the message to ${LIMITS.body} characters.`;

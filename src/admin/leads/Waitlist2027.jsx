@@ -177,6 +177,8 @@ function SignUps() {
                     {r.interests.length
                       ? <span className="flex flex-wrap gap-1">{r.interests.map((k, i) => <Badge key={k} tone={BADGE_TONE[k] || "neutral"}>{r.interestLabels?.[i] || INTERESTS.find((x) => x.key === k)?.label || k}</Badge>)}</span>
                       : <span className="text-xs text-ttfc-muted">Attending</span>}
+                    {/* Which city or event they asked about (the server sends the names). */}
+                    {r.eventLabels?.length > 0 && <span className="mt-1 block max-w-[220px] text-[11px] text-ttfc-dim" title={r.eventLabels.join(", ")}>For {r.eventLabels.join(", ")}</span>}
                   </td>
                   <td className="whitespace-nowrap text-xs text-ttfc-muted">
                     {SOURCE_LABEL[r.source] || r.source}

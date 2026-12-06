@@ -29,7 +29,8 @@ import { ReadinessStrip } from "../cms/ReadinessCard";
 ========================================================= */
 
 const money = (cents) => (cents == null ? "—" : `$${(cents / 100).toLocaleString("en-CA", { minimumFractionDigits: cents % 100 ? 2 : 0 })}`);
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" }) : "");
+// The stored date is midnight UTC and means that whole calendar day: read it in UTC, or browsers in the Americas show the day before.
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "");
 const toInputDate = (iso) => (iso ? new Date(iso).toISOString().slice(0, 10) : "");
 
 /* The approved design's three Briefing tickets, as a starting point for the defaults. */

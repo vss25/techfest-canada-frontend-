@@ -11,7 +11,9 @@ const EMPTY = { name: "", email: "", tier: "power" };
 
 /** Management: a quick free pass with no email (speakers, guests, the App Review account). To email someone their
     pass (with the PDF, Wallet and RSVP button), use People & passes › Give a pass instead. */
-export function CompTicketDrawer({ open, onClose, onCreated }) {
+export function CompTicketDrawer({ open, onClose, onCreated, eventKey = "", eventName = "" }) {
+  // These four passes are TTFC 2026's: on another event the pass would quietly be a 2026 one, so it isn't offered there.
+  const otherEvent = !!eventKey && eventKey !== "ttfc-2026-main";
   const toast = useToast();
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
@@ -22,7 +24,7 @@ export function CompTicketDrawer({ open, onClose, onCreated }) {
   async function create() {
     setSaving(true);
     try {
-      const r = await api.post("/console/tickets/complimentary", form);
+      const r = await api.post("/console/tickets/complimentary", { ...form, ...(eventKey ? { eventKey } : {}) });
       setMade(r);
       onCreated?.();
     } catch (err) {
@@ -42,7 +44,7 @@ export function CompTicketDrawer({ open, onClose, onCreated }) {
       description="A free pass for a speaker, guest or the App Review account, with no email. It works in the app, on the website and at the door."
       footer={made
         ? <Button variant="primary" onClick={close}>Done</Button>
-        : <><Button variant="primary" loading={saving} onClick={create}>Create pass</Button><Button variant="ghost" onClick={close}>Cancel</Button></>}
+        : <><Button variant="primary" loading={saving} disabled={otherEvent} onClick={create}>Create pass</Button><Button variant="ghost" onClick={close}>Cancel</Button></>}
     >
       {made ? (
         <div className="space-y-4">
@@ -58,6 +60,11 @@ export function CompTicketDrawer({ open, onClose, onCreated }) {
         </div>
       ) : (
         <div className="space-y-4">
+          {otherEvent && (
+            <Banner tone="warn" title="Only for TTFC 2026">
+              A quick free pass is always a TTFC 2026 pass, so it can't be made for {eventName || "this event"}. Choose TTFC 2026 in the top bar to make one.
+            </Banner>
+          )}
           <Banner tone="info" icon={Info} title="Want them to get an email?">
             Nothing is emailed from here. To send someone their pass with the PDF, Apple Wallet and the RSVP button, use{" "}
             <Link to="/admin/issued-passes" onClick={close} className="font-semibold text-ttfc-pink hover:underline">Give a pass</Link>.

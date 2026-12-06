@@ -87,7 +87,7 @@ test("answers: what counts, required ones, text length, the first problem", () =
   assert.deepEqual(Object.keys(errs), ["overall", "return", "why", "ok"]);
   assert.equal(errs.overall, "Choose a star rating.");
   assert.equal(errs.ok, "Tick the box to continue.");
-  assert.match(errs.why, /2,000 characters/);
+  assert.match(errs.why, /4,000 characters/);
   assert.equal(firstProblem(qs, errs), "overall");
   assert.equal(firstProblem(qs, {}), "");
   assert.deepEqual(checkAnswers(qs, { overall: 4, nps: 0, return: "Yes", ok: true }), {});
@@ -203,16 +203,26 @@ test("admin: the saved config round-trips through the form (Toronto times, new i
   assert.deepEqual(formToConfig(again).questions[3].showIf, { question: "overall-2", includes: "Yes" });
   assert.equal(out.opensAt, "2026-10-27T16:00:00-04:00");
   assert.equal(out.closesAt, "2026-11-03T23:59:00-05:00"); // after the clocks change
-  assert.deepEqual(out.questions[0], { id: "overall", section: "A", type: "rating", label: "Overall?", required: true, minLabel: "Poor", maxLabel: "Great" });
-  assert.deepEqual(out.questions[1], { id: "overall-2", section: "B", type: "choice", label: "Overall?", required: false, options: ["Yes", "No"] });
+  assert.deepEqual(out.questions[0], { id: "overall", section: "A", type: "rating", label: "Overall?", required: true, minLabel: "Poor", maxLabel: "Great", allowNA: false });
+  // "Allow N/A" off is sent as false (left out, the server would switch it back on); types without N/A never send it.
+  assert.equal(formToConfig({ ...form, questions: [{ ...form.questions[0], allowNA: true }] }).questions[0].allowNA, true);
+  assert.ok(!("allowNA" in out.questions[2]));
+  // A new question never takes the answer key of a saved or a deleted question, even when that one is gone from the form.
+  const kept = configToForm({ ...config, retired: [{ id: "old-one", type: "text", label: "Old one" }] });
+  const fresh = formToConfig({ ...kept, questions: [{ ...blankQuestion("text"), label: "Old one" }, { ...blankQuestion("text"), label: "Overall" }] });
+  assert.deepEqual(fresh.questions.map((q) => q.id), ["old-one-2", "overall-2"]);
+  assert.deepEqual(out.questions[1], { id: "overall-2", section: "B", type: "choice", label: "Overall?", required: false, options: ["Yes", "No"], allowNA: false });
   assert.equal(out.questions[2].id, "question");
   assert.ok(!("key" in out.questions[0]));
 });
 
 test("admin: checks before saving", () => {
-  const form = configToForm({ opensAt: "2026-10-27T16:00:00-04:00", closesAt: "2026-10-27T15:00:00-04:00", questions: [] });
+  const texts = { title: "T", notifyTitle: "N", notifyBody: "B" };
+  const form = configToForm({ ...texts, opensAt: "2026-10-27T16:00:00-04:00", closesAt: "2026-10-27T15:00:00-04:00", questions: [] });
   const where = checkConfig(form).map((p) => p.where);
   assert.deepEqual(where, ["closesAt", "questions"]);
+  // The server refuses an empty title, notification title or notification text.
+  assert.deepEqual(checkConfig({ ...form, title: " ", notifyTitle: "", notifyBody: "" }).map((p) => p.where), ["closesAt", "title", "notifyTitle", "notifyBody", "questions"]);
   const q = { ...blankQuestion("multi", "", "k1"), label: "", options: ["Yes", "yes"] };
   const msgs = checkConfig({ ...form, closesAt: "2026-10-28T15:00", questions: [q] }).map((p) => [p.where, p.message]);
   assert.deepEqual(msgs, [["q:k1", "Question 1 needs its question text."], ["q:k1", "Question 1 has the same option twice."]]);
@@ -321,7 +331,8 @@ test("tracking: the wave plan, the progress line, Toronto times, the people rows
   assert.equal(notifyPlanText({ autoNotify: true, opensAt, notifyStartDelayMin: "0", notifyBatchSize: "50", notifyIntervalMin: 10 }), "On — waves of 50 every 10 min from 4:00 PM on Tuesday, October 27");
   assert.equal(notifyPlanText({ autoNotify: false, opensAt }), "Off");
   assert.equal(notifyPlanText({ autoNotify: true }), "On — waves of 30 every 5 min");
-  assert.equal(intIn("9999", NOTIFY_LIMITS.batch), 500);
+  assert.equal(intIn("9999", NOTIFY_LIMITS.batch), 200);
+  assert.equal(intIn("90", NOTIFY_LIMITS.interval), 60);
   assert.equal(intIn("", NOTIFY_LIMITS.delay), 15);
   assert.equal(intIn("abc", NOTIFY_LIMITS.interval), 5);
   assert.equal(progressText({ sent: 120, remaining: 180, nextAt: "2026-10-27T16:35:00-04:00", done: false }), "Sent 120 · 180 left · next wave 4:35 PM");
@@ -350,11 +361,14 @@ test("tracking: the wave plan, the progress line, Toronto times, the people rows
 });
 
 test("admin: the wave settings round-trip and are checked", () => {
-  const form = configToForm({ autoNotify: true, notifyStartDelayMin: 20, notifyBatchSize: 40, notifyIntervalMin: 3, opensAt: "2026-10-27T16:00:00-04:00", closesAt: "2026-11-03T23:59:00-05:00", questions: [{ id: "a", type: "text", label: "A" }] });
+  const form = configToForm({ title: "T", notifyTitle: "N", notifyBody: "B", autoNotify: true, notifyStartDelayMin: 20, notifyBatchSize: 40, notifyIntervalMin: 3, opensAt: "2026-10-27T16:00:00-04:00", closesAt: "2026-11-03T23:59:00-05:00", questions: [{ id: "a", type: "text", label: "A" }] });
   assert.deepEqual([form.notifyStartDelayMin, form.notifyBatchSize, form.notifyIntervalMin], ["20", "40", "3"]);
   const out = formToConfig(form);
   assert.deepEqual([out.autoNotify, out.notifyStartDelayMin, out.notifyBatchSize, out.notifyIntervalMin], [true, 20, 40, 3]);
   assert.deepEqual([configToForm({}).notifyStartDelayMin, configToForm({}).notifyBatchSize, configToForm({}).notifyIntervalMin], ["15", "30", "5"]);
   const bad = checkConfig({ ...form, notifyBatchSize: "0", notifyIntervalMin: "2.5" }).map((p) => p.where);
   assert.deepEqual(bad, ["notifyBatchSize", "notifyIntervalMin"]);
+  // The server's ranges: 1–200 people a wave, 1–60 minutes apart.
+  assert.deepEqual(checkConfig({ ...form, notifyBatchSize: "201", notifyIntervalMin: "61" }).map((p) => p.where), ["notifyBatchSize", "notifyIntervalMin"]);
+  assert.deepEqual(checkConfig({ ...form, notifyBatchSize: "200", notifyIntervalMin: "60" }), []);
 });

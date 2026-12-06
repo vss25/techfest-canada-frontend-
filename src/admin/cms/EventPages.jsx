@@ -24,6 +24,7 @@ import Fold from "./Fold";
 import EventVideoField from "./EventVideoField";
 import WhyComeEditor from "./WhyComeEditor";
 import InvitedEditor from "./InvitedEditor";
+import ExhibitSectionEditor from "./ExhibitSectionEditor";
 import { builtInInvited, toRows } from "./invitedRows";
 
 /* =========================================================
@@ -39,7 +40,11 @@ const TEXT_FIELDS = [
   "name", "city", "type", "year", "startDate", "endDate", "statusNote", "venueName", "venueAddress",
   "description", "whyEyebrow", "whyHeading", "whyBody", "whyMedia", "whyVideoUrl", "whyHeight", "whyFit", "whyFocusX", "whyFocusY", "heroVideoUrl", "heroShade", "heroMedia", "heroFocus", "heroHeight", "photoCredit", "theme", "tagline", "formatLine", "audience", "pageMode", "notifyHeading",
   "standInSpeakersHeading", "standInSpeakersText", "standInPartnersHeading", "standInPartnersText",
+  "exhibitHeading", "exhibitText", "exhibitLink1Label", "exhibitLink1Url", "exhibitLink2Label", "exhibitLink2Url",
+  "exhibitFloorNote", "exhibitFloorLinkLabel", "exhibitFloorLinkUrl",
 ];
+// The Exhibit section's switches (Dec 6 2026): unset = on.
+const EXHIBIT_SWITCHES = ["exhibitShow", "exhibitLink2Show", "exhibitFloorLinkShow"];
 // The stand-ins (StandIns.jsx): the event they come from ("" = Toronto 2026) and the ones picked.
 // Numbers the form keeps as text ("" = unset).
 const NUMBER_FIELDS = new Set(["heroFocus", "whyFocusX", "whyFocusY"]);
@@ -77,6 +82,9 @@ function toForm(ev) {
   for (const k of REFS_FIELDS) f[k] = (ev?.[k] || []).map(refId).filter(Boolean);
   // Dec 1 2026: the Exhibit page's switch, and "Who's invited" (the website's built-in list until one is saved).
   f.exhibitOpen = ev?.exhibitOpen === true;
+  for (const k of EXHIBIT_SWITCHES) f[k] = ev?.[k] !== false;
+  f.exhibitFloorImage = ev?.exhibitFloorImage?.asset?._ref || "";
+  f.exhibitFloorImageUrl = ev?.exhibitFloorImageUrl || "";
   const own = Array.isArray(ev?.invited) && ev.invited.length;
   const built = own ? null : builtInInvited(ev);
   f.invited = own ? toRows(ev.invited) : built ? built.invited : [];
@@ -98,6 +106,8 @@ function diff(form, base) {
   for (const k of REF_FIELDS) if (form[k] !== base[k]) out[k] = form[k] || "";
   for (const k of REFS_FIELDS) if (JSON.stringify(form[k]) !== JSON.stringify(base[k])) out[k] = form[k];
   if (form.exhibitOpen !== base.exhibitOpen) out.exhibitOpen = form.exhibitOpen;
+  for (const k of EXHIBIT_SWITCHES) if (form[k] !== base[k]) out[k] = form[k];
+  if (form.exhibitFloorImage !== base.exhibitFloorImage) out.exhibitFloorImage = form.exhibitFloorImage || "";
   // The list and its note go together, so a first edit saves the whole built-in list it started from.
   if (JSON.stringify(form.invited) !== JSON.stringify(base.invited) || form.invitedNote !== base.invitedNote) {
     out.invited = form.invited;
@@ -180,10 +190,14 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
   const [busy, setBusy] = useState("");
   const [confirmDelete, setConfirmDelete] = useState("");
   // After a save the page reloads from what was saved; edits typed while it was saving are kept.
+  // Send to staging and Publish reload it twice (the save, then the send), so the form as it was sent is
+  // kept until the whole step is over, or typing during the second half would be lost.
   const sentRef = useRef(null);
+  const busyRef = useRef(false);
   useEffect(() => {
-    setForm((f) => (sentRef.current && f !== sentRef.current ? { ...base, ...diff(f, sentRef.current) } : base));
-    sentRef.current = null;
+    const sent = sentRef.current;
+    setForm((f) => (sent && f !== sent ? { ...base, ...diff(f, sent) } : base));
+    if (!busyRef.current) sentRef.current = null;
     setConfirmDelete("");
   }, [base]);
   const changes = diff(form, base);
@@ -195,12 +209,13 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
     if (!dirty) return ev;
     sentRef.current = form;
     const saved = await api.patch(`/cms/event/${ev._id}?draft=1`, changes);
-    onSaved({ ...ev, ...saved, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, _id: ev._id, hasDraft: true });
+    onSaved({ ...ev, ...saved, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, exhibitFloorImageUrl: form.exhibitFloorImageUrl, _id: ev._id, hasDraft: true });
     return saved;
   };
   const run = (name, fn) => async () => {
     setBusy(name);
-    try { await fn(); } catch (err) { toast.error(err); } finally { setBusy(""); }
+    busyRef.current = true;
+    try { await fn(); } catch (err) { toast.error(err); } finally { busyRef.current = false; setBusy(""); }
   };
   const onSave = run("save", async () => { await saveDraft(); auto.markSaved(); toast.success("Saved. Send it to staging when it's ready."); });
   // 30 seconds after the last change (or on leaving the page), save as a draft without asking.
@@ -215,16 +230,18 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
     },
   });
   const onStage = run("stage", async () => {
+    sentRef.current = form;
     await saveDraft();
     auto.markSaved();
     const out = await api.post(`/cms/event/${ev._id}/stage`);
-    onSaved({ ...ev, ...out, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, _id: ev._id });
+    onSaved({ ...ev, ...out, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, exhibitFloorImageUrl: form.exhibitFloorImageUrl, _id: ev._id });
     toast.success("On staging. Open it on staging to check it.");
   });
   const onOpenStaging = () => window.open(stagingUrl(path), "_blank", "noopener");
   const onPublish = run("publish", async () => {
+    sentRef.current = form;
     const out = await api.post(`/cms/event/${ev._id}/publish`);
-    onSaved({ ...ev, ...out, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, _id: ev._id });
+    onSaved({ ...ev, ...out, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, exhibitFloorImageUrl: form.exhibitFloorImageUrl, _id: ev._id });
     toast.success("Published. The page is live on the website within about a minute.");
   });
   const onDiscard = (which) => run("discard", async () => {
@@ -376,6 +393,12 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
       <Card className="grid gap-3">
         <Switch label="The Exhibit page is ready" checked={form.exhibitOpen} onChange={(v) => setForm((f) => ({ ...f, exhibitOpen: v }))} disabled={readOnly} />
         <p className="text-sm text-ttfc-muted">Off: the event's Exhibit page says “Coming soon” and asks companies to email sales. On: it shows the booth packages, prices and floor plan. Their wording is changed in Website text & media.</p>
+      </Card>
+      </Fold>
+
+      <Fold title="Exhibit section" summary={!form.exhibitShow ? "Off: the event page has no Exhibit section." : "On: the event page shows the Exhibit section. Change any of its words, links or the floor plan."}>
+      <Card>
+        <ExhibitSectionEditor form={form} setForm={setForm} cityName={form.city} disabled={readOnly} />
       </Card>
       </Fold>
 

@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { frRules } from "./lang.js";
+
+test("agenda times read the Quebec way", () => {
+  const cases = {
+    "8:30 – 9:00 AM": "8 h 30 – 9 h",
+    "11:50 AM – 12:30 PM": "11 h 50 – 12 h 30",
+    "11:30 – 12:30 PM": "11 h 30 – 12 h 30",
+    "2:20 – 3:15 PM": "14 h 20 – 15 h 15",
+    "12:30 – 1:30 PM": "12 h 30 – 13 h 30",
+    "9:15 AM": "9 h 15",
+    "6:00 PM": "18 h",
+    "Day 1 · 10:00": "Jour 1 · 10:00",
+  };
+  for (const [en, fr] of Object.entries(cases)) assert.equal(frRules(en), fr, en);
+});

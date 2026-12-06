@@ -25,6 +25,8 @@ import EventVideoField from "./EventVideoField";
 import WhyComeEditor from "./WhyComeEditor";
 import InvitedEditor from "./InvitedEditor";
 import ExhibitSectionEditor from "./ExhibitSectionEditor";
+import EventGalleryEditor from "./EventGalleryEditor";
+import EventBrochureEditor from "./EventBrochureEditor";
 import { builtInInvited, toRows } from "./invitedRows";
 
 /* =========================================================
@@ -42,12 +44,14 @@ const TEXT_FIELDS = [
   "standInSpeakersHeading", "standInSpeakersText", "standInPartnersHeading", "standInPartnersText",
   "exhibitHeading", "exhibitText", "exhibitLink1Label", "exhibitLink1Url", "exhibitLink2Label", "exhibitLink2Url",
   "exhibitFloorNote", "exhibitFloorLinkLabel", "exhibitFloorLinkUrl",
+  // Dec 6 2026: the gallery page and the event's brochure.
+  "galleryCredit", "galleryShow", "brochurePdf", "brochureTitle", "brochurePages",
 ];
 // The Exhibit section's switches (Dec 6 2026): unset = on.
 const EXHIBIT_SWITCHES = ["exhibitShow", "exhibitLink2Show", "exhibitFloorLinkShow"];
 // The stand-ins (StandIns.jsx): the event they come from ("" = Toronto 2026) and the ones picked.
 // Numbers the form keeps as text ("" = unset).
-const NUMBER_FIELDS = new Set(["heroFocus", "whyFocusX", "whyFocusY"]);
+const NUMBER_FIELDS = new Set(["heroFocus", "whyFocusX", "whyFocusY", "brochurePages"]);
 const REF_FIELDS = ["standInSpeakersFrom", "standInPartnersFrom"];
 const REFS_FIELDS = ["standInSpeakers", "standInPartners"];
 const refId = (r) => (typeof r === "string" ? r : r?._ref || "");
@@ -83,6 +87,12 @@ function toForm(ev) {
   // Dec 1 2026: the Exhibit page's switch, and "Who's invited" (the website's built-in list until one is saved).
   f.exhibitOpen = ev?.exhibitOpen === true;
   for (const k of EXHIBIT_SWITCHES) f[k] = ev?.[k] !== false;
+  // The gallery's photos with their preview addresses (the list query's galleryPhotoUrls, in the same order).
+  f.galleryPhotos = (ev?.galleryPhotos || []).map((p, i) => ({ asset: p?.asset?._ref || "", url: (ev?.galleryPhotoUrls || [])[i] || "", tag: p?.tag || "", alt: p?.alt || "" })).filter((p) => p.asset);
+  f.galleryCover = ev?.galleryCover?.asset?._ref || "";
+  f.galleryCoverUrl = ev?.galleryCoverUrl || "";
+  f.brochureCover = ev?.brochureCover?.asset?._ref || "";
+  f.brochureCoverUrl = ev?.brochureCoverUrl || "";
   f.exhibitFloorImage = ev?.exhibitFloorImage?.asset?._ref || "";
   f.exhibitFloorImageUrl = ev?.exhibitFloorImageUrl || "";
   const own = Array.isArray(ev?.invited) && ev.invited.length;
@@ -108,6 +118,10 @@ function diff(form, base) {
   if (form.exhibitOpen !== base.exhibitOpen) out.exhibitOpen = form.exhibitOpen;
   for (const k of EXHIBIT_SWITCHES) if (form[k] !== base[k]) out[k] = form[k];
   if (form.exhibitFloorImage !== base.exhibitFloorImage) out.exhibitFloorImage = form.exhibitFloorImage || "";
+  const shot = (list) => JSON.stringify((list || []).map(({ asset, tag, alt }) => ({ asset, tag, alt })));
+  if (shot(form.galleryPhotos) !== shot(base.galleryPhotos)) out.galleryPhotos = form.galleryPhotos.length ? form.galleryPhotos.map(({ asset, tag, alt }) => ({ asset, tag, alt })) : "";
+  if (form.galleryCover !== base.galleryCover) out.galleryCover = form.galleryCover || "";
+  if (form.brochureCover !== base.brochureCover) out.brochureCover = form.brochureCover || "";
   // The list and its note go together, so a first edit saves the whole built-in list it started from.
   if (JSON.stringify(form.invited) !== JSON.stringify(base.invited) || form.invitedNote !== base.invitedNote) {
     out.invited = form.invited;
@@ -209,7 +223,7 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
     if (!dirty) return ev;
     sentRef.current = form;
     const saved = await api.patch(`/cms/event/${ev._id}?draft=1`, changes);
-    onSaved({ ...ev, ...saved, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, exhibitFloorImageUrl: form.exhibitFloorImageUrl, _id: ev._id, hasDraft: true });
+    onSaved({ ...ev, ...saved, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, exhibitFloorImageUrl: form.exhibitFloorImageUrl, galleryCoverUrl: form.galleryCoverUrl, brochureCoverUrl: form.brochureCoverUrl, galleryPhotoUrls: form.galleryPhotos.map((p) => p.url), _id: ev._id, hasDraft: true });
     return saved;
   };
   const run = (name, fn) => async () => {
@@ -234,14 +248,14 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
     await saveDraft();
     auto.markSaved();
     const out = await api.post(`/cms/event/${ev._id}/stage`);
-    onSaved({ ...ev, ...out, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, exhibitFloorImageUrl: form.exhibitFloorImageUrl, _id: ev._id });
+    onSaved({ ...ev, ...out, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, exhibitFloorImageUrl: form.exhibitFloorImageUrl, galleryCoverUrl: form.galleryCoverUrl, brochureCoverUrl: form.brochureCoverUrl, galleryPhotoUrls: form.galleryPhotos.map((p) => p.url), _id: ev._id });
     toast.success("On staging. Open it on staging to check it.");
   });
   const onOpenStaging = () => window.open(stagingUrl(path), "_blank", "noopener");
   const onPublish = run("publish", async () => {
     sentRef.current = form;
     const out = await api.post(`/cms/event/${ev._id}/publish`);
-    onSaved({ ...ev, ...out, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, exhibitFloorImageUrl: form.exhibitFloorImageUrl, _id: ev._id });
+    onSaved({ ...ev, ...out, citySkylineUrl: form.citySkylineUrl, whyImageUrl: form.whyImageUrl, whyPosterUrl: form.whyPosterUrl, exhibitFloorImageUrl: form.exhibitFloorImageUrl, galleryCoverUrl: form.galleryCoverUrl, brochureCoverUrl: form.brochureCoverUrl, galleryPhotoUrls: form.galleryPhotos.map((p) => p.url), _id: ev._id });
     toast.success("Published. The page is live on the website within about a minute.");
   });
   const onDiscard = (which) => run("discard", async () => {
@@ -393,6 +407,18 @@ function Editor({ ev, events, readOnly, onSaved, onGone }) {
       <Card className="grid gap-3">
         <Switch label="The Exhibit page is ready" checked={form.exhibitOpen} onChange={(v) => setForm((f) => ({ ...f, exhibitOpen: v }))} disabled={readOnly} />
         <p className="text-sm text-ttfc-muted">Off: the event's Exhibit page says “Coming soon” and asks companies to email sales. On: it shows the booth packages, prices and floor plan. Their wording is changed in Website text & media.</p>
+      </Card>
+      </Fold>
+
+      <Fold title="Gallery" summary={form.galleryPhotos.length ? `${form.galleryPhotos.length} photos. ${form.galleryShow === "off" ? "Hidden." : form.galleryShow === "on" ? "Shown now." : "Shows once the event has started."}` : "No photos yet: the event has no gallery page."}>
+      <Card>
+        <EventGalleryEditor form={form} setForm={setForm} disabled={readOnly} />
+      </Card>
+      </Fold>
+
+      <Fold title="Brochure" summary={form.brochurePdf ? "Uploaded: the event page shows the Brochure section." : "None: the event page has no Brochure section."}>
+      <Card>
+        <EventBrochureEditor form={form} setForm={setForm} eventName={form.name} disabled={readOnly} canUpload={isManagement && !readOnly} />
       </Card>
       </Fold>
 

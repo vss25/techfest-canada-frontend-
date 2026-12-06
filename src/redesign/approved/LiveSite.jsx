@@ -25,6 +25,7 @@ import { orderFrom } from "./attendeeOrder";
 import useNewLookEffects from "./useNewLookEffects";
 import useFrench from "../../i18n/useFrench";
 import useExhibitSection from "../../lib/useExhibitSection";
+import useBrochureSection from "../../lib/useBrochureSection";
 import { normalizeSpeakerSlug, speakerSlug } from "../../seo/slug";
 import { seasonStops } from "../../lib/seasonRail";
 import { eventWording } from "../../lib/eventWording";
@@ -852,6 +853,8 @@ export default function ApprovedRoute({ fallback = null }) {
   useNewLookEffects(!!route);
   useFrench(!!route);
   // Admin › Event pages › Exhibit section (Dec 6 2026): switched off, or staff's own words, links and floor plan.
+  // Each event's own brochure (Dec 6 2026, approved boards 21–22): its section on the event page, once uploaded.
+  const brochurePortal = useBrochureSection(route && route.screen === "event" ? ev : null, phone, route ? `${route.screen}|${route.city || ""}` : "");
   const exhibitPortals = useExhibitSection(route && route.screen === "event" ? ev : null, (ev && ev.city) || "", route ? `${route.screen}|${route.city || ""}|${phone ? "m" : "d"}` : "");
   const speakerDoc = useSpeakerDoc(route && route.screen === "speaker" ? route.slug : "", events);
   const standIns = useStandIns(ev || van, events);
@@ -946,6 +949,7 @@ export default function ApprovedRoute({ fallback = null }) {
   const seoName = (e) => (e && e.type === "main-event" ? "The Flagship Event - Toronto" : eventWording(e && e.name));
   useSeo(
     route && route.screen === "event" && ev ? `${seoName(ev)} · The Tech Festival Canada`
+      : route && route.gallery ? `Gallery · ${route.past ? "Toronto 2026" : seoName(seoEv || ev)} · The Tech Festival Canada`
       : route && route.screen === "agenda" && seoEv ? `Agenda · ${seoName(seoEv)} · The Tech Festival Canada`
       : route && route.screen === "speaker" && speakerDoc ? `${speakerDoc.name} · Speakers · The Tech Festival Canada` : undefined,
     route && route.screen === "event" && ev ? ev.theme || undefined
@@ -968,7 +972,7 @@ export default function ApprovedRoute({ fallback = null }) {
     : route.screen === "speakers" ? `${SCREEN_PATH.past}#speakers`
     // An event's whole list opens only when it has more than its page shows; otherwise its page's section.
     : route.full && !content.loading && (route.full === "partners" ? evPartnerCount <= PTN_SHOWN : (evSpeakers || []).length <= SPK_SHOWN) ? `${cityPath(route.city)}#${route.full}`
-    : route.screen === "agenda" ? `${cityPath(route.city)}#agenda`
+    : route.screen === "agenda" && !route.gallery ? `${cityPath(route.city)}#agenda`
     : route.screen === "partners" ? `${SCREEN_PATH.past}#partners`
     // An event's page opened at its old site-wide address (/venue, /exhibit, …) goes to the next event's.
     : route.screen === "page" && !route.city && EVENT_PAGES.includes(route.page) ? eventPagePath(((season || []).find((x) => x.state === "next") || {}).id || "van", route.page)
@@ -1019,9 +1023,11 @@ export default function ApprovedRoute({ fallback = null }) {
       heroWait={eventsLoading || (route.screen === "home" && homeDoc === null)}
       homeSpeakers={homeSpeakers}
       pressItems={pressItems}
+      galleryEv={route.gallery ? (route.past ? (events || []).find((e) => (e.eventKey || "") === "ttfc-2026-main") || null : ev) : null}
       loaderMs={0}
     />
     {exhibitPortals}
+    {brochurePortal}
     </>
   );
 }

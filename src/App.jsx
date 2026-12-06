@@ -231,6 +231,7 @@ function App() {
         <Route path="/toronto-briefing" element={<Navigate to="/toronto/2027/briefing" replace />} />
         <Route path="/highlights" element={<Highlights />} />
         <Route path="/highlights/2026" element={live(<Highlights />)} />
+        <Route path="/highlights/2026/gallery" element={live(<NotFound />)} />
         <Route path="/highlights/:year" element={<Highlights />} />
         <Route path="/partners" element={live(null)} />
         <Route path="/partners/:year" element={<NationalPartners />} />

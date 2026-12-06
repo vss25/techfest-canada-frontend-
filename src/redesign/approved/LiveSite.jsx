@@ -24,6 +24,7 @@ import CouponBox from "./CouponBox";
 import { orderFrom } from "./attendeeOrder";
 import useNewLookEffects from "./useNewLookEffects";
 import useFrench from "../../i18n/useFrench";
+import useExhibitSection from "../../lib/useExhibitSection";
 import { normalizeSpeakerSlug, speakerSlug } from "../../seo/slug";
 import { seasonStops } from "../../lib/seasonRail";
 import { eventWording } from "../../lib/eventWording";
@@ -850,6 +851,8 @@ export default function ApprovedRoute({ fallback = null }) {
   const team = useTeam(!!(route && route.screen === "page" && route.page === "about"));
   useNewLookEffects(!!route);
   useFrench(!!route);
+  // Admin › Event pages › Exhibit section (Dec 6 2026): switched off, or staff's own words, links and floor plan.
+  const exhibitPortals = useExhibitSection(route && route.screen === "event" ? ev : null, (ev && ev.city) || "", route ? `${route.screen}|${route.city || ""}|${phone ? "m" : "d"}` : "");
   const speakerDoc = useSpeakerDoc(route && route.screen === "speaker" ? route.slug : "", events);
   const standIns = useStandIns(ev || van, events);
   const partners2026 = useMemo(() => (partners ? partners.filter((p) => partnerOnEvent(p, PAST_EVENT)) : null), [partners]);
@@ -989,6 +992,7 @@ export default function ApprovedRoute({ fallback = null }) {
   if (moved) return <div aria-busy="true" style={{ minHeight: "100vh", background: "#0C091F" }} />;
   const View = phone && PHONE_SCREENS.includes(route.screen) ? LivePhone : LiveSite;
   return (
+    <>
     <View
       route={route}
       routeKey={location.pathname + "|" + location.key}
@@ -1017,5 +1021,7 @@ export default function ApprovedRoute({ fallback = null }) {
       pressItems={pressItems}
       loaderMs={0}
     />
+    {exhibitPortals}
+    </>
   );
 }

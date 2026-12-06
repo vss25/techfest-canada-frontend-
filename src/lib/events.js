@@ -90,7 +90,9 @@ const EVENT_FIELDS = `
   notifyHeading, showReport,
   standInSpeakersFrom, standInSpeakers, standInSpeakersHeading, standInSpeakersText,
   standInPartnersFrom, standInPartners, standInPartnersHeading, standInPartnersText,
-  exhibitOpen, invited, invitedNote
+  exhibitOpen, invited, invitedNote,
+  exhibitShow, exhibitHeading, exhibitText, exhibitLink1Label, exhibitLink1Url, exhibitLink2Label, exhibitLink2Url, exhibitLink2Show,
+  "exhibitFloorImageUrl": exhibitFloorImage.asset->url, exhibitFloorNote, exhibitFloorLinkLabel, exhibitFloorLinkUrl, exhibitFloorLinkShow
 `;
 
 /* Which version of the event page shows (redesign step 1). Staff choose on the event in

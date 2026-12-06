@@ -9,7 +9,7 @@ import { focusRing } from "./ui";
 import { initials } from "./format";
 import { useAdmin } from "./adminContext";
 import GlobalSearch from "./search/GlobalSearch";
-import { AdminEventProvider, EventSwitcher, PhoneEventChip } from "./EventSwitcher";
+import { AdminEventProvider, EventSwitcher, HomePageMenu, PhoneEventChip } from "./EventSwitcher";
 import { AccountMenu, AlertsBell } from "./TopBarMenus";
 
 const cx = (...a) => a.filter(Boolean).join(" ");
@@ -110,6 +110,7 @@ export default function AdminShell({ me, onSignOut, children }) {
         <header className="sticky top-0 z-30 hidden border-b border-[#E3E0EE] bg-white lg:block">
           <div className="flex h-16 items-center gap-3 px-6">
             {!isVolunteer && <EventSwitcher />}
+            {!isVolunteer && <HomePageMenu />}
             <div className="adm-desk-search flex min-w-0 flex-[0_1_380px] items-center">
               <GlobalSearch onNavigated={() => setSearchNonce((n) => n + 1)} />
             </div>

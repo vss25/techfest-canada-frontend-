@@ -196,6 +196,8 @@ export function hideFloorPlan(root) {
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     if (!/floor plan|plan du salon|plan d'étage|plan du site/i.test(n.nodeValue || "")) continue;  // English, and the French site's words
     const el = n.parentElement && n.parentElement.closest("button, a");
+    // A real floor plan staff linked in Admin › Event pages › Exhibit section (Dec 6 2026) stays.
+    if (el && el.hasAttribute("data-floor-own")) continue;
     if (el && el.style.display !== "none") el.style.display = "none";
   }
 }

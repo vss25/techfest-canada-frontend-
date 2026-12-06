@@ -1,3 +1,4 @@
+import { priceAfterLine } from "../../lib/priceAfter";
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Award, Briefcase, Coffee, Cpu, Flame, Layers, MessagesSquare, Mic, Users, Zap } from "lucide-react";
@@ -471,6 +472,8 @@ export function Passes({ types, onBuy, id = "ev-passes" }) {
           <div key={t.id || t.name} className="nx-pass">
             <h3>{t.name}</h3>
             <div className="nx-price">{money(t.cents)}</div>
+            {/* The early-bird line (Dec 6 2026): what it goes to and when, never a struck-out price. */}
+            {priceAfterLine(t) ? <p className="nx-after">{priceAfterLine(t)}</p> : null}
             <div className="nx-perf" />
             {/* What the ticket includes (Admin › Tickets) when it has a list; else the bits of its one-line description. */}
             <ul>

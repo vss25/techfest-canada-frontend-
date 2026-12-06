@@ -20,3 +20,8 @@ test("gallery lines", () => {
   assert.equal(frRules("14 photos from the day. Photos by Jane Doe."), "14 photos de la journée. Photos : Jane Doe.");
   assert.equal(frRules("1 photo and the highlights video from the day."), "1 photo et la vidéo des faits saillants de la journée.");
 });
+
+test("the early-bird line under a ticket's price (Dec 6 2026)", () => {
+  assert.equal(frRules("Early bird price. Goes to $999 after Sept 30, 2027, or sooner if early-bird places run out."),
+    "Prix lève-tôt. Passe à 999 $ après le 30 septembre 2027, ou plus tôt si les places lève-tôt s'épuisent.");
+});

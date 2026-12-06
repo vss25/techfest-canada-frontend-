@@ -87,6 +87,7 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
     name: type?.name || "", description: type?.description || "",
     price: type?.priceCents != null ? String(type.priceCents / 100) : "",
     capacity: type?.capacity != null ? String(type.capacity) : "",
+    priceAfter: type?.priceAfterCents != null ? String(type.priceAfterCents / 100) : "",
     inclusions: type?.inclusions?.length ? [...type.inclusions] : [""],
     exclusions: type?.exclusions?.length ? [...type.exclusions] : [""],
     salesStart: toInputDate(type?.salesStart), salesEnd: toInputDate(type?.salesEnd),
@@ -108,10 +109,13 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
     const price = Number(f.price);
     if (!f.name.trim()) { toast.error("Give the ticket a name"); return; }
     if (!Number.isFinite(price) || price < 0) { toast.error("Enter a price"); return; }
+    const after = f.priceAfter === "" ? null : Number(f.priceAfter);
+    if (after !== null && (!Number.isFinite(after) || after <= price)) { toast.error("The price after the early bird must be more than the price"); return; }
     if (pass && f.covers.filter((k) => k !== pass.mainKey).length < 1) { toast.error("Tick at least one city"); return; }
     const body = {
       name: f.name.trim(), description: f.description.trim(), priceCents: Math.round(price * 100),
       capacity: f.capacity === "" ? null : Number(f.capacity),
+      priceAfterCents: after === null ? null : Math.round(after * 100),
       inclusions: finishList(f.inclusions), exclusions: finishList(f.exclusions),
       salesStart: f.salesStart || null, salesEnd: f.salesEnd || null, active: !!f.active,
       ...(pass ? { covers: [...new Set([...f.covers, pass.mainKey])] } : {}),
@@ -147,6 +151,8 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
             <Field label="How many can be sold" hint="Empty: no limit.">{(id) => <Input id={id} type="number" inputMode="numeric" min="0" value={f.capacity} onChange={set("capacity")} disabled={off} />}</Field>
             <Field label="On sale from" hint="Empty: now.">{(id) => <Input id={id} type="date" value={f.salesStart} onChange={set("salesStart")} disabled={off} />}</Field>
             <Field label="On sale until" hint="Empty: until the event.">{(id) => <Input id={id} type="date" value={f.salesEnd} onChange={set("salesEnd")} disabled={off} />}</Field>
+            {/* Dec 6 2026 (the owner): the early bird says what it goes to, never a struck-out "was" price. */}
+            <Field label="Price after the early bird (optional)" hint={'The website shows "Early bird price. Goes to $… after" the On sale until day. Empty: no line.'}>{(id) => <Input id={id} type="number" inputMode="decimal" min="0" step="1" value={f.priceAfter} onChange={set("priceAfter")} disabled={off} />}</Field>
           </div>
           <Switch label="On sale" description="Off hides it from the website without deleting it." checked={!!f.active} onChange={(v) => update((x) => ({ ...x, active: v }))} disabled={off} />
         </FormSection>

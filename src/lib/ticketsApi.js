@@ -49,6 +49,10 @@ export async function fetchTicketTypes(eventKey) {
         inclusions: Array.isArray(t.inclusions) ? t.inclusions : [],
         exclusions: Array.isArray(t.exclusions) ? t.exclusions : [],
         capacity: t.capacity ?? null,
+        // The early-bird line (Dec 6 2026): the price after, the last day on sale, whether places are limited.
+        priceAfterCents: Number.isFinite(Number(t.priceAfterCents)) && t.priceAfterCents !== null ? Number(t.priceAfterCents) : null,
+        salesEnd: t.salesEnd || null,
+        limited: !!t.limited,
       }))
       .filter((t) => t.id);
   } catch {

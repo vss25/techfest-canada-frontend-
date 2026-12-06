@@ -744,7 +744,16 @@ export default function ApprovedRoute({ fallback = null }) {
     return () => { live = false; };
   }, [evKey]);
   // Only this event's list: never another event's while this one loads.
-  const types = typesFor.key === evKey ? typesFor.list : null;
+  // Dec 6 2026 (the owner: "Don't show combo tickets on flagship tickets pane"): the City Briefing + Flagship combos
+  // are sold on the Briefings' pages only; the Flagship's own panel lists its own passes.
+  const evCity = ev ? Object.keys(byCity).find((id) => byCity[id] === ev) : "van";
+  const onMain = !!(CITY_EVENT[evCity] && CITY_EVENT[evCity].type === "main-event");
+  const ownTypes = typesFor.key === evKey ? typesFor.list : null;
+  const types = useMemo(() => {
+    if (!ownTypes || !onMain) return ownTypes;
+    const own = ownTypes.filter((t) => !t.pass);
+    return own.length ? own : null;
+  }, [ownTypes, onMain]);
 
   // The agenda: the sessions of the event this page is about.
   const content = useEventContent(ev || van);

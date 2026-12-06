@@ -176,16 +176,21 @@ function AdminPanel() {
   useEffect(() => {
     if (me?.role !== "admin") return undefined;
     let alive = true;
-    adminFetch("/console/me").then(
+    let timer = null;
+    // A server hiccup (503, or no connection) is tried again a few times before falling back, so a manager
+    // isn't shown the staff view just because the database was slow for a moment (Dec 6 2026).
+    const load = (tries) => adminFetch("/console/me").then(
       (a) => { if (alive) setAccess({ staffRole: a.staffRole || (a.isManagement ? "management" : "staff"), isManagement: !!a.isManagement, isSuperAdmin: !!a.isSuperAdmin }); },
       (err) => {
         // Signed in with an emailed code: the panel wants the password (handled below).
         if (!alive || err?.code === PASSWORD_REQUIRED) return;
+        if ((err?.status === 503 || err?.status === 0) && tries > 0) { timer = setTimeout(() => load(tries - 1), 3000); return; }
         // Older servers without access levels: show everything (the server still enforces its own rules).
         setAccess({ staffRole: err?.status === 404 ? "management" : "staff", isManagement: err?.status === 404 });
       },
     );
-    return () => { alive = false; };
+    load(4);
+    return () => { alive = false; clearTimeout(timer); };
   }, [me]);
 
   // Expired / invalid session anywhere → back to sign-in

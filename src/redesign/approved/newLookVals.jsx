@@ -1,3 +1,4 @@
+import { priceAfterLine } from "../../lib/priceAfter";
 import GalleryPage from "./GalleryPage";
 import React from "react";
 import { AboutTeam, AppQr, ExhibitSoon, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
@@ -539,9 +540,12 @@ export function applyNewLook(v, self, opts) {
       const list = clean(tk.inclusions);
       // Dec 6 2026 (the owner): what the ticket does NOT include (Admin › Tickets › Not included), under the list.
       const out = clean(tk.exclusions);
-      if (!list.length && !out.length) return tk;
+      // Dec 6 2026 (the owner): "Early bird price. Goes to $999 after Sept 30, 2027…" over the lists, never a struck-out price.
+      const after = priceAfterLine({ cents: tk.cents != null ? tk.cents : tk.c, after: tk.after, ends: tk.ends, limited: tk.limited });
+      if (!list.length && !out.length && !after) return tk;
       return { ...tk, incl: (
         <>
+          {after ? <p className="nl-after">{after}</p> : null}
           {list.length ? <ul className="nl-incl" aria-label={`${tk.name} includes`}>{list.map((x) => <li key={x}>{x}</li>)}</ul> : null}
           {out.length ? <ul className="nl-incl nl-excl" aria-label={`${tk.name} doesn't include`}>{out.map((x) => <li key={x}><span className="nl-sr">Not included: </span>{x}</li>)}</ul> : null}
         </>

@@ -927,7 +927,9 @@ export default function ApprovedRoute({ fallback = null }) {
     },
     // `c` as well as `cents`: the phone board prices tickets from t.c (it showed "$NaN" until Nov 26 2026).
     // `inclusions`: what the ticket includes (Admin › Tickets), shown in the purchase panel and on the passes.
-    types: types ? types.map((t) => ({ id: t.id, name: t.name, note: t.description, cents: t.priceCents, c: t.priceCents, inclusions: t.inclusions || [], exclusions: t.exclusions || [] })) : undefined,
+    types: types ? types.map((t) => ({ id: t.id, name: t.name, note: t.description, cents: t.priceCents, c: t.priceCents, inclusions: t.inclusions || [], exclusions: t.exclusions || [],
+      // The early-bird line (Dec 6 2026): the price after, the last day on sale, whether places are limited.
+      after: t.priceAfterCents, ends: t.salesEnd, limited: !!t.limited })) : undefined,
     sessionsData,
     PT: partnerRows ? (base) => {
       const out = {};

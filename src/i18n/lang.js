@@ -53,12 +53,16 @@ const DAYS = { Monday: "lundi", Tuesday: "mardi", Wednesday: "mercredi", Thursda
 const M_RE = Object.keys(MONTHS).join("|");
 const MON_RE = Object.keys(MON).join("|");
 
+const FR_MONTH = { Jan: "janvier", Feb: "février", March: "mars", April: "avril", May: "mai", June: "juin", July: "juillet", Aug: "août", Sept: "septembre", Oct: "octobre", Nov: "novembre", Dec: "décembre" };
 const to24 = (h, p) => (Number(h) % 12) + (p === "PM" ? 12 : 0);
 const hm = (h, m) => (m === "00" ? `${h} h` : `${h} h ${m}`);
 
 /** Changing text the dictionary can't list: dates, ranges, prices, the countdown, "Day 1 · 10:00", counts. */
 export function frRules(s) {
   let t = s;
+  // The early-bird line under a ticket's price (Dec 6 2026, src/lib/priceAfter.js).
+  t = t.replace(/^Early bird price\. Goes to \$([\d,]+(?:\.\d{2})?) (?:after ([A-Z][a-z]+) (\d{1,2}), (\d{4})|when it ends)(, or sooner if early-bird places run out)?\.$/,
+    (_, n, m, d, y, soon) => `Prix lève-tôt. Passe à ${n.replace(/,/g, " ").replace(".", ",")} $ ${m ? `après le ${d === "1" ? "1er" : d} ${FR_MONTH[m] || m} ${y}` : "à la fin de l'offre"}${soon ? ", ou plus tôt si les places lève-tôt s'épuisent" : ""}.`);
   // "Vancouver City Briefing · Mar 30" (the header's tooltips): the event's name, whatever its date becomes
   // (Dec 3 2026, Vancouver moved to March 30 and the dictionary only knew "Mar 29").
   t = t.replace(/\b(?!The\b)([A-Z][A-Za-zÀ-ÿ.'-]+) City Briefing(?= ·)/g, (_, c) => { const n = c === "Montreal" ? "Montréal" : c; return `Briefing municipal ${/^[AEIOUH]/.test(n) ? "d'" : "de "}${n}`; });

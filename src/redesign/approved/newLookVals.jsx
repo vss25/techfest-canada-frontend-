@@ -103,6 +103,18 @@ export function applyNewLook(v, self, opts) {
   if (p.heroWait && v.c) v.c = { ...v.c, img: BLANK };
   const c = v.c || {};
   const city = s.city || "van";
+  // A city combo's "the Power Pass" opens the Flagship Event's passes (Dec 6 2026), closing the drawer / sheet first.
+  const toPower = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    self.setState(phone ? { sheet: null } : { drawer: false });
+    if (s.screen === "event" && city === "tor" && typeof window !== "undefined") window.history.replaceState(window.history.state, "", POWER_PASS_PATH);
+    else p.navigate(POWER_PASS_PATH);
+    scrollToSection("passes");
+  };
+  const withPower = (x, isPass) => {
+    const parts = isPass ? splitPowerPass(x) : null;
+    return parts ? <>{parts[0]}<a href={POWER_PASS_PATH} className="nl-plink" onClick={toPower}>{parts[1]}</a>{parts[2]}</> : x;
+  };
   const go = (path) => (e) => { if (e && e.preventDefault) e.preventDefault(); p.navigate(path); };
   const goEvent = (v.goCity && v.goCity[city]) || v.goEvent;
   // Speakers belong to an event (the owner, Nov 27 2026: "All speakers should be tagged to a specific event").
@@ -535,18 +547,6 @@ export function applyNewLook(v, self, opts) {
   // ---- What each ticket includes, in the purchase panel (Nov 26 2026, the owner: "the inclusions are not shown
   // in the Ticket Purchase Experience. Fix this for mobile and desktop"). The list staff write in Admin › Tickets
   // sits under the ticket's line, on the computer drawer and the phone sheet alike. ----
-  // A city combo's "the Power Pass" opens the Flagship Event's passes (Dec 6 2026), closing the drawer / sheet first.
-  const toPower = (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    self.setState(phone ? { sheet: null } : { drawer: false });
-    if (s.screen === "event" && city === "tor" && typeof window !== "undefined") window.history.replaceState(window.history.state, "", POWER_PASS_PATH);
-    else p.navigate(POWER_PASS_PATH);
-    scrollToSection("passes");
-  };
-  const withPower = (x, isPass) => {
-    const parts = isPass ? splitPowerPass(x) : null;
-    return parts ? <>{parts[0]}<a href={POWER_PASS_PATH} className="nl-plink" onClick={toPower}>{parts[1]}</a>{parts[2]}</> : x;
-  };
   if (Array.isArray(v.tickets)) {
     v.tickets = v.tickets.map((tk) => {
       const clean = (a) => (Array.isArray(a) ? a : []).map((x) => String(x || "").trim()).filter(Boolean);

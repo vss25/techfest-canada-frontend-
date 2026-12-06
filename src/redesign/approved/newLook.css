@@ -1626,3 +1626,11 @@ html .ap-root main div[style]:has(> .nx-app-shot) { background-color: transparen
   .ap-root .nx-bro .nx-pform-box { padding: 18px; }
   .ap-root .nx-bro-actions .nx-btn { flex: 1 1 100%; }
 }
+
+/* ---- What a ticket doesn't include (Dec 6 2026): under the included list, a grey dash instead of the tick ---- */
+.ap-root .nl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ap-root .nl-excl { margin-top: 2px; }
+.ap-root .nl-excl li { color: var(--nl-dim, #8780AC); }
+.ap-root .nl-excl li::before { content: "–"; background: rgba(255, 255, 255, 0.12); color: var(--nl-muted); }
+.ap-root .nx-pass li.nx-excl { color: var(--nl-dim, #8780AC); }
+.ap-root .nx-pass li.nx-excl::before { content: "–"; color: var(--nl-dim, #8780AC); }

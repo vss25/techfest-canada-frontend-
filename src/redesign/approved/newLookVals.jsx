@@ -535,9 +535,17 @@ export function applyNewLook(v, self, opts) {
   // sits under the ticket's line, on the computer drawer and the phone sheet alike. ----
   if (Array.isArray(v.tickets)) {
     v.tickets = v.tickets.map((tk) => {
-      const list = (Array.isArray(tk.inclusions) ? tk.inclusions : []).map((x) => String(x || "").trim()).filter(Boolean);
-      if (!list.length) return tk;
-      return { ...tk, incl: <ul className="nl-incl" aria-label={`${tk.name} includes`}>{list.map((x) => <li key={x}>{x}</li>)}</ul> };
+      const clean = (a) => (Array.isArray(a) ? a : []).map((x) => String(x || "").trim()).filter(Boolean);
+      const list = clean(tk.inclusions);
+      // Dec 6 2026 (the owner): what the ticket does NOT include (Admin › Tickets › Not included), under the list.
+      const out = clean(tk.exclusions);
+      if (!list.length && !out.length) return tk;
+      return { ...tk, incl: (
+        <>
+          {list.length ? <ul className="nl-incl" aria-label={`${tk.name} includes`}>{list.map((x) => <li key={x}>{x}</li>)}</ul> : null}
+          {out.length ? <ul className="nl-incl nl-excl" aria-label={`${tk.name} doesn't include`}>{out.map((x) => <li key={x}><span className="nl-sr">Not included: </span>{x}</li>)}</ul> : null}
+        </>
+      ) };
     });
   }
   // The same on the banner itself once the record is in: an event (or the home page) that shows a video and has

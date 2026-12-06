@@ -473,7 +473,11 @@ export function Passes({ types, onBuy, id = "ev-passes" }) {
             <div className="nx-price">{money(t.cents)}</div>
             <div className="nx-perf" />
             {/* What the ticket includes (Admin › Tickets) when it has a list; else the bits of its one-line description. */}
-            <ul>{(t.inclusions && t.inclusions.length ? t.inclusions.slice(0, 8) : perks(t.note)).map((p) => <li key={p}>{p}</li>)}</ul>
+            <ul>
+              {(t.inclusions && t.inclusions.length ? t.inclusions.slice(0, 8) : perks(t.note)).map((p) => <li key={p}>{p}</li>)}
+              {/* What it doesn't include (Admin › Tickets, Dec 6 2026). */}
+              {(t.exclusions || []).slice(0, 4).map((p) => <li key={`x-${p}`} className="nx-excl"><span className="nl-sr">Not included: </span>{p}</li>)}
+            </ul>
             <a href="#" className="nx-btn nx-buy" onClick={act(onBuy)}>Get tickets</a>
             <div className="nx-code" aria-hidden="true" />
           </div>

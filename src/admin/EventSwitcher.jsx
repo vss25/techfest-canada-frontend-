@@ -169,7 +169,7 @@ export function PhoneEventChip() {
 /* The home page's own drop-down in the top bar (Dec 6 2026, the owner: "The home page will be edited not so often.
    So, keep it a separate drop down"). It used to be the first row of the event menu; events now have that menu to
    themselves. */
-export function HomePageMenu() {
+export function HomePageMenu({ active = false }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useDismiss(open, setOpen, ref);
@@ -177,9 +177,11 @@ export function HomePageMenu() {
   return (
     <div className="relative shrink-0" ref={ref}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu"
-        className="flex h-10 items-center gap-2 rounded-[10px] border border-[#E3E0EE] bg-white px-3 text-sm font-semibold text-[#151035] outline-none hover:bg-[#F6F5FA] focus-visible:ring-2 focus-visible:ring-[#D6308C]">
-        Home page
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#151035" strokeWidth="2" aria-hidden="true" className={open ? "rotate-180 transition-transform" : "transition-transform"}><path d="M6 9l6 6 6-6" /></svg>
+        aria-current={active ? "page" : undefined}
+        className={`flex h-10 items-center gap-2 rounded-[10px] border px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#D6308C] ${active ? "border-[#151035] bg-[#151035] text-white hover:bg-[#2A2350]" : "border-[#E3E0EE] bg-white text-[#151035] hover:bg-[#F6F5FA]"}`}>
+        {active && <span className="h-2 w-2 shrink-0 rounded-[2px] bg-[#D6308C]" aria-hidden="true" />}
+        {active ? "Editing the home page" : "Home page"}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={active ? "#FFFFFF" : "#151035"} strokeWidth="2" aria-hidden="true" className={open ? "rotate-180 transition-transform" : "transition-transform"}><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {open && (
         <div role="menu" aria-label="Home page" className="absolute left-0 top-[46px] z-30 w-[280px] rounded-xl border border-[#E3E0EE] bg-white p-1.5 shadow-[0_14px_34px_rgba(21,16,53,.14)]">

@@ -64,6 +64,9 @@ export default function AdminShell({ me, onSignOut, children }) {
   const here = navItemFor(location.pathname);
   const hub = workspaceFor(location.pathname);
   const scopedHere = here ? here.group.scoped : /^\/admin\/ws\//.test(location.pathname) && (hub.scoped || hub.id === "content");
+  // The home page and its logos aren't about any event (Dec 6 2026, the owner: "The home page is just one page. Its not
+  // tied to an event"): while they're open, the top bar shows the Home page menu as where you are, and no event.
+  const onHome = /^\/admin\/content\/home(-sponsors)?(\/|$)/.test(location.pathname);
 
 
   return (
@@ -103,14 +106,14 @@ export default function AdminShell({ me, onSignOut, children }) {
             )}
           </div>
           {/* The chosen event, on the event pages (board 18) */}
-          {!isVolunteer && scopedHere && <div className="px-4 pb-3"><PhoneEventChip /></div>}
+          {!isVolunteer && scopedHere && !onHome && <div className="px-4 pb-3"><PhoneEventChip /></div>}
         </header>
 
         {/* Desktop top bar (board 17): event switcher, search, View site, alerts, you */}
         <header className="sticky top-0 z-30 hidden border-b border-[#E3E0EE] bg-white lg:block">
           <div className="flex h-16 items-center gap-3 px-6">
-            {!isVolunteer && <EventSwitcher />}
-            {!isVolunteer && <HomePageMenu />}
+            {!isVolunteer && !onHome && <EventSwitcher />}
+            {!isVolunteer && <HomePageMenu active={onHome} />}
             <div className="adm-desk-search flex min-w-0 flex-[0_1_380px] items-center">
               <GlobalSearch onNavigated={() => setSearchNonce((n) => n + 1)} />
             </div>

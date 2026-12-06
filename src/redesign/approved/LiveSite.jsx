@@ -744,7 +744,16 @@ export default function ApprovedRoute({ fallback = null }) {
     return () => { live = false; };
   }, [evKey]);
   // Only this event's list: never another event's while this one loads.
-  const types = typesFor.key === evKey ? typesFor.list : null;
+  // Dec 6 2026 (the owner: "Don't show combo tickets on flagship tickets pane"): the City Briefing + Flagship combos
+  // are sold on the Briefings' pages only; the Flagship's own panel lists its own passes.
+  const evCity = ev ? Object.keys(byCity).find((id) => byCity[id] === ev) : "van";
+  const onMain = !!(CITY_EVENT[evCity] && CITY_EVENT[evCity].type === "main-event");
+  const ownTypes = typesFor.key === evKey ? typesFor.list : null;
+  const types = useMemo(() => {
+    if (!ownTypes || !onMain) return ownTypes;
+    const own = ownTypes.filter((t) => !t.pass);
+    return own.length ? own : null;
+  }, [ownTypes, onMain]);
 
   // The agenda: the sessions of the event this page is about.
   const content = useEventContent(ev || van);
@@ -927,7 +936,9 @@ export default function ApprovedRoute({ fallback = null }) {
     },
     // `c` as well as `cents`: the phone board prices tickets from t.c (it showed "$NaN" until Nov 26 2026).
     // `inclusions`: what the ticket includes (Admin › Tickets), shown in the purchase panel and on the passes.
-    types: types ? types.map((t) => ({ id: t.id, name: t.name, note: t.description, cents: t.priceCents, c: t.priceCents, inclusions: t.inclusions || [], exclusions: t.exclusions || [] })) : undefined,
+    types: types ? types.map((t) => ({ id: t.id, name: t.name, note: t.description, cents: t.priceCents, c: t.priceCents, inclusions: t.inclusions || [], exclusions: t.exclusions || [],
+      // The early-bird line (Dec 6 2026): the price after, the last day on sale, whether places are limited.
+      after: t.priceAfterCents, ends: t.salesEnd, limited: !!t.limited, pass: !!t.pass })) : undefined,
     sessionsData,
     PT: partnerRows ? (base) => {
       const out = {};

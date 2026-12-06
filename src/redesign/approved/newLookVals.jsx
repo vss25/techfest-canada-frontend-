@@ -1,3 +1,4 @@
+import GalleryPage from "./GalleryPage";
 import React from "react";
 import { AboutTeam, AppQr, ExhibitSoon, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
 import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, post, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
@@ -180,7 +181,10 @@ export function applyNewLook(v, self, opts) {
   if (s.screen === "home") { if (v.pillLabel !== undefined) v.pillLabel = "Home"; if (v.pill !== undefined) v.pill = "Home"; }
 
   // Header: the current page is underlined (pink); Speakers opens the Speakers page.
-  v.nav = { ...(v.nav || {}), agenda: s.screen === "agenda" ? "on" : (v.nav && v.nav.agenda) || "",
+  const isGallery = !!(p.route && p.route.gallery);
+  // Toronto 2026's gallery belongs to the Toronto 2026 page: same header (Dec 6 2026).
+  const pastLike = s.screen === "past" || (isGallery && !!p.route.past);
+  v.nav = { ...(v.nav || {}), agenda: s.screen === "agenda" && !isGallery ? "on" : (v.nav && v.nav.agenda) || "",
     speakers: s.screen === "speakers" || s.screen === "speaker" ? "on" : (v.nav && v.nav.speakers) || "",
     awards: s.screen === "awards" ? "on" : "", partners: s.screen === "partners" ? "on" : (v.nav && v.nav.partners) || "" };
   v.navSpeakers = goAllSpeakers;
@@ -199,10 +203,10 @@ export function applyNewLook(v, self, opts) {
   // bar items?"). It shows on an event's page and its own pages (Venue, FAQs, …), Awards and Toronto 2026; the
   // site's own pages (Home, About, Newsroom, Contact, the app) have header 1 only, and no Tickets button.
   const eventPage = s.screen === "page" && EVENT_PAGES.includes(s.page);
-  const siteLevel = !(eventScreen || eventPage || s.screen === "awards" || s.screen === "past");
+  const siteLevel = !(eventScreen || eventPage || s.screen === "awards" || pastLike);
   // The event the pages under More open for: this page's event, or the next one from a site-level page.
   const nextId = ((p.season || []).find((x) => x.state === "next") || {}).id || "van";
-  const moreCity = siteLevel || s.screen === "past" ? nextId : ctx;
+  const moreCity = siteLevel || pastLike ? nextId : ctx;
   if (v.openPage && typeof v.openPage === "object") {
     const pages = { ...v.openPage };
     EVENT_PAGES.forEach((k) => { pages[k] = go(eventPagePath(moreCity, k)); });
@@ -225,9 +229,9 @@ export function applyNewLook(v, self, opts) {
     if (e && e.preventDefault) e.preventDefault();
     // On the Toronto 2026 page (and from Home, which shows last year's speakers and partners) the links are that
     // event's: its agenda, speakers and partners are all on its page.
-    const past = s.screen === "past" || isHome;
+    const past = pastLike || isHome;
     const path = `${past ? PAST : cityPath(ctx)}#${name}`;
-    const here = past ? s.screen === "past" : s.screen === "event" && city === ctx;
+    const here = past ? pastLike : s.screen === "event" && city === ctx;
     if (here && typeof window !== "undefined") window.history.replaceState(window.history.state, "", path);
     else p.navigate(path);
     scrollToSection(name);
@@ -288,7 +292,7 @@ export function applyNewLook(v, self, opts) {
   // their own forms.
   {
     const evPage = (s.screen === "event" || s.screen === "agenda") && city !== "van";
-    const sitePage = s.screen === "past" || s.screen === "awards" || (s.screen === "page" && ["about", "news"].includes(s.page));
+    const sitePage = pastLike || s.screen === "awards" || (s.screen === "page" && ["about", "news"].includes(s.page));
     if (evPage) v.partnerBlock = city === "tor"
       ? <PartnerContact v={v} phone={phone} place="the Flagship Event" at />
       : <PartnerContact v={v} phone={phone} place={c.name || "TTFC 2027"} />;
@@ -297,7 +301,7 @@ export function applyNewLook(v, self, opts) {
   // The About page's team, from the TTFC speaker records (LiveSite.jsx useTeam).
   if (v.pg && v.pg.about) v.aboutTeam = <AboutTeam people={p.team} />;
   v.topBar = (
-    <TopBar phone={phone} ttfc={ttfc} isHome={siteLevel} goHome={v.goHome} here={siteLevel || s.screen === "past" ? null : ctx}
+    <TopBar phone={phone} ttfc={ttfc} isHome={siteLevel} goHome={v.goHome} here={siteLevel || pastLike ? null : ctx}
       cities={stops.filter((x) => x.id !== "tor").map((x) => ({ id: x.id, name: x.name, short: String(x.name).replace(/ Briefing$/, ""), when: String(x.when || "").replace(" · Next", ""), month: monthOf(x.when), href: cityPath(x.id), go: v.goCity && v.goCity[x.id] }))
         .sort((a, b) => CITY_ORDER.indexOf(a.id) - CITY_ORDER.indexOf(b.id))}
       flagship={{ id: "tor", href: cityPath("tor"), month: monthOf((stops.find((x) => x.id === "tor") || {}).when), go: v.goCity && v.goCity.tor }}
@@ -308,7 +312,7 @@ export function applyNewLook(v, self, opts) {
   v.noAwards = ctx !== "tor";
   // The owner, Nov 27 2026: header 2 names a City Briefing the way its banner does, "The City Briefing - Vancouver".
   const evName = ctx === "tor" ? "The Flagship Event - Toronto" : c.name ? `The City Briefing - ${c.name}` : c.title;
-  const head2Name = s.screen === "past" ? "Toronto 2026 · Flagship" : s.screen === "awards" ? "The Flagship Event - Toronto" : (eventScreen || eventPage) ? evName : "";
+  const head2Name = pastLike ? "Toronto 2026 · Flagship" : s.screen === "awards" ? "The Flagship Event - Toronto" : (eventScreen || eventPage) ? evName : "";
   v.head2Label = head2Name ? <span className="nl-head2-name">{head2Name}</span> : null;
   if (phone) {
     v.eventBar = siteLevel ? null : (
@@ -453,7 +457,17 @@ export function applyNewLook(v, self, opts) {
 
   // The Agenda page.
   v.isAgenda = s.screen === "agenda";
-  if (v.isAgenda) {
+  if (v.isAgenda && isGallery) {
+    // An event's gallery page (Dec 6 2026, approved boards 19–20), drawn in the Agenda page's slot.
+    const past = !!p.route.past;
+    v.agendaPage = (
+      <GalleryPage ev={p.galleryEv} rail={past ? null : v.seasonRail}
+        label={past ? "Toronto 2026 · Oct 26–27" : [c.name, c.date].filter(Boolean).join(" · ")}
+        back={past ? "Toronto 2026" : c.title} onBack={past ? go(PAST) : goEvent}
+        next={past ? "The 2027 season opens in Vancouver on March 30, then Montreal, Toronto, Calgary and Ottawa, and the Flagship Event in Toronto in November." : ""}
+        onTickets={past && onSale ? openTix : null} />
+    );
+  } else if (v.isAgenda) {
     v.agendaPage = (
       <AgendaPage rail={v.seasonRail} sessions={rows} onTickets={onSale ? openTix : null} tz={agendaHead(city, c).tz}
         hero={{ img: c.img, label: [c.name, c.date].filter(Boolean).join(" · "), title: "Agenda", line: c.blurb, back: c.title, onBack: goEvent }} />

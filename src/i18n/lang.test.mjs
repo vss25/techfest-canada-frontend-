@@ -15,3 +15,8 @@ test("agenda times read the Quebec way", () => {
   };
   for (const [en, fr] of Object.entries(cases)) assert.equal(frRules(en), fr, en);
 });
+
+test("gallery lines", () => {
+  assert.equal(frRules("14 photos from the day. Photos by Jane Doe."), "14 photos de la journée. Photos : Jane Doe.");
+  assert.equal(frRules("1 photo and the highlights video from the day."), "1 photo et la vidéo des faits saillants de la journée.");
+});

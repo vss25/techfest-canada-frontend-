@@ -929,7 +929,7 @@ export default function ApprovedRoute({ fallback = null }) {
     // `inclusions`: what the ticket includes (Admin › Tickets), shown in the purchase panel and on the passes.
     types: types ? types.map((t) => ({ id: t.id, name: t.name, note: t.description, cents: t.priceCents, c: t.priceCents, inclusions: t.inclusions || [], exclusions: t.exclusions || [],
       // The early-bird line (Dec 6 2026): the price after, the last day on sale, whether places are limited.
-      after: t.priceAfterCents, ends: t.salesEnd, limited: !!t.limited })) : undefined,
+      after: t.priceAfterCents, ends: t.salesEnd, limited: !!t.limited, pass: !!t.pass })) : undefined,
     sessionsData,
     PT: partnerRows ? (base) => {
       const out = {};

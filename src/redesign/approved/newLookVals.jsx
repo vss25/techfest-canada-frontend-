@@ -1,4 +1,5 @@
 import { priceAfterLine } from "../../lib/priceAfter";
+import { POWER_PASS_PATH, splitPowerPass } from "../../lib/powerPassLink";
 import GalleryPage from "./GalleryPage";
 import React from "react";
 import { AboutTeam, AppQr, ExhibitSoon, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
@@ -423,7 +424,7 @@ export function applyNewLook(v, self, opts) {
     if (own) v.evOnStage = <OnStage three={spkShown.length > 4} speakers={withOpen(spkShown)} id={phone ? "m-speakers" : "ev-speakers"}
       onAll={!fullList && own.length > 8 ? go(`${cityPath(city)}/speakers`) : undefined} />;
     v.ptAll = !fullList && (p.evPartnerCount || 0) > 12 ? go(`${cityPath(city)}/partners`) : null;
-    if (onSale) v.passes = <Passes types={types} onBuy={openTix} />;
+    if (onSale) v.passes = <Passes types={types} onBuy={openTix} onPower={toPower} />;
     // A coming-soon event has no agenda, speakers or partners sections yet, so header 2's links had nowhere to
     // land (found on Montreal, Nov 27 2026). Each gets a short "coming soon" section with the same address.
     if (v.isEventSoon) {
@@ -534,6 +535,18 @@ export function applyNewLook(v, self, opts) {
   // ---- What each ticket includes, in the purchase panel (Nov 26 2026, the owner: "the inclusions are not shown
   // in the Ticket Purchase Experience. Fix this for mobile and desktop"). The list staff write in Admin › Tickets
   // sits under the ticket's line, on the computer drawer and the phone sheet alike. ----
+  // A city combo's "the Power Pass" opens the Flagship Event's passes (Dec 6 2026), closing the drawer / sheet first.
+  const toPower = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    self.setState(phone ? { sheet: null } : { drawer: false });
+    if (s.screen === "event" && city === "tor" && typeof window !== "undefined") window.history.replaceState(window.history.state, "", POWER_PASS_PATH);
+    else p.navigate(POWER_PASS_PATH);
+    scrollToSection("passes");
+  };
+  const withPower = (x, isPass) => {
+    const parts = isPass ? splitPowerPass(x) : null;
+    return parts ? <>{parts[0]}<a href={POWER_PASS_PATH} className="nl-plink" onClick={toPower}>{parts[1]}</a>{parts[2]}</> : x;
+  };
   if (Array.isArray(v.tickets)) {
     v.tickets = v.tickets.map((tk) => {
       const clean = (a) => (Array.isArray(a) ? a : []).map((x) => String(x || "").trim()).filter(Boolean);
@@ -546,7 +559,7 @@ export function applyNewLook(v, self, opts) {
       return { ...tk, incl: (
         <>
           {after ? <p className="nl-after">{after}</p> : null}
-          {list.length ? <ul className="nl-incl" aria-label={`${tk.name} includes`}>{list.map((x) => <li key={x}>{x}</li>)}</ul> : null}
+          {list.length ? <ul className="nl-incl" aria-label={`${tk.name} includes`}>{list.map((x) => <li key={x}>{withPower(x, tk.pass)}</li>)}</ul> : null}
           {out.length ? <ul className="nl-incl nl-excl" aria-label={`${tk.name} doesn't include`}>{out.map((x) => <li key={x}><span className="nl-sr">Not included: </span>{x}</li>)}</ul> : null}
         </>
       ) };

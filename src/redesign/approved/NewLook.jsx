@@ -1,4 +1,5 @@
 import { priceAfterLine } from "../../lib/priceAfter";
+import { POWER_PASS_PATH, splitPowerPass } from "../../lib/powerPassLink";
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Award, Briefcase, Coffee, Cpu, Flame, Layers, MessagesSquare, Mic, Users, Zap } from "lucide-react";
@@ -461,7 +462,7 @@ const money = (cents) => {
 const perks = (note) => String(note || "").split(/\n|•|;|·/).map((x) => x.replace(/^[-*\s]+/, "").trim()).filter(Boolean).slice(0, 5);
 
 /** Event page: "Choose your pass", one ticket-shaped card per ticket type. Only while tickets are on sale. */
-export function Passes({ types, onBuy, id = "ev-passes" }) {
+export function Passes({ types, onBuy, onPower, id = "ev-passes" }) {
   if (!types || !types.length) return null;
   return (
     // Nov 26 2026 (the design review): the designer's gradient behind the passes, and no giant "pass" word.
@@ -477,7 +478,11 @@ export function Passes({ types, onBuy, id = "ev-passes" }) {
             <div className="nx-perf" />
             {/* What the ticket includes (Admin › Tickets) when it has a list; else the bits of its one-line description. */}
             <ul>
-              {(t.inclusions && t.inclusions.length ? t.inclusions.slice(0, 8) : perks(t.note)).map((p) => <li key={p}>{p}</li>)}
+              {(t.inclusions && t.inclusions.length ? t.inclusions.slice(0, 8) : perks(t.note)).map((p) => {
+                // A city combo's "the Power Pass" links to the Flagship Event's passes (Dec 6 2026).
+                const parts = t.pass ? splitPowerPass(p) : null;
+                return <li key={p}>{parts ? <>{parts[0]}<a href={POWER_PASS_PATH} className="nl-plink" onClick={onPower}>{parts[1]}</a>{parts[2]}</> : p}</li>;
+              })}
               {/* What it doesn't include (Admin › Tickets, Dec 6 2026). */}
               {(t.exclusions || []).slice(0, 4).map((p) => <li key={`x-${p}`} className="nx-excl"><span className="nl-sr">Not included: </span>{p}</li>)}
             </ul>

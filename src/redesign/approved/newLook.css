@@ -1639,3 +1639,6 @@ html .ap-root main div[style]:has(> .nx-app-shot) { background-color: transparen
    A plain sentence, never a struck-out price. Purchase panel (computer drawer and phone sheet) and the pass cards. */
 .ap-root .nl-after { margin: 4px 0 6px; font-size: 13px; line-height: 19px; font-weight: 600; color: #F5A623; }
 .ap-root .nx-pass .nx-after { margin: 6px 0 0; font-size: 13px; line-height: 19px; font-weight: 500; color: #F5A623; }
+/* A city combo's "the Power Pass" → the Flagship Event's passes (Dec 6 2026). */
+.ap-root .nl-plink { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: #F5A623; text-underline-offset: 3px; }
+.ap-root .nl-plink:hover, .ap-root .nl-plink:focus-visible { color: #F5A623; }

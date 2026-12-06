@@ -92,7 +92,7 @@ export default function GalleryPage({ ev, label, title = "Gallery", back, onBack
               ))}
             </div>
           ) : <span />}
-          <span className="nx-evg-hint">Click any photo to see it large</span>
+          {photos.length ? <span className="nx-evg-hint">Click any photo to see it large</span> : null}
         </div>
         {!photos.length ? <p className="nx-lead">Photos from this event will be here after it.</p> : null}
         <ul className="nx-evg-grid" key={f}>

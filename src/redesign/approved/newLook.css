@@ -1665,3 +1665,10 @@ html .ap-root main div[style]:has(> .nx-app-shot) { background-color: transparen
 @media (max-width: 1023px) { .ap-root .nl-hero > .nx-hero-endlogo { display: none; } }
 .ap-phone .ap-root .nx-hero-endlogo { display: none; }
 @media (prefers-reduced-motion: reduce) { .ap-root .nl-hero > .nx-hero-endlogo { transition: none; } }
+
+/* The post-show report card's thumbnail is the report's cover (Dec 6 2026, the owner: "Update the thumbnail of the report"). */
+.ap-root [data-report-thumb] {
+  background: #151035 url(/report-2026-cover.jpg) center / cover no-repeat !important;
+  color: transparent !important; font-size: 0 !important; border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}

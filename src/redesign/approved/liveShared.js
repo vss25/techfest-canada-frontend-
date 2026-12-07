@@ -207,6 +207,9 @@ export function fixReportCard(root) {
     const t = (n.nodeValue || "").trim();
     if (!REPORT_OLD.test(t) && t !== REPORT_LINE && t !== REPORT_FR) continue;
     if (REPORT_OLD.test(t)) n.nodeValue = REPORT_LINE;   // the French site's dictionary then puts it in French
+    // The card's thumbnail: the report's own cover (public/report-2026-cover.jpg, newLook.css) instead of "TTFC 2026 REPORT".
+    const thumb = n.parentElement && n.parentElement.parentElement && n.parentElement.parentElement.previousElementSibling;
+    if (thumb && !thumb.hasAttribute("data-report-thumb") && /2026/.test(thumb.textContent || "")) thumb.setAttribute("data-report-thumb", "");
     const tag = n.parentElement && n.parentElement.previousElementSibling;
     if (tag && REPORT_TAG.test((tag.textContent || "").trim()) && tag.style.display !== "none") tag.style.display = "none";
   }

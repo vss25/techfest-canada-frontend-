@@ -7,7 +7,7 @@ import { useToast } from "../toastContext";
 import { useAdmin } from "../adminContext";
 import { useAdminEvent } from "../eventContext";
 import {
-  Badge, Banner, Button, Card, Drawer, EmptyState, ErrorState, Field, Input, LoadingState, PageHeader, Switch,
+  Badge, Banner, Button, Card, Drawer, EmptyState, ErrorState, Field, Input, LoadingState, PageHeader, Select, Switch,
   TableWrap, focusRing,
 } from "../ui";
 import BulletListEditor from "../BulletListEditor";
@@ -88,6 +88,7 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
     price: type?.priceCents != null ? String(type.priceCents / 100) : "",
     capacity: type?.capacity != null ? String(type.capacity) : "",
     priceAfter: type?.priceAfterCents != null ? String(type.priceAfterCents / 100) : "",
+    appAccess: type?.appAccess === "view" ? "view" : "full",
     inclusions: type?.inclusions?.length ? [...type.inclusions] : [""],
     exclusions: type?.exclusions?.length ? [...type.exclusions] : [""],
     salesStart: toInputDate(type?.salesStart), salesEnd: toInputDate(type?.salesEnd),
@@ -116,6 +117,7 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
       name: f.name.trim(), description: f.description.trim(), priceCents: Math.round(price * 100),
       capacity: f.capacity === "" ? null : Number(f.capacity),
       priceAfterCents: after === null ? null : Math.round(after * 100),
+      appAccess: f.appAccess === "view" ? "view" : "full",
       inclusions: finishList(f.inclusions), exclusions: finishList(f.exclusions),
       salesStart: f.salesStart || null, salesEnd: f.salesEnd || null, active: !!f.active,
       ...(pass ? { covers: [...new Set([...f.covers, pass.mainKey])] } : {}),
@@ -154,6 +156,15 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
             {/* Dec 6 2026 (the owner): the early bird says what it goes to, never a struck-out "was" price. */}
             <Field label="Price after the early bird (optional)" hint={'The website shows "Early bird price. Goes to $… after" the On sale until day. Empty: no line.'}>{(id) => <Input id={id} type="number" inputMode="decimal" min="0" step="1" value={f.priceAfter} onChange={set("priceAfter")} disabled={off} />}</Field>
           </div>
+          {/* Dec 6 2026 (the owner approved): what the pass allows in the TTFC app (2027 passes; 2026 holders keep full). */}
+          <Field label="App access" hint="View only: they see who's attending and can be messaged, but can't start messages, send connection requests or share contact details. Speakers, exhibitors and staff keep full access.">
+            {(id) => (
+              <Select id={id} value={f.appAccess} onChange={set("appAccess")} disabled={off}>
+                <option value="full">Full: message, connect and share contact details</option>
+                <option value="view">View attendees only</option>
+              </Select>
+            )}
+          </Field>
           <Switch label="On sale" description="Off hides it from the website without deleting it." checked={!!f.active} onChange={(v) => update((x) => ({ ...x, active: v }))} disabled={off} />
         </FormSection>
         <FormSection title="What's included" hint="One point per line; each shows as a ✓ bullet on the website. Enter adds the next point, and pasting a list adds one point per line.">

@@ -15,9 +15,16 @@ import { heroStillOnly, heroVideoSrc } from "../lib/siteFiles";
 ========================================================= */
 
 const TALL = "(max-aspect-ratio: 1/1)";
+/* holdEnd (Dec 6 2026, the owner: the TTFC logo appears once the home video ends on the lit-up flagship event,
+   desktop and large screens only): on screens at least 1024 px wide the video plays once and stays on its last
+   frame, then tells the page (window event HERO_ENDED; window.__ttfcHeroEnded for anything that mounts later).
+   Phones and tablets keep the loop. */
+export const HERO_ENDED = "ttfc:hero-ended";
+const LARGE = "(min-width: 1024px)";
+const isLarge = () => { try { return !!window.matchMedia?.(LARGE).matches && !isTall(); } catch { return false; } };
 const isTall = () => { try { return !!window.matchMedia?.(TALL).matches; } catch { return false; } };
 
-export default function HeroBackgroundVideo({ src, mobileSrc, position = "center", anyDevice = false, onPlaying }) {
+export default function HeroBackgroundVideo({ src, mobileSrc, position = "center", anyDevice = false, onPlaying, holdEnd = false }) {
   const wide = heroVideoSrc(src);
   const tallUrl = heroVideoSrc(mobileSrc);
   const [tall, setTall] = useState(() => (typeof window !== "undefined" && isTall()));
@@ -25,6 +32,8 @@ export default function HeroBackgroundVideo({ src, mobileSrc, position = "center
   const ref = useRef(null);
   const [ready, setReady] = useState(false);   // allowed and the page has loaded: render the <video>
   const [playing, setPlaying] = useState(false);
+  const [once] = useState(() => holdEnd && typeof window !== "undefined" && isLarge());
+  const ended = useRef(false);
   // The device turned: the other cut, faded in again once it plays.
   useEffect(() => {
     if (!tallUrl || !window.matchMedia) return undefined;
@@ -60,6 +69,7 @@ export default function HeroBackgroundVideo({ src, mobileSrc, position = "center
     if (!ready || !v) return undefined;
     let visible = true;
     const sync = () => {
+      if (ended.current) return;   // held on its last frame
       if (visible && !document.hidden) v.play().catch(() => {});
       else v.pause();
     };
@@ -78,7 +88,7 @@ export default function HeroBackgroundVideo({ src, mobileSrc, position = "center
       ref={ref}
       src={url}
       muted
-      loop
+      loop={!once}
       autoPlay
       playsInline
       disablePictureInPicture
@@ -87,6 +97,7 @@ export default function HeroBackgroundVideo({ src, mobileSrc, position = "center
       tabIndex={-1}
       onPlaying={() => { setPlaying(true); onPlaying?.(); }}
       onError={() => setReady(false)}
+      onEnded={once ? () => { ended.current = true; window.__ttfcHeroEnded = true; window.dispatchEvent(new Event(HERO_ENDED)); } : undefined}
       style={{
         position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: position,
         opacity: playing ? 1 : 0, transition: "opacity .8s ease", pointerEvents: "none",

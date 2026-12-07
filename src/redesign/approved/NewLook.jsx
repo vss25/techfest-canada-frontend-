@@ -1,5 +1,6 @@
 import { priceAfterLine } from "../../lib/priceAfter";
 import { POWER_PASS_PATH, splitPowerPass } from "../../lib/powerPassLink";
+import { HERO_ENDED } from "../../components/HeroBackgroundVideo";
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Award, Briefcase, Coffee, Cpu, Flame, Layers, MessagesSquare, Mic, Users, Zap } from "lucide-react";
@@ -654,4 +655,18 @@ export function ContactDone({ email, topic, inbox, onAgain }) {
       <a href="#" className="nx-btn" onClick={onAgain}>Send another message</a>
     </div>
   );
+}
+
+/* The TTFC logo over the home banner (Dec 6 2026, the owner): it fades in above Meet | Build | Scale once the hero
+   video has ended on the lit-up flagship event. Desktop and large screens only (the video only ends there: see
+   HeroBackgroundVideo holdEnd; the CSS hides it below 1024 px and on the phone layout). */
+export function HeroEndLogo() {
+  const [shown, setShown] = React.useState(() => typeof window !== "undefined" && !!window.__ttfcHeroEnded);
+  React.useEffect(() => {
+    if (shown) return undefined;
+    const on = () => setShown(true);
+    window.addEventListener(HERO_ENDED, on);
+    return () => window.removeEventListener(HERO_ENDED, on);
+  }, [shown]);
+  return <img className={`nx-hero-endlogo${shown ? " is-on" : ""}`} src="/ttfc-logo-header.png" alt="" aria-hidden="true" width={422} height={222} decoding="async" />;
 }

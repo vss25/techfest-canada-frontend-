@@ -1547,7 +1547,15 @@ html .ap-root main div[style]:has(> .nx-app-shot) { background-color: transparen
 .ap-root .nx-agt-row.is-feat { background: linear-gradient(90deg, #350D45 0%, #2B1045 50%, #1C1541 100%); }
 .ap-root .nx-agt-row.is-feat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #CE29A9; }
 .ap-root .nx-agt-day { padding: 12px 22px; background: #12062A; border-top: 1px solid #3D0274; border-bottom: 1px solid #3D0274; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #E984B4; }
+/* Dec 6 2026, the owner: desktop shows the agenda like the phone does, one stacked card per session
+   (time, then the type icon and chips, then the details), not the three-column table. */
+.ap-root .nx-agt-head { display: none; }
+.ap-root .nx-agt-row { grid-template-columns: 1fr; padding: 22px 28px 24px; gap: 12px; }
+.ap-root .nx-agt-row > * { padding: 0; }
+.ap-root .nx-agt-row time { align-self: start; font-size: 15px; }
+.ap-root .nx-agt-det::before { display: none; }
 @media (max-width: 760px) {
+  .ap-root .nx-agt-row time { font-size: 14px; }
   .ap-root .nx-agt-head { display: none; }
   .ap-root .nx-agt-row { grid-template-columns: 1fr; padding: 16px 16px 18px 18px; gap: 10px; }
   .ap-root .nx-agt-row > * { padding: 0; }
@@ -1642,3 +1650,4 @@ html .ap-root main div[style]:has(> .nx-app-shot) { background-color: transparen
 /* A city combo's "the Power Pass" → the Flagship Event's passes (Dec 6 2026). */
 .ap-root .nl-plink { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: #F5A623; text-underline-offset: 3px; }
 .ap-root .nl-plink:hover, .ap-root .nl-plink:focus-visible { color: #F5A623; }
+.ap-phone .ap-root .nx-agt-row time { font-size: 14px; }

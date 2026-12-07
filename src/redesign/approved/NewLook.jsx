@@ -3,7 +3,6 @@ import { POWER_PASS_PATH, splitPowerPass } from "../../lib/powerPassLink";
 import { HERO_ENDED } from "../../components/HeroBackgroundVideo";
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Award, Briefcase, Coffee, Cpu, Flame, Layers, MessagesSquare, Mic, Users, Zap } from "lucide-react";
 import { linkFor, onLinks } from "../../lib/siteCopy";
 
 // The production home page's rotating globe with the pillars and sectors: loaded only when Next up is shown.
@@ -396,13 +395,8 @@ export function AgendaHighlights({ events, initial, onAll }) {
 }
 
 /* The agenda table (Dec 2 2026, the designer's agenda.jpg in the owner's Website folder): Time | Session type |
-   Session details, a type icon beside its chip, and the sessions marked Featured in Admin › Agenda on the
-   magenta band. Phones stack each row. */
-const TYPE_ICONS = {
-  networking: Layers, break: Coffee, keynote: Mic, opening: Mic, closing: Mic, panel: Users, fireside: Flame,
-  provocation: Zap, briefing: Briefcase, dialogue: MessagesSquare, awards: Award,
-};
-const iconFor = (s) => TYPE_ICONS[s.format] || (s.isBreak ? Coffee : /network/i.test(s.kind) ? Layers : /keynote|remarks|opening|closing/i.test(s.kind) ? Mic : /panel/i.test(s.kind) ? Users : Cpu);
+   Session details and the sessions marked Featured in Admin › Agenda on the magenta band. Every screen stacks
+   each row (Dec 6 2026), and the type icons are gone (Dec 6 2026, the owner: "Remove the icons from agenda"). */
 export function AgendaTable({ sessions, tz }) {
   const rows = sessions || [];
   return (
@@ -411,7 +405,6 @@ export function AgendaTable({ sessions, tz }) {
         <span role="columnheader">Time{tz ? ` (${tz})` : ""}</span><span role="columnheader">Session type</span><span role="columnheader">Session details</span>
       </div>
       {rows.map((s, i) => {
-        const Icon = iconFor(s);
         const dayRow = s.day && s.day !== (rows[i - 1] || {}).day ? (<div key={`d${s.day}`} className="nx-agt-day" role="row"><span role="cell">Day {s.day}</span></div>) : null;
         return (
           <React.Fragment key={i}>
@@ -419,7 +412,6 @@ export function AgendaTable({ sessions, tz }) {
             <div className={`nx-agt-row${s.featured ? " is-feat" : ""}`} role="row">
               <time role="cell">{s.range || s.time || "Soon"}</time>
               <div className="nx-agt-type" role="cell">
-                <span className="nx-agt-ic" aria-hidden="true"><Icon size={16} strokeWidth={1.8} /></span>
                 <span className="nx-chips">{s.kind ? <span className="nx-kind nx-kind-chip">{s.kind}</span> : null}{s.pillar ? <span className="nx-kind nx-kind-chip nx-pillar-chip">{s.pillar}</span> : null}</span>
               </div>
               <div className="nx-agt-det" role="cell">
@@ -468,7 +460,7 @@ export function Passes({ types, onBuy, onPower, id = "ev-passes" }) {
   return (
     // Nov 26 2026 (the design review): the designer's gradient behind the passes, and no giant "pass" word.
     <section className="nx-s nx-stage nx-passbg" id={id}><div className="nx-wrap">
-      <Head ghost={false} title="Choose your pass" lead="Prices in CAD. Taxes are shown at payment." />
+      <Head ghost={false} title="Choose your pass" lead="All prices in CAD + applicable taxes." />
       <div className={`nx-passes n${Math.min(types.length, 4)}`}>
         {types.map((t) => (
           <div key={t.id || t.name} className="nx-pass">

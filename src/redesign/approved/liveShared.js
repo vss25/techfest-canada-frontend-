@@ -193,6 +193,25 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
    no real plan exists yet. Every button or link that opens it is hidden after each render; the board's note
    "The floor plan is published closer to the event." stays, since it isn't a button. Remove this once a real
    plan is uploaded. */
+/* The post-show report card (Dec 6 2026, the owner): its line reads "2026 Post Show Report Now Available" and the
+   pink "Toronto 2026 post-show report" above it goes. The card is on the board, so its text is changed here (only a
+   text node's value and that one span's display: React keeps working). English and the French site's words. */
+const REPORT_OLD = /^(See who was in the room in Toronto, and what they did next\.|Découvrez qui était présent à Toronto, et ce qui a suivi\.)$/;
+const REPORT_TAG = /^(Toronto 2026 post-show report|Rapport post-événement de Toronto 2026)$/i;
+const REPORT_FR = "Le rapport post-événement 2026 est disponible";
+export const REPORT_LINE = "2026 Post Show Report Now Available";
+export function fixReportCard(root) {
+  if (!root || typeof document === "undefined") return;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const t = (n.nodeValue || "").trim();
+    if (!REPORT_OLD.test(t) && t !== REPORT_LINE && t !== REPORT_FR) continue;
+    if (REPORT_OLD.test(t)) n.nodeValue = REPORT_LINE;   // the French site's dictionary then puts it in French
+    const tag = n.parentElement && n.parentElement.previousElementSibling;
+    if (tag && REPORT_TAG.test((tag.textContent || "").trim()) && tag.style.display !== "none") tag.style.display = "none";
+  }
+}
+
 export function hideFloorPlan(root) {
   if (!root || typeof document === "undefined") return;
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

@@ -381,7 +381,7 @@ export function applyNewLook(v, self, opts) {
     v.homeLastYear = <LastYear photos={hl.length ? hl.slice(0, hlCount) : PHOTOS} more={hl.length > hlCount ? hl.length - hlCount : 0} onGallery={v.goPast} />;
     // In good company: last year's partners (the owner: "old partners"); the stand-ins until those arrive.
     const logos2026 = (p.past2026 && p.past2026.logos) || [];
-    v.homePartners = <PartnersStrip alt label="Partners · Toronto 2026" logos={logos2026.length ? logos2026 : ptn} onAll={v.goPartners || v.goPartnersAll} />;
+    v.homePartners = <PartnersStrip alt label="" logos={logos2026.length ? logos2026 : ptn} onAll={v.goPartners || v.goPartnersAll} />;
     // Vancouver's "Partner with TTFC" form (Nov 30 2026, the owner: "Replicate the partners form on Vancouver on the home
     // page and other pages too").
     v.homeForm = <PartnerContact v={v} phone={phone} place="TTFC 2027" at />;

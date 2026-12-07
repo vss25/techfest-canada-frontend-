@@ -551,9 +551,10 @@ export function applyNewLook(v, self, opts) {
       const out = clean(tk.exclusions);
       // Dec 6 2026 (the owner): "Early bird price. Goes to $999 after Sept 30, 2027…" over the lists, never a struck-out price.
       const after = priceAfterLine({ cents: tk.cents != null ? tk.cents : tk.c, after: tk.after, ends: tk.ends, limited: tk.limited });
-      if (!list.length && !out.length && !after) return tk;
       return { ...tk, incl: (
         <>
+          {/* Dec 6 2026, the owner: the tax statement with every price. */}
+          <p className="nl-tax">CAD + applicable taxes</p>
           {after ? <p className="nl-after">{after}</p> : null}
           {list.length ? <ul className="nl-incl" aria-label={`${tk.name} includes`}>{list.map((x) => <li key={x}>{withPower(x, tk.pass)}</li>)}</ul> : null}
           {out.length ? <ul className="nl-incl nl-excl" aria-label={`${tk.name} doesn't include`}>{out.map((x) => <li key={x}><span className="nl-sr">Not included: </span>{x}</li>)}</ul> : null}

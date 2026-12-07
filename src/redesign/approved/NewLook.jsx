@@ -466,6 +466,8 @@ export function Passes({ types, onBuy, onPower, id = "ev-passes" }) {
           <div key={t.id || t.name} className="nx-pass">
             <h3>{t.name}</h3>
             <div className="nx-price">{money(t.cents)}</div>
+            {/* Dec 6 2026, the owner: the tax statement with every price. */}
+            <p className="nx-tax">CAD + applicable taxes</p>
             {/* The early-bird line (Dec 6 2026): what it goes to and when, never a struck-out price. */}
             {priceAfterLine(t) ? <p className="nx-after">{priceAfterLine(t)}</p> : null}
             <div className="nx-perf" />

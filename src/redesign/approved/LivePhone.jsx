@@ -11,7 +11,7 @@ import { multiCheckout, panelMoney } from "../../lib/ticketsApi";
 import WhyComeBox, { WhyComeBody } from "../../components/WhyComeBox";
 import { openCallBooking } from "./bookCall";
 import WhyWheel from "./WhyWheel";
-import { EMAIL_RE, PAGE_FORM, hideFloorPlan, PAGE_PATH, SCREEN_PATH, cityPath, fieldsNear, pick, post, sendForm, splitName } from "./liveShared";
+import { EMAIL_RE, PAGE_FORM, hideFloorPlan, fixReportCard, PAGE_PATH, SCREEN_PATH, cityPath, fieldsNear, pick, post, sendForm, splitName } from "./liveShared";
 import AttendeeForm from "./AttendeeForm";
 import CouponBox from "./CouponBox";
 import { orderFrom } from "./attendeeOrder";
@@ -46,9 +46,11 @@ export default class LivePhone extends ApprovedPhone {
     if (this.props.data?.types) this.setState({ q: this.props.data.types.map(() => 0) });
     this.afterRoute();
     hideFloorPlan(this.rootEl);
+    fixReportCard(this.rootEl);
   }
   componentDidUpdate(prev) {
     hideFloorPlan(this.rootEl);
+    fixReportCard(this.rootEl);
     if (prev.routeKey !== this.props.routeKey) this.afterRoute();
     if (prev.data?.types !== this.props.data?.types && this.props.data?.types) this.setState({ q: this.props.data.types.map(() => 0), step: 1 });
   }

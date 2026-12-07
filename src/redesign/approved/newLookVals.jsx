@@ -2,7 +2,7 @@ import { priceAfterLine } from "../../lib/priceAfter";
 import { POWER_PASS_PATH, splitPowerPass } from "../../lib/powerPassLink";
 import GalleryPage from "./GalleryPage";
 import React from "react";
-import { AboutTeam, AppQr, ExhibitSoon, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone } from "./NewLook";
+import { AboutTeam, AppQr, ExhibitSoon, InvitedSection, Newsroom, AgendaPage, CardMedia, Countdown, DayGlance, KeyDates, LastYear, OnStage, Pillars, SoonSections, PageHero, PartnersStrip, Passes, SpeakerPage, ContactDone, HeroEndLogo } from "./NewLook";
 import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, post, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
@@ -352,7 +352,8 @@ export function applyNewLook(v, self, opts) {
     v.homeOrder = Array.isArray(p.homeOrder) && p.homeOrder.length ? p.homeOrder : ["highlights", "partners", "next", "speakers", "form"];
     v.heroCtas = <></>;
     // The tagline is the page's heading now that the banner has no other text.
-    v.heroTag = <h1 className="nx-tagline" aria-label="Meet, Build, Scale"><span>Meet</span><i aria-hidden="true" /><span>Build</span><i aria-hidden="true" /><span>Scale</span></h1>;
+    // Dec 6 2026, the owner: the TTFC logo appears above it once the hero video ends (desktop and large screens).
+    v.heroTag = <><HeroEndLogo /><h1 className="nx-tagline" aria-label="Meet, Build, Scale"><span>Meet</span><i aria-hidden="true" /><span>Build</span><i aria-hidden="true" /><span>Scale</span></h1></>;
     v.homeNext = <Pillars />;
     // Past speakers: last year's (Toronto 2026). Website review (Nov 30 2026): smaller and more of them,
     // ten in two rows of five (phones: two across), so the featured names such as Evan Solomon all show.
@@ -373,8 +374,9 @@ export function applyNewLook(v, self, opts) {
       const base = v.homeHero || { img: c.img, alt: "The Tech Festival Canada", eyebrow: "", title: "", blurb: "", credit: c.credit, posD: c.posD || "center", pos: c.pos || c.posD || "center" };
       v.homeHero = { ...base, img: own.img, credit: "", posD: "center", pos: "center" };
     }
-    if (own.video) { v.heroVideo = <HeroBackgroundVideo key={own.video + (own.videoMobile || "")} src={own.video} mobileSrc={own.videoMobile} position="center bottom" anyDevice />; v.hideCredit = true; }
+    if (own.video) { v.heroVideo = <HeroBackgroundVideo key={own.video + (own.videoMobile || "")} src={own.video} mobileSrc={own.videoMobile} position="center bottom" anyDevice holdEnd />; v.hideCredit = true; }
     else if (own.img) v.heroVideo = null;   // its own picture, no video of its own: the picture shows, not the event's video
+    else if (React.isValidElement(v.heroVideo)) v.heroVideo = React.cloneElement(v.heroVideo, { holdEnd: true });   // the event's video: ends on the logo too
     // The pictures chosen in Admin › Home page (and how many of them), else the built-in five.
     const hl = (p.homeOwn && p.homeOwn.photos) || [];
     const hlCount = p.homeOwn && Number.isFinite(p.homeOwn.photoCount) ? p.homeOwn.photoCount : 5;

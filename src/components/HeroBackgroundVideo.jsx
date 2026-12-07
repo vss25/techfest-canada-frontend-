@@ -20,6 +20,13 @@ const TALL = "(max-aspect-ratio: 1/1)";
    frame, then tells the page (window event HERO_ENDED; window.__ttfcHeroEnded for anything that mounts later).
    Phones and tablets keep the loop. */
 export const HERO_ENDED = "ttfc:hero-ended";
+/* Timing (Dec 6 2026, the owner: "appear immediately after Toronto 2027 flagship appears"). The home video's
+   "TTFC 2027 · The Flagship Event" title is fully lit at about 9.3 s, and its last second fades to black, so the
+   logo is cued at CUE_AT and the video stops at HOLD_AT, still lit. Both are fractions of the video's length
+   (9.3 / 16.9 s and 15.5 / 16.9 s), so a re-cut of similar shape keeps working. */
+const CUE_AT = 0.55;
+const HOLD_AT = 0.92;
+const cue = () => { if (!window.__ttfcHeroEnded) { window.__ttfcHeroEnded = true; window.dispatchEvent(new Event(HERO_ENDED)); } };
 const LARGE = "(min-width: 1024px)";
 const isLarge = () => { try { return !!window.matchMedia?.(LARGE).matches && !isTall(); } catch { return false; } };
 const isTall = () => { try { return !!window.matchMedia?.(TALL).matches; } catch { return false; } };
@@ -69,7 +76,7 @@ export default function HeroBackgroundVideo({ src, mobileSrc, position = "center
     if (!ready || !v) return undefined;
     let visible = true;
     const sync = () => {
-      if (ended.current) return;   // held on its last frame
+      if (ended.current) return;   // held on its lit frame
       if (visible && !document.hidden) v.play().catch(() => {});
       else v.pause();
     };
@@ -80,6 +87,23 @@ export default function HeroBackgroundVideo({ src, mobileSrc, position = "center
     document.addEventListener("visibilitychange", sync);
     return () => { io?.disconnect(); document.removeEventListener("visibilitychange", sync); };
   }, [ready, url]);
+
+  // holdEnd: the logo at CUE_AT, and the video held at HOLD_AT (checked every frame while it plays).
+  useEffect(() => {
+    const v = ref.current;
+    if (!once || !ready || !v) return undefined;
+    let raf = 0;
+    const tick = () => {
+      const d = v.duration;
+      if (d && Number.isFinite(d)) {
+        if (v.currentTime >= d * CUE_AT) cue();
+        if (v.currentTime >= d * HOLD_AT) { ended.current = true; v.pause(); cue(); return; }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [once, ready, url]);
 
   if (!ready) return null;
   return (
@@ -97,7 +121,7 @@ export default function HeroBackgroundVideo({ src, mobileSrc, position = "center
       tabIndex={-1}
       onPlaying={() => { setPlaying(true); onPlaying?.(); }}
       onError={() => setReady(false)}
-      onEnded={once ? () => { ended.current = true; window.__ttfcHeroEnded = true; window.dispatchEvent(new Event(HERO_ENDED)); } : undefined}
+      onEnded={once ? () => { ended.current = true; cue(); } : undefined}
       style={{
         position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: position,
         opacity: playing ? 1 : 0, transition: "opacity .8s ease", pointerEvents: "none",

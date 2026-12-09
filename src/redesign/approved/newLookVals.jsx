@@ -16,6 +16,7 @@ import { SPK_MIN } from "./speakerGrid";
 import { heroStillOnly } from "../../lib/siteFiles";
 import { EventBar, PartnerForm, TopBar } from "./SiteBars";
 import { INVITED_NOTE, VANCOUVER_2027_INVITED } from "../../data/invitedVancouver2027";
+import { MONTREAL_INVITED_NOTE, MONTREAL_2027_INVITED } from "../../data/invitedMontreal2027";
 import { PRESS } from "../../data/press";
 
 /* Fills the boards' new-look slots (tools/newlook_patch2.py) with live data. Shared by the desktop and phone
@@ -286,10 +287,12 @@ export function applyNewLook(v, self, opts) {
   // Vancouver's partners section (Website review, Nov 30 2026): until it has partners of its own, "Who's invited"
   // with the organizations from its prospectus, labelled Vancouver 2027 (not Toronto 2026's logos).
   // Dec 1 2026: the list is edited in Admin › Event pages (Who's invited); Vancouver's built-in one until it's saved there.
-  const invited = c.invited || (city === "van" ? VANCOUVER_2027_INVITED : null);
+  // Dec 9 2026: Montréal has its own built-in list too, from its prospectus.
+  const builtIn = city === "van" ? [VANCOUVER_2027_INVITED, INVITED_NOTE] : city === "mtl" ? [MONTREAL_2027_INVITED, MONTREAL_INVITED_NOTE] : null;
+  const invited = c.invited || (builtIn && builtIn[0]);
   if (invited && invited.length && !(p.evPartners && p.evPartners.length) && (eventScreen || s.screen === "event")) {
     const yr = (CITY_EVENT[city] && CITY_EVENT[city].year) || "";
-    v.evInvited = <InvitedSection groups={invited} note={c.invited ? c.invitedNote : INVITED_NOTE} label={`${c.name || ""} ${yr}`.trim()} />;
+    v.evInvited = <InvitedSection groups={invited} note={c.invited ? c.invitedNote : builtIn[1]} label={`${c.name || ""} ${yr}`.trim()} />;
     v.evInvitedTitle = "Who's invited";
   }
   // The Newsroom: the real press releases (data/press.js) instead of the board's sample headlines.
@@ -402,8 +405,9 @@ export function applyNewLook(v, self, opts) {
     v.recapCaption = HIGHLIGHTS_2026.title;
   }
   // The Toronto 2026 page: that event's whole agenda, above its speakers.
+  // Dec 9 2026 (the owner: match the Vancouver agenda): no magenta "featured" rows here, and the date pill shows.
   if (s.screen === "past" && p.pastSessions && p.pastSessions.length) {
-    v.pastAgenda = <div className="nx-inpast"><DayGlance full sessions={p.pastSessions.map((r) => ({ ...r, media: mediaOf(r) }))} id={phone ? "m-agenda" : "ev-agenda"} head={{ eyebrow: "Toronto 2026", tz: "ET" }} /></div>;
+    v.pastAgenda = <div className="nx-inpast"><DayGlance full sessions={p.pastSessions.map((r) => ({ ...r, featured: false, media: mediaOf(r) }))} id={phone ? "m-agenda" : "ev-agenda"} head={{ eyebrow: "Toronto 2026", date: "October 26–27, 2026", tz: "ET" }} /></div>;
   }
 
   // An event's page is the full page once it has an agenda or confirmed speakers of its own; until then it is the

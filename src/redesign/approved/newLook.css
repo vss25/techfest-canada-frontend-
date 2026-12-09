@@ -1679,3 +1679,34 @@ html .ap-root main div[style]:has(> .nx-app-shot) { background-color: transparen
 /* The tax statement under every price (Dec 6 2026, the owner). */
 .ap-root .nx-pass .nx-tax { margin: 2px 0 0; font-size: 13px; line-height: 18px; font-weight: 500; color: rgba(255, 255, 255, 0.62); }
 .ap-root .nl-tax { margin: 2px 0 6px; font-size: 12px; line-height: 17px; font-weight: 500; opacity: 0.7; }
+
+/* Event brochure pop-up (Dec 9 2026): the button in the event's menu bar (desktop), the one under the "Why come"
+   text, and the dialog with the Brochure section's own form. */
+.ap-root header.nl-head2 [data-brochure-nav] { margin-left: auto; display: flex; align-items: center; }
+.ap-root .nx-bro-navbtn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); color: #FFFFFF; font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.ap-root .nx-bro-navbtn:hover { background: rgba(197, 64, 138, 0.28); border-color: #C5408A; }
+.ap-root .nx-bro-navbtn:focus-visible, .ap-root .nx-bro-x:focus-visible { outline: 2px solid #C5408A; outline-offset: 2px; }
+@media (max-width: 1100px) { .ap-root header.nl-head2 [data-brochure-nav] { display: none; } }
+.ap-root .nx-bro-cta { margin-top: 22px; }
+.ap-root .nx-bro-cta .nx-btn { display: inline-flex; align-items: center; gap: 8px; }
+.ap-phone .ap-root .nx-bro-cta { margin: 16px 0 20px; }
+.ap-phone .ap-root .nx-bro-cta .nx-btn { width: 100%; justify-content: center; }
+.ap-root .nx-bro-modal { position: fixed; inset: 0; z-index: 4000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(6, 4, 22, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow-y: auto; }
+.ap-root .nx-bro-sheet { position: relative; box-sizing: border-box; width: min(640px, 100%); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow-y: auto; margin: auto; padding: 30px 30px 26px; border-radius: 22px; background: #14103A; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); color: #FFFFFF; display: flex; flex-direction: column; gap: 10px; }
+.ap-root .nx-bro-sheet .nx-pform-box { max-width: none; margin-top: 10px; padding: 0; border: 0; background: transparent; border-radius: 0; }
+.ap-root .nx-bro-sheet .nx-pform-pick { margin-bottom: 16px; }
+.ap-root .nx-bro-sheet .nx-pform-pick button { height: 36px; padding: 0 16px; font-size: 14px; }
+.ap-root .nx-bro-mh { margin: 0; padding-right: 40px; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; }
+.ap-root .nx-bro-mh em { font-style: normal; background: linear-gradient(90deg, #A98BFF, #FF7CC0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ap-root .nx-bro-mp { margin: 0; font-size: 15px; line-height: 1.55; color: #B9B3D6; }
+.ap-root .nx-bro-x { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: #FFFFFF; font-size: 24px; line-height: 1; cursor: pointer; }
+.ap-root .nx-bro-modal.phone, .ap-phone .ap-root .nx-bro-modal { align-items: flex-end; padding: 0; }
+.ap-root .nx-bro-modal.phone .nx-bro-sheet, .ap-phone .ap-root .nx-bro-sheet { width: 100%; max-height: 92vh; max-height: 92dvh; border-radius: 22px 22px 0 0; padding: 24px 18px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.ap-root .nx-bro-modal.phone .nx-bro-mh, .ap-phone .ap-root .nx-bro-mh { font-size: 23px; }
+.ap-root .nx-bro-modal.phone .nx-bro-fields, .ap-phone .ap-root .nx-bro-sheet .nx-bro-fields { grid-template-columns: 1fr; gap: 12px; }
+.ap-root .nx-bro-modal.phone .nx-pform-foot .nx-btn, .ap-phone .ap-root .nx-bro-sheet .nx-pform-foot .nx-btn { width: 100%; }
+@media (max-width: 720px) {
+  .ap-root .nx-bro-modal { align-items: flex-end; padding: 0; }
+  .ap-root .nx-bro-sheet { width: 100%; border-radius: 22px 22px 0 0; padding: 24px 18px 20px; }
+  .ap-root .nx-bro-sheet .nx-bro-fields { grid-template-columns: 1fr; }
+}

@@ -1521,6 +1521,9 @@ html .ap-root main div[style]:has(> .nx-app-shot) { background-color: transparen
 .ap-root .nx-sep-note a { margin-left: 14px; color: #FF9CD0; font-weight: 600; text-decoration: none; }
 .ap-root .nx-sep-note a:hover { text-decoration: underline; }
 .ap-phone .ap-root .nx-sep { padding: 44px 0 40px; }
+/* Dec 9 2026 (Montréal): "Who's invited" inside a coming-soon event's dark section. */
+.ap-root .nx-sep-inv { margin-top: 22px; }
+.ap-root .nx-sep-inv .nx-inv-cat h3, .ap-root .nx-sep-inv .nx-inv-note { color: #FFFFFF; }
 
 .ap-root .nx-s.nx-agsec { background: #050318 !important; }
 .ap-root .nx-agt-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }

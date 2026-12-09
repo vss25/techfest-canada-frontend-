@@ -892,7 +892,7 @@ export default function ApprovedRoute({ fallback = null }) {
       Object.keys(out).forEach((id) => {
         const ev = byCity[id];
         // Venue and audience: the event's own fields, else the approved design's wording (never "[Venue]").
-        out[id] = { venue: "Venue announced with tickets", venueArea: `Downtown ${out[id].name}`, audience: "150 senior delegates", ...out[id] };
+        out[id] = { venue: "Venue to be announced", venueArea: `Downtown ${out[id].name}`, audience: "150 senior delegates", ...out[id] };
         // "Why come" (Admin › Event pages, Nov 25 2026): the event's own words and media; without them the design's,
         // with the BC paragraph only on Vancouver (src/lib/whyCome.js).
         out[id].why = resolveWhy(ev || {}, { cityId: id, cityName: out[id].name });
@@ -905,7 +905,8 @@ export default function ApprovedRoute({ fallback = null }) {
           c.mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([ev.venueName, ev.venueAddress].filter(Boolean).join(", "));
           c.mapQuery = [ev.venueName, ev.venueAddress].filter(Boolean).join(", ");
         }
-        if (ev.venueAddress) c.venueArea = ev.venueAddress;
+        // Dec 9 2026 (Montréal): "Coming Soon" typed as the address isn't an address; the design's own line stays.
+        if (ev.venueAddress && (ev.venueName || !/^(coming soon|tba|tbd|to be announced)/i.test(String(ev.venueAddress).trim()))) c.venueArea = ev.venueAddress;
         if (ev.audience) c.audience = ev.audience;
         // A fixed date shows in full, with a countdown to it; without one, the month (and no countdown).
         if (ev.startDate) { c.date = dateRange(ev.startDate, ev.endDate); c.month = monthShort(ev.startDate); c.startDate = String(ev.startDate).slice(0, 10); c.endDate = ev.endDate ? String(ev.endDate).slice(0, 10) : ""; }
@@ -920,7 +921,10 @@ export default function ApprovedRoute({ fallback = null }) {
         if (ev.tagline) c.blurb = ev.tagline; // "One line under the name" (the older long descriptions belong to the previous design)
         // Dec 1 2026 (Admin › Event pages): the Exhibit page's switch, and the event's own "Who's invited" list.
         c.exhibitOpen = ev.exhibitOpen === true;
-        if (Array.isArray(ev.invited) && ev.invited.length) { c.invited = ev.invited; c.invitedNote = ev.invitedNote || ""; }
+        // Dec 9 2026: a saved list counts only once it names an organization (Montréal's had five empty tabs saved).
+        if (Array.isArray(ev.invited) && ev.invited.some((g) => g && (g.cats || []).some((k) => k && (k.orgs || []).length))) { c.invited = ev.invited; c.invitedNote = ev.invitedNote || ""; }
+        // Dec 9 2026 (the owner: "take montreal's page live"): Admin › Event pages › "Which page shows" decides when set.
+        if (ev.pageMode === "full" || ev.pageMode === "coming-soon") c.pageMode = ev.pageMode;
         // The city photo on the approved design: the event's "City skyline" photo when one is set
         // in the admin panel (the older hero photos belong to the previous design).
         if (ev.citySkyline && ev.citySkyline.asset) { c.img = urlFor(ev.citySkyline).width(2000).quality(78).auto("format").url(); c.credit = ev.photoCredit || ""; c.ownPhoto = true; }

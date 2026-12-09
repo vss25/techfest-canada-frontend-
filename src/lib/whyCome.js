@@ -96,7 +96,10 @@ export function resolveWhy(ev, { cityId = "", cityName = "", preview = false } =
 
   const height = WHY_HEIGHTS.some((h) => h.key === e.whyHeight) ? e.whyHeight : "m";
   const fit = e.whyFit === "contain" ? "contain" : "cover";
-  const ratio = media.kind === "image" ? imageRatio(e.whyImageUrl) : null;
+  // Dec 9 2026 (the owner, Montreal on a phone: "GIF is cropping"): a video made from the uploaded GIF has the
+  // shape of its still (the poster, else the picture), so on a phone its box takes that shape too.
+  const ratio = media.kind === "image" ? imageRatio(e.whyImageUrl)
+    : media.kind === "video" ? (imageRatio(e.whyPosterUrl) || imageRatio(e.whyImageUrl)) : null;
   const x = pct(e.whyFocusX);
   const y = pct(e.whyFocusY);
   return {

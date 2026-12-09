@@ -410,11 +410,12 @@ export function applyNewLook(v, self, opts) {
     v.pastAgenda = <div className="nx-inpast"><DayGlance full sessions={p.pastSessions.map((r) => ({ ...r, featured: false, media: mediaOf(r) }))} id={phone ? "m-agenda" : "ev-agenda"} head={{ eyebrow: "Toronto 2026", date: "October 26–27, 2026", tz: "ET" }} /></div>;
   }
 
-  // An event's page is the full page once it has an agenda or confirmed speakers of its own; until then it is the
+  // An event's page is the full page once it has an agenda or confirmed speakers of its own, or when Admin › Event
+  // pages says "full" (Dec 9 2026, Montréal); until then it is the
   // coming-soon page (the boards fixed this by city: only Vancouver was ever the full page).
   if (s.screen === "event" && city !== "van") {
     const ownAgenda = !!(p.data && Array.isArray(p.data.sessionsData) && p.data.sessionsData.some((r) => r && r.time));
-    const ready = ownAgenda || !!own;
+    const ready = c.pageMode === "full" ? true : c.pageMode === "coming-soon" ? false : (ownAgenda || !!own);
     v.isEventFull = ready;
     v.isEventSoon = !ready;
   }

@@ -1,5 +1,7 @@
 /* The Exhibit section as staff set it (Admin › Event pages), drawn with the approved board's markup.
    Used by useExhibitSection.jsx. */
+import { EXHIBIT_DEFAULTS } from "./exhibitSection";
+
 export const OWN = "data-exhibit-own";
 
 /** The design's own link or button in a section: "link1", "link2", "floor". */
@@ -35,6 +37,8 @@ function Link({ link, section, which, style, className, button }) {
 }
 
 function FloorBox({ plan, height, radius, border, wide }) {
+  // Dec 9 2026 (the owner: "remove it completely until we find the floor plan"): no plan and no note of staff's own = no box.
+  if (!plan.floorImage && (!plan.floorNote || plan.floorNote === EXHIBIT_DEFAULTS.floorNote)) return null;
   return (
     <div style={{ ...(wide ? { flex: "1 1 460px" } : {}), height: `${height}px`, borderRadius: `${radius}px`, background: "#1F1847", ...(border ? { border: "1px solid #2A2357" } : {}), position: "relative", overflow: "hidden" }}>
       {plan.floorImage

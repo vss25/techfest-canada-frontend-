@@ -1,4 +1,5 @@
 import React from "react";
+import { BrochureCta } from "../../lib/BrochureDialog";
 import VideoFacade from "./VideoFacade";
 import ApprovedPhone from "./ApprovedPhone";
 import SeasonRail from "./SeasonRail";
@@ -194,6 +195,7 @@ export default class LivePhone extends ApprovedPhone {
         <section className="nx-mwhy" aria-label="Why come">
           <h2 className="nx-h2">{why.heading}</h2>
           <WhyComeBody why={why} />
+          {this.props.brochureOn ? <BrochureCta source="why" /> : null}
           {why.media && why.media.kind === "default" ? <WhyWheel /> : <WhyComeBox key={v.c.id} why={why} style={{ flex: "none", width: "100%" }} />}
         </section>
       );

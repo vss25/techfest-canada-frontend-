@@ -25,7 +25,8 @@ import { orderFrom } from "./attendeeOrder";
 import useNewLookEffects from "./useNewLookEffects";
 import useFrench from "../../i18n/useFrench";
 import useExhibitSection from "../../lib/useExhibitSection";
-import useBrochureSection from "../../lib/useBrochureSection";
+import useBrochureSection, { hasBrochure } from "../../lib/useBrochureSection";
+import useBrochureDialog, { BrochureCta } from "../../lib/BrochureDialog";
 import { normalizeSpeakerSlug, speakerSlug } from "../../seo/slug";
 import { seasonStops } from "../../lib/seasonRail";
 import { eventWording } from "../../lib/eventWording";
@@ -307,7 +308,8 @@ class LiveSite extends ApprovedSite {
     if (v.c && v.c.why) {
       v.whyEyebrow = v.c.why.eyebrow;
       v.whyHeading = v.c.why.heading;
-      v.whyBody = <WhyComeBody why={v.c.why} />;
+      // Dec 9 2026: an event with a brochure gets its button under this text (it opens the details pop-up).
+      v.whyBody = <><WhyComeBody why={v.c.why} />{this.props.brochureOn ? <BrochureCta source="why" /> : null}</>;
       // Nov 26 2026 (the owner: "use this element on why come section"): the designer's icon wheel stands in
       // wherever no photo, GIF or video has been chosen for the event in Admin › Event page › Why come.
       v.whyBox = v.c.why.media && v.c.why.media.kind === "default" ? <WhyWheel height={v.c.why.boxHeight} /> : <WhyComeBox key={v.c.id} why={v.c.why} />;
@@ -867,6 +869,7 @@ export default function ApprovedRoute({ fallback = null }) {
   // Admin › Event pages › Exhibit section (Dec 6 2026): switched off, or staff's own words, links and floor plan.
   // Each event's own brochure (Dec 6 2026, approved boards 21–22): its section on the event page, once uploaded.
   const brochurePortal = useBrochureSection(route && route.screen === "event" ? ev : null, phone, route ? `${route.screen}|${route.city || ""}` : "");
+  const brochureDialog = useBrochureDialog(route && route.screen === "event" ? ev : null, phone, route ? `${route.screen}|${route.city || ""}|${phone ? "m" : "d"}` : "");
   const exhibitPortals = useExhibitSection(route && route.screen === "event" ? ev : null, (ev && ev.city) || "", route ? `${route.screen}|${route.city || ""}|${phone ? "m" : "d"}` : "");
   const speakerDoc = useSpeakerDoc(route && route.screen === "speaker" ? route.slug : "", events);
   const standIns = useStandIns(ev || van, events);
@@ -1028,6 +1031,7 @@ export default function ApprovedRoute({ fallback = null }) {
       evPartnerCount={evPartnerCount}
       evSpeakers={evSpeakers}
       past2026={past2026}
+      brochureOn={!!(route && route.screen === "event" && hasBrochure(ev))}
       team={team}
       standIns={standIns}
       eventKey={evKey}
@@ -1046,6 +1050,7 @@ export default function ApprovedRoute({ fallback = null }) {
     />
     {exhibitPortals}
     {brochurePortal}
+    {brochureDialog}
     </>
   );
 }

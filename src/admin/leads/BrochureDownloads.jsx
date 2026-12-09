@@ -145,6 +145,7 @@ export default function BrochureDownloads() {
                   <td><EmailStatus r={r} /></td>
                   <td>{r.salesNotified ? <Badge tone="good">Yes</Badge> : <span className="text-xs text-ttfc-dim">No</span>}</td>
                   <td className="max-w-[180px] text-xs text-ttfc-muted">
+                    {r.sourceLabel && <span className="block font-semibold text-ttfc-text" title="Where on the event page the form was opened">{r.sourceLabel}</span>}
                     {r.page && <span className="block truncate font-mono" title="Page on the website">{r.page}</span>}
                     {r.referrer ? <span className="block truncate" title={r.referrer}>{source(r.referrer)}</span> : !r.page && <span className="text-ttfc-dim">—</span>}
                   </td>

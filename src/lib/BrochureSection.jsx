@@ -10,15 +10,13 @@ const INTERESTS = ["Attending", "Exhibiting", "Sponsoring", "Speaking"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const EMPTY = { firstName: "", lastName: "", email: "", company: "", jobTitle: "", _hp: "" };
 
-export default function BrochureSection({ ev, phone }) {
+/** The form itself: the section on the page and the pop-up (BrochureDialog.jsx) both use it. `source` says which
+    button or section it was opened from ("section" | "nav" | "why"); the server saves it with the download. */
+export function BrochureForm({ ev, source = "section" }) {
   const [f, setF] = useState(EMPTY);
   const [picked, setPicked] = useState(["Attending"]);
   const [news, setNews] = useState(false);
   const [state, setState] = useState({ busy: false, err: "", sent: null });
-  const name = String(ev.name || "").trim();
-  const city = String(ev.city || "").trim();
-  const title = String(ev.brochureTitle || "").trim() || `${city || name} brochure`;
-  const cover = ev.brochureCover && ev.brochureCover.asset ? urlFor(ev.brochureCover).width(320).auto("format").url() : "";
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const toggle = (k) => setPicked(picked.includes(k) ? picked.filter((x) => x !== k) : [...picked, k]);
 
@@ -31,7 +29,7 @@ export default function BrochureSection({ ev, phone }) {
       const r = await fetch(`${API}/brochure/submit`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...f, email: f.email.trim(), brochure: `event:${ev.eventKey}`, interests: picked, newsConsent: news,
-          page: window.location.pathname, referrer: document.referrer || "" }),
+          source, page: window.location.pathname, referrer: document.referrer || "" }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok || !data.success) throw new Error(data.message || "That didn't go through. Try again.");
@@ -42,20 +40,7 @@ export default function BrochureSection({ ev, phone }) {
   };
 
   return (
-    <section className={`nx-s nx-pform nx-bro${phone ? " phone" : ""}`} id={phone ? "m-brochure" : "ev-brochure"} aria-label={title}><div className="nx-wrap">
-      <span className="nx-ghost-word" aria-hidden="true">Brochure</span>
-      <div className="nx-bro-grid">
-        <div className="nx-bro-text">
-          <span className="nx-label"><i className="nl-dot" aria-hidden="true" />{name}</span>
-          <h2 className="nx-h2">Get the <em>{title.replace(/ brochure$/i, "")}</em> brochure</h2>
-          <p className="nx-lead">Who's in the room, the agenda, and the ways to take part: tickets, demo pods and sponsorship. We email it to you, and you can download it right away.</p>
-          {!phone ? (
-            <div className="nx-bro-meta">
-              <div className="nx-bro-cover" role="img" aria-label="Brochure cover" style={cover ? { backgroundImage: `url(${cover})` } : undefined} />
-              <ul>{[ev.brochurePages ? `${ev.brochurePages} pages · PDF` : "PDF", "Sent by email, ready to download"].map((x) => <li key={x}>{x}</li>)}</ul>
-            </div>
-          ) : null}
-        </div>
+    <>
         {state.sent ? (
           <div className="nx-pform-box nx-bro-sent" role="status">
             <span className="nx-bro-tick" aria-hidden="true">✓</span>
@@ -87,6 +72,32 @@ export default function BrochureSection({ ev, phone }) {
             </div>
           </form>
         )}
+    </>
+  );
+}
+
+export default function BrochureSection({ ev, phone }) {
+  const name = String(ev.name || "").trim();
+  const city = String(ev.city || "").trim();
+  const title = String(ev.brochureTitle || "").trim() || `${city || name} brochure`;
+  const cover = ev.brochureCover && ev.brochureCover.asset ? urlFor(ev.brochureCover).width(320).auto("format").url() : "";
+
+  return (
+    <section className={`nx-s nx-pform nx-bro${phone ? " phone" : ""}`} id={phone ? "m-brochure" : "ev-brochure"} aria-label={title}><div className="nx-wrap">
+      <span className="nx-ghost-word" aria-hidden="true">Brochure</span>
+      <div className="nx-bro-grid">
+        <div className="nx-bro-text">
+          <span className="nx-label"><i className="nl-dot" aria-hidden="true" />{name}</span>
+          <h2 className="nx-h2">Get the <em>{title.replace(/ brochure$/i, "")}</em> brochure</h2>
+          <p className="nx-lead">Who's in the room, the agenda, and the ways to take part: tickets, demo pods and sponsorship. We email it to you, and you can download it right away.</p>
+          {!phone ? (
+            <div className="nx-bro-meta">
+              <div className="nx-bro-cover" role="img" aria-label="Brochure cover" style={cover ? { backgroundImage: `url(${cover})` } : undefined} />
+              <ul>{[ev.brochurePages ? `${ev.brochurePages} pages · PDF` : "PDF", "Sent by email, ready to download"].map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+          ) : null}
+        </div>
+        <BrochureForm ev={ev} source="section" />
       </div>
     </div></section>
   );

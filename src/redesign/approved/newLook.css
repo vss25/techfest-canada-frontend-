@@ -1166,7 +1166,9 @@ html .ap-phone .ap-root footer nav a.nl-here:is(:hover, :active) {
 .ap-root .nl-top-phone .nl-top-nav { margin-left: auto; gap: 2px; }
 .ap-root .nl-top-phone .nl-top-item { height: 36px; padding: 0 11px; font-size: 13.5px; }
 .ap-root .nl-top-phone .nl-top-menu { left: auto; right: -70px; min-width: 250px; }
-.ap-root .nl-sub { position: sticky; top: 52px; z-index: 25; display: flex; align-items: center; gap: 4px; padding: 0 8px; height: 44px; overflow-x: auto; scrollbar-width: none; background: rgba(18, 13, 44, 0.95); border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-family: Poppins, system-ui, sans-serif; }
+/* Dec 9 2026 (the owner: "UX issue", page text read through the bars on a phone): both phone bars are solid. */
+.ap-root .nl-top-phone { background: #0C091F; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ap-root .nl-sub { position: sticky; top: 52px; z-index: 25; display: flex; align-items: center; gap: 4px; padding: 0 8px; height: 44px; overflow-x: auto; scrollbar-width: none; background: #120D2C; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-family: Poppins, system-ui, sans-serif; }
 .ap-root .nl-sub::-webkit-scrollbar { display: none; }
 .ap-root .nl-sub a { flex: 0 0 auto; padding: 0 10px; height: 44px; display: flex; align-items: center; color: #D9D5EC; font-size: 14px; font-weight: 600; text-decoration: none; border-bottom: 2px solid transparent; box-sizing: border-box; }
 .ap-root .nl-sub a.on { color: #FFFFFF; border-bottom-color: #C5408A; }

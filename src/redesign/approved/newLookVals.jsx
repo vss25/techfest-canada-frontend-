@@ -440,7 +440,7 @@ export function applyNewLook(v, self, opts) {
     // A coming-soon event has no agenda, speakers or partners sections yet, so header 2's links had nowhere to
     // land (found on Montreal, Nov 27 2026). Each gets a short "coming soon" section with the same address.
     if (v.isEventSoon) {
-      v.evSoon = <SoonSections onPartner={v.openPage && v.openPage.partner}
+      v.evSoon = <SoonSections onPartner={v.openPage && v.openPage.partner} invited={v.evInvited}
         ids={phone ? { agenda: "m-agenda", speakers: "m-speakers", partners: "m-partners" } : { agenda: "ev-agenda", speakers: "ev-speakers", partners: "ev-partners" }} />;
     }
   }

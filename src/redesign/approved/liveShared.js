@@ -215,12 +215,20 @@ export function fixReportCard(root) {
   }
 }
 
+const FLOOR_NOTE = /^(The floor plan is published closer to the event\.|Le plan des lieux sera publié à l'approche de l'événement\.)$/;
 export function hideFloorPlan(root) {
   if (!root || typeof document === "undefined") return;
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     if (!/floor plan|plan du salon|plan d'étage|plan du site/i.test(n.nodeValue || "")) continue;  // English, and the French site's words
     const el = n.parentElement && n.parentElement.closest("button, a");
+    // Dec 9 2026 (the owner: "remove it completely until we find the floor plan"): the empty box that only says the
+    // plan comes later goes too, on every event (the board's own note, English or French; a real plan is an image).
+    if (!el && FLOOR_NOTE.test((n.nodeValue || "").trim())) {
+      const box = n.parentElement && n.parentElement.parentElement;
+      if (box && !box.querySelector("img") && box.style.display !== "none") box.style.display = "none";
+      continue;
+    }
     // A real floor plan staff linked in Admin › Event pages › Exhibit section (Dec 6 2026) stays.
     if (el && el.hasAttribute("data-floor-own")) continue;
     if (el && el.style.display !== "none") el.style.display = "none";

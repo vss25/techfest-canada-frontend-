@@ -107,14 +107,22 @@ export function ExhibitSoon({ city }) {
 
 /* Dec 2 2026 (the designer's "Section sep" in the owner's Website folder): the coming-soon sections are plain
    bands, title and "Coming soon.", the middle one the magenta-to-violet band between two glowing lines. */
-export function SoonSections({ ids, onPartner }) {
-  const rows = [["agenda", "Agenda"], ["speakers", "Speakers"], ["partners", "Partners"]];
+export function SoonSections({ ids, onPartner, invited }) {
+  // Dec 9 2026 (Montréal): with a "Who's invited" list, it takes the Partners section's place, as on a full event page.
+  const rows = [["agenda", "Agenda"], ["speakers", "Speakers"], ["partners", invited ? "Who's invited" : "Partners"]];
   return (
     <div className="nx-seps">
       {rows.map(([key, title], i) => (
         <section key={key} id={ids[key]} className={`nx-sep${i % 2 ? " nx-sep-band" : ""}`}><div className="nx-wrap">
           <h2 className="nx-sep-h">{title}</h2>
-          <p className="nx-sep-note">Coming soon.{key === "partners" && onPartner ? <> <a href="#" onClick={act(onPartner)}>Partner with TTFC <Arrow /></a></> : null}</p>
+          {key === "partners" && invited ? (
+            <>
+              <div className="nx-sep-inv">{invited}</div>
+              {onPartner ? <p className="nx-sep-note"><a href="#" style={{ marginLeft: 0 }} onClick={act(onPartner)}>Partner with TTFC <Arrow /></a></p> : null}
+            </>
+          ) : (
+            <p className="nx-sep-note">Coming soon.{key === "partners" && onPartner ? <> <a href="#" onClick={act(onPartner)}>Partner with TTFC <Arrow /></a></> : null}</p>
+          )}
         </div></section>
       ))}
     </div>

@@ -418,6 +418,9 @@ export function applyNewLook(v, self, opts) {
     const ready = c.pageMode === "full" ? true : c.pageMode === "coming-soon" ? false : (ownAgenda || !!own);
     v.isEventFull = ready;
     v.isEventSoon = !ready;
+    // Dec 9 2026 (the owner: "why are there two contact forms"): the full page has its own enquiry form, so the one
+    // added above for the coming-soon page would be a second copy.
+    if (ready) v.partnerBlock = null;
   }
 
   // Event page.

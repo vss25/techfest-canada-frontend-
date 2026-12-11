@@ -26,7 +26,7 @@ import useNewLookEffects from "./useNewLookEffects";
 import useFrench from "../../i18n/useFrench";
 import useExhibitSection from "../../lib/useExhibitSection";
 import useBrochureSection, { hasBrochure } from "../../lib/useBrochureSection";
-import useBrochureDialog, { BrochureCta } from "../../lib/BrochureDialog";
+import useBrochureDialog, { BrochureCta, brochureThumb } from "../../lib/BrochureDialog";
 import { normalizeSpeakerSlug, speakerSlug } from "../../seo/slug";
 import { seasonStops } from "../../lib/seasonRail";
 import { eventWording } from "../../lib/eventWording";
@@ -309,7 +309,7 @@ class LiveSite extends ApprovedSite {
       v.whyEyebrow = v.c.why.eyebrow;
       v.whyHeading = v.c.why.heading;
       // Dec 9 2026: an event with a brochure gets its button under this text (it opens the details pop-up).
-      v.whyBody = <><WhyComeBody why={v.c.why} />{this.props.brochureOn ? <BrochureCta source="why" /> : null}</>;
+      v.whyBody = <><WhyComeBody why={v.c.why} />{this.props.brochureOn ? <BrochureCta source="why" cover={this.props.brochureCover} /> : null}</>;
       // Nov 26 2026 (the owner: "use this element on why come section"): the designer's icon wheel stands in
       // wherever no photo, GIF or video has been chosen for the event in Admin › Event page › Why come.
       v.whyBox = v.c.why.media && v.c.why.media.kind === "default" ? <WhyWheel height={v.c.why.boxHeight} /> : <WhyComeBox key={v.c.id} why={v.c.why} />;
@@ -1032,6 +1032,7 @@ export default function ApprovedRoute({ fallback = null }) {
       evSpeakers={evSpeakers}
       past2026={past2026}
       brochureOn={!!(route && route.screen === "event" && hasBrochure(ev))}
+      brochureCover={route && route.screen === "event" && hasBrochure(ev) ? brochureThumb(ev) : ""}
       team={team}
       standIns={standIns}
       eventKey={evKey}

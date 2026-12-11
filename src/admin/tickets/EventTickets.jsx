@@ -13,6 +13,7 @@ import {
 import BulletListEditor from "../BulletListEditor";
 import { finishList } from "../bulletList";
 import { ReadinessStrip } from "../cms/ReadinessCard";
+import { ACCESS_OPTIONS, REACH_OPTIONS, reachOf } from "./passTypes";
 
 /* =========================================================
    Website › Events › Tickets (Nov 17 2026): the chosen event's ticket types.
@@ -89,6 +90,7 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
     capacity: type?.capacity != null ? String(type.capacity) : "",
     priceAfter: type?.priceAfterCents != null ? String(type.priceAfterCents / 100) : "",
     appAccess: type?.appAccess === "view" ? "view" : "full",
+    appReach: reachOf(type),
     inclusions: type?.inclusions?.length ? [...type.inclusions] : [""],
     exclusions: type?.exclusions?.length ? [...type.exclusions] : [""],
     salesStart: toInputDate(type?.salesStart), salesEnd: toInputDate(type?.salesEnd),
@@ -118,6 +120,7 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
       capacity: f.capacity === "" ? null : Number(f.capacity),
       priceAfterCents: after === null ? null : Math.round(after * 100),
       appAccess: f.appAccess === "view" ? "view" : "full",
+      appReach: f.appReach === "all" ? "all" : "event",
       inclusions: finishList(f.inclusions), exclusions: finishList(f.exclusions),
       salesStart: f.salesStart || null, salesEnd: f.salesEnd || null, active: !!f.active,
       ...(pass ? { covers: [...new Set([...f.covers, pass.mainKey])] } : {}),
@@ -160,8 +163,19 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
           <Field label="App access" hint="View only: they see who's attending and can be messaged, but can't start messages, send connection requests or share contact details. Speakers, exhibitors and staff keep full access.">
             {(id) => (
               <Select id={id} value={f.appAccess} onChange={set("appAccess")} disabled={off}>
-                <option value="full">Full: message, connect and share contact details</option>
-                <option value="view">View attendees only</option>
+                {ACCESS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </Select>
+            )}
+          </Field>
+          {/* Dec 10 2026 (the owner), on messaging people at other events: "depends on the type of pass. apex folks can do that".
+              A server from before this ignores it and answers no value (shown as this event). */}
+          <Field label="Who they can message"
+            hint={f.appAccess === "view"
+              ? "Only for full app access: a view only pass can't start messages."
+              : "This event: people at the events the pass covers. Every event: people at any event, like an Apex pass."}>
+            {(id) => (
+              <Select id={id} value={f.appAccess === "view" ? "event" : f.appReach} onChange={set("appReach")} disabled={off || f.appAccess === "view"}>
+                {REACH_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </Select>
             )}
           </Field>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { BrochureForm } from "./BrochureSection";
 import { hasBrochure } from "./useBrochureSection";
+import { urlFor } from "../utils/sanity";
 
 /* The event brochure pop-up (Dec 9 2026, the owner: "download brochure should be on (a) secondary nav on desktop that
    opens a pop-up asking for details before downloading (b) towards the end of this block text with right sized CTA…
@@ -20,10 +21,19 @@ const Icon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.8 6.8M8 10l3.2-3.2M3 13h10" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 
-/** The button under the "Why come" text. */
-export function BrochureCta({ source = "why" }) {
+/** The brochure's cover at thumbnail size ("" when none was uploaded). */
+export const brochureThumb = (ev) => (ev && ev.brochureCover && ev.brochureCover.asset ? urlFor(ev.brochureCover).width(144).auto("format").url() : "");
+
+/** The button under the "Why come" text, with the brochure's cover beside it when there is one
+    (Dec 10 2026, the owner: "add a small thumbnail next to download CTA"). The cover opens the pop-up too. */
+export function BrochureCta({ source = "why", cover = "" }) {
   return (
-    <div className="nx-bro-cta">
+    <div className={`nx-bro-cta${cover ? " nx-bro-cta-pic" : ""}`}>
+      {cover ? (
+        <button type="button" className="nx-bro-thumb" onClick={() => openBrochure(source)} aria-label="Download the brochure" tabIndex={-1}>
+          <img src={cover} alt="" width="48" height="68" loading="lazy" decoding="async" />
+        </button>
+      ) : null}
       <button type="button" className="nx-btn nx-ghost nx-sm" onClick={() => openBrochure(source)}><Icon /> Download the brochure</button>
     </div>
   );

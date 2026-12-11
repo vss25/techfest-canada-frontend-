@@ -36,7 +36,8 @@ function bootMode() {
 
 export const auth = createStore({
   mode: bootMode(),
-  me: null,        // /social/me card (+ rights, role, email)
+  me: null,        // /social/me card (+ rights, role, email; passAccess "view" | "full" | null and passReach "event" | "all",
+                   // kept as sent and read through lib/passLimits.js, which defaults a missing one)
   user: null,      // /auth/me (tickets, profile fields)
   loading: false,
   notice: "",      // shown on the sign-in screen (e.g. "session ended")

@@ -1,5 +1,6 @@
 import { API } from "./config";
 import { couldNotReach, reachedServer } from "./online";
+import { refusalMessage } from "./passLimits.js";
 
 /* =========================================================
    JSON client for the TTFC backend (the same Render service the
@@ -57,7 +58,9 @@ export async function request(path, { method = "GET", body, auth = true, token, 
   reachedServer();
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const msg = data?.error === "maintenance" ? data.message : (data?.message && data?.error === "closed" ? data.message : data?.error || data?.message);
+    const msg = data?.error === "maintenance" ? data.message : (data?.message && data?.error === "closed" ? data.message : refusalMessage(data));
+    // Dec 10 2026: a refusal that sends a code in `error` and the sentence in `message` (a view-only or
+    // cross-event send) shows the sentence, not the code (lib/passLimits.js refusalMessage).
     throw new ApiError(msg || `Something went wrong (${res.status}). Please try again.`, res.status, data);
   }
   return data;

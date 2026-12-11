@@ -1192,6 +1192,9 @@ textarea.input--ios { min-height: 120px; }
 .info-note { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 16px; background: var(--surface); font-size: 13px; color: var(--tx2); line-height: 1.4; }
 .info-note svg { width: 15px; height: 15px; flex: none; color: var(--pur-alt); margin-top: 1px; stroke-width: 2.3; }
 .info-note--center { justify-content: center; text-align: center; }
+/* Dec 10 2026: "Your pass lets you see who's attending. …" with its link to the passes (components/People.jsx PassLimitNote). */
+.pass-limit-link { color: var(--pur-alt); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.composer-note--pass svg { display: none; }
 .more-menu { position: relative; display: inline-flex; }
 /* NetworkIconButton: a 36pt circle, 14pt symbol; filled = purple. */
 .net-btn { width: 36px; height: 36px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; padding: 0; border: 1px solid var(--border); background: var(--elevated); color: var(--tx); position: relative; }

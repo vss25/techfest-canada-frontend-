@@ -55,6 +55,7 @@ const blank = () => ({
   activity: { feed: 0, discussions: 0, latest: { feed: null, discussions: null } },
   repliedTo: local.json(REPLIED, []),
   lastError: "",
+  lastErrorStatus: 0,
 });
 
 export const social = createStore(blank());
@@ -109,7 +110,8 @@ export function refreshAll() {
   ]);
 }
 
-const fail = (e) => { set({ lastError: e?.message || "Something went wrong. Try again." }); return false; };
+// `lastErrorStatus`: the HTTP status with it (403 = the server refused, e.g. a view-only pass or another event's attendee).
+const fail = (e) => { set({ lastError: e?.message || "Something went wrong. Try again.", lastErrorStatus: e?.status || 0 }); return false; };
 
 // ---------- Safety: block & report ----------
 

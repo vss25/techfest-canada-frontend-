@@ -11,7 +11,7 @@ import { FEATURES } from "../lib/config";
 import { Avatar, Button, Empty, Spinner, TopBar } from "../components/ui";
 import { ContactLimitNote } from "../components/People";
 import { PhoneSlash } from "../components/Glyphs";
-import { guestAlert } from "../lib/passes";
+import { guestAlert, ownLimitsOf } from "../lib/passes";
 
 /* =========================================================
    Speaker profile (iOS SpeakerDetailView): Connect and
@@ -83,7 +83,7 @@ export default function SpeakerDetail() {
               {FEATURES.chats && mayMessage && (
                 <Button size="lg" block icon={MessagesSquare} onClick={message}>{state?.status === "accepted" ? `Message ${given}` : `Ask ${given} a question`}</Button>
               )}
-              {account && <ContactLimitNote name={sp.name} canMsg={mayMessage} canReq={mayRequest} />}
+              {account && <ContactLimitNote name={sp.name} canMsg={mayMessage} canReq={mayRequest} own={ownLimitsOf(a)} where="speaker" />}
             </>
           ) : FEATURES.network && (
             <div className="info-note"><PhoneSlash /><span>{given} hasn't joined the TTFC app yet. You'll be able to connect and message once they sign in.</span></div>

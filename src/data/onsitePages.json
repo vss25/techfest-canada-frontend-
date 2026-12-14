@@ -915,6 +915,15 @@
     {
      "id": "buyers-5",
      "status": "live",
+     "eyebrow": "What it costs",
+     "heading": "No fee. No deposit.",
+     "body": [
+      "Hosted buyers attend at no cost. There is no deposit to pay and nothing to claim back afterwards."
+     ]
+    },
+    {
+     "id": "buyers-6",
+     "status": "live",
      "eyebrow": "Privacy",
      "heading": "Your details stay yours.",
      "body": [
@@ -922,7 +931,7 @@
      ]
     },
     {
-     "id": "buyers-6",
+     "id": "buyers-7",
      "status": "live",
      "eyebrow": "Who qualifies",
      "heading": "The Hosted Buyer Programme is for a specific kind of professional.",
@@ -959,7 +968,7 @@
      ]
     },
     {
-     "id": "buyers-7",
+     "id": "buyers-8",
      "status": "live",
      "eyebrow": "Hosted Buyer Programme · 28–29 July 2027",
      "heading": "Relevant meetings. Two days. Bengaluru.",
@@ -972,15 +981,6 @@
        "label": "Read the FAQs",
        "href": "/faqs"
       }
-     ]
-    },
-    {
-     "id": "buyers-8",
-     "status": "hold",
-     "note": "Held: the December guide has no deposit. Confirm whether hosted buyers pay anything before showing.",
-     "heading": "The FI Pass refundable deposit",
-     "body": [
-      "Old wording: the Financial Institution Pass is a ₹10,000 + GST refundable deposit. Attend, complete 8 verified sponsor meetings of at least 15 minutes, claim within 7 days, and the deposit is returned by bank transfer or UPI within 14 business days. Full refund if cancelled more than 4 weeks out; none inside 4 weeks. Substitutions from the same institution with 5 business days notice."
      ]
     },
     {
@@ -1165,7 +1165,7 @@
      "note": "Held: replaced by the Two-Day and Single-Day tickets in the December guide.",
      "heading": "Old delegate passes",
      "body": [
-      "Old passes: FI Pass ₹10,000 refundable; Premium ₹18,000; Regular ₹13,000; Startup ₹7,000 (DPIIT only). All by application, reviewed within 48 hours, payment on approval. \"These prices are what they are. No discounts. No group rates. No negotiation.\""
+      "Old passes: FI Pass ₹10,000 refundable deposit (dropped on 14 Dec 2026: hosted buyers pay no deposit); Premium ₹18,000; Regular ₹13,000; Startup ₹7,000 (DPIIT only). All by application, reviewed within 48 hours, payment on approval. \"These prices are what they are. No discounts. No group rates. No negotiation.\""
      ]
     },
     {
@@ -1307,6 +1307,12 @@
        ]
       },
       {
+       "q": "Is there a fee or deposit for hosted buyers?",
+       "a": [
+        "No. Hosted buyers attend at no cost, and there is no deposit."
+       ]
+      },
+      {
        "q": "Will sponsors get my contact details?",
        "a": [
         "Not without your consent."
@@ -1361,25 +1367,13 @@
     {
      "id": "faqs-7",
      "status": "hold",
-     "note": "Held: the old answers relied on terms the December guide does not state (refunds, deposits, appeals, missed meetings).",
+     "note": "Held: the old answers relied on terms the December guide does not state (refunds, appeals, missed meetings).",
      "heading": "Questions to confirm",
      "faqs": [
       {
        "q": "This is the first edition. How do I know it will actually happen?",
        "a": [
         "Old answer relied on a full sponsor refund more than 12 weeks out and refundable delegate deposits."
-       ]
-      },
-      {
-       "q": "How does the refund work for a Financial Institution Pass?",
-       "a": [
-        "Old answer: ₹10,000 + GST deposit, refunded after 8 verified meetings and a claim within 7 days."
-       ]
-      },
-      {
-       "q": "How are meetings verified for the FI Pass refund?",
-       "a": [
-        "Old answer: the sponsor host confirms the meeting on the day and the buyer lists it in the refund claim; minimum 15 minutes."
        ]
       },
       {
@@ -1585,7 +1579,7 @@
     {
      "id": "buyer-application-1",
      "status": "hold",
-     "note": "Held: the old application form. Forms are not connected yet, and this one reflects the old passes, prices or deposit. Kept as a reference for building the new form.",
+     "note": "Held: the old application form. Forms are not connected yet, and this one reflects the old passes, prices or the deposit that no longer applies. Kept as a reference for building the new form.",
      "heading": "Old buyer application form",
      "body": [
       "Apply for your place. The deposit comes back to you.",
@@ -1652,7 +1646,7 @@
     {
      "id": "delegate-application-1",
      "status": "hold",
-     "note": "Held: the old application form. Forms are not connected yet, and this one reflects the old passes, prices or deposit. Kept as a reference for building the new form.",
+     "note": "Held: the old application form. Forms are not connected yet, and this one reflects the old passes, prices or the deposit that no longer applies. Kept as a reference for building the new form.",
      "heading": "Old delegate application form",
      "body": [
       "Apply for your place at ON:SITE Edition I",
@@ -1713,7 +1707,7 @@
     {
      "id": "sponsor-enquiry-1",
      "status": "hold",
-     "note": "Held: the old application form. Forms are not connected yet, and this one reflects the old passes, prices or deposit. Kept as a reference for building the new form.",
+     "note": "Held: the old application form. Forms are not connected yet, and this one reflects the old passes, prices or the deposit that no longer applies. Kept as a reference for building the new form.",
      "heading": "Old sponsor enquiry form",
      "body": [
       "Tell us about your company. We'll confirm availability.",

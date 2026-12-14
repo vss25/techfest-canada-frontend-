@@ -220,7 +220,7 @@ export const HELP = {
   "content/onsite": {
     what: "The pages of meetonsite.com, the ON:SITE × The Tech Festival website. Each page is a list of sections that are either shown on the site or held.",
     steps: ["Pick a page.", "Open a section, change its words, and switch Show on the site on or off.", "Use the arrows to reorder, the bin to remove, or Add a section.", "Press Save, then Send to staging, then Publish."],
-    tips: ["Sections from the old meetonsite.com that mention old prices, dates or pass types arrive held, with the reason. Update them before switching them on.", "Held sections are never shown to visitors.", "Nothing here appears on thetechfestival.com."],
+    tips: ["Old terms the December 2026 guide does not cover (deposit, refunds, cancellation, old forms) arrive held, with the reason. Confirm them before switching them on.", "Held sections are never shown to visitors.", "Nothing here appears on thetechfestival.com."],
   },
   "content/videos": {
     what: "TTFC's YouTube and Vimeo videos on the website. Only the link is saved, so they cost nothing to host.",

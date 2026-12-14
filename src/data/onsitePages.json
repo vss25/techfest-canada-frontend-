@@ -1,0 +1,4004 @@
+{
+ "pages": [
+  {
+   "slug": "home",
+   "title": "Home",
+   "source": "https://meetonsite.com/",
+   "sections": [
+    {
+     "id": "home-1",
+     "status": "hold",
+     "note": "Held: one-day wording (the event is now two days).",
+     "eyebrow": "2027 · Bengaluru · Edition I",
+     "heading": "Not a conference. A pre-matched commercial day.",
+     "links": [
+      {
+       "label": "View sponsorship packages",
+       "href": "https://meetonsite.com/sponsors/"
+      },
+      {
+       "label": "Apply as a buyer",
+       "href": "https://meetonsite.com/buyers/"
+      },
+      {
+       "label": "Apply as a delegate",
+       "href": "https://meetonsite.com/delegates/"
+      }
+     ]
+    },
+    {
+     "id": "home-2",
+     "status": "hold",
+     "note": "Held: old sponsor tier names; one-day wording (the event is now two days); old numbers (buyers, positions or meeting length).",
+     "eyebrow": "Confirmed buy-side decision-makers",
+     "heading": "Structured commercial programme",
+     "cards": [
+      {
+       "title": "2027 Bengaluru",
+       "kicker": "Meeting report with buyer notes post-event"
+      },
+      {
+       "title": "ON:SITE is a structured commercial event for India's banking and fintech technology sector. Pre-qualified buyers. Pre-matched meetings. One day that moves deals from first conversation to commercial intent.",
+       "items": [
+        "50+ confirmed buy-side decision-makers",
+        "Pre-matched meeting schedules",
+        "Signature meeting pods, ON:PRIME (Title) & ON:LEAD (Platinum)",
+        "Free to attend for qualified bank & NBFC buyers"
+       ]
+      }
+     ],
+     "stats": [
+      {
+       "value": "50+",
+       "label": ""
+      },
+      {
+       "value": "12wk",
+       "label": ""
+      },
+      {
+       "value": "48hr",
+       "label": ""
+      },
+      {
+       "value": "1day",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "id": "home-3",
+     "status": "hold",
+     "note": "Held: old sponsor tier names.",
+     "heading": "Meet · Match · Monetize",
+     "body": [
+      "Three pillars. One commercial outcome. Deals happen when the right people are in the same room, prepared, with a reason to talk.",
+      "MEET"
+     ],
+     "cards": [
+      {
+       "title": "The right buyer in the room",
+       "text": [
+        "Every buyer is individually recruited, screened, and onboarded before the day. CDO, CTO, CIO, VP level. They have declared their technology priorities. Not self-registered floor traffic.",
+        "MATCH"
+       ]
+      },
+      {
+       "title": "Pre-scheduled. Fit-scored.",
+       "text": [
+        "Eight weeks out, the ON:SITE matching process scores every potential pairing on declared need, institution type, and technology fit. Your schedule is confirmed — not hoped for.",
+        "MONETIZE"
+       ]
+      },
+      {
+       "title": "Private pod. Commercial intent.",
+       "text": [
+        "Title and Platinum sponsors get a dedicated signature meeting pod. Your name on the door. Buyer has seen the agenda 48 hours before. Meeting reports with buyer notes within 48 hours."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "home-4",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide); old numbers (buyers, positions or meeting length).",
+     "eyebrow": "Who is ON:SITE for",
+     "heading": "Three ways in. One room.",
+     "body": [
+      "Whether you are selling technology to Indian banks, buying it, or working in the ecosystem, ON:SITE has a structured place for you."
+     ],
+     "cards": [
+      {
+       "title": "Sponsors",
+       "text": [
+        "Technology vendors who want pre-matched meetings with senior banking decision-makers in a structured, private commercial environment.",
+        "FROM ₹70,000 + GST",
+        "View packages"
+       ]
+      },
+      {
+       "title": "Buyers",
+       "text": [
+        "Senior technology decision-makers at banks and NBFCs. Attend on a fully refundable deposit. Take 8 meetings. Pay nothing.",
+        "₹10,000 — fully refundable",
+        "Apply as a buyer"
+       ]
+      },
+      {
+       "title": "Delegates",
+       "text": [
+        "Practitioners, founders, investors, and operators who come because this is where India's fintech industry is doing business.",
+        "From ₹7,000 + GST",
+        "Apply as a delegate"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "home-5",
+     "status": "hold",
+     "note": "Held: old sponsor tier names; old pass, pricing or refund terms; old numbers (buyers, positions or meeting length).",
+     "eyebrow": "Sponsorship packages",
+     "heading": "FIVE tiers. 33 sponsor positions total.",
+     "body": [
+      "Every sponsor receives pre-matched meetings. Title and Platinum sponsors also receive a dedicated signature meeting pod. Founding edition pricing applies to this event only."
+     ]
+    },
+    {
+     "id": "home-6",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "eyebrow": "ON:PRIME (Title)",
+     "heading": "₹ 9.5L",
+     "body": [
+      "1 available · INR 9,50,000 + GST"
+     ],
+     "items": [
+      "24 sqm booth",
+      "18 sqm signature meeting pod",
+      "15 meetings",
+      "Naming rights",
+      "Keynote slot"
+     ],
+     "cards": [
+      {
+       "title": "₹ 6.5L",
+       "text": [
+        "5 available · INR 6,50,000 + GST"
+       ],
+       "items": [
+        "15 sqm booth",
+        "12 sqm signature meeting pod",
+        "10 meetings",
+        "Speaking slot"
+       ],
+       "kicker": "ON:LEAD (Platinum)"
+      },
+      {
+       "title": "₹ 3.5L",
+       "text": [
+        "7 available · INR 3,50,000 + GST"
+       ],
+       "items": [
+        "9 sqm booth",
+        "6 meetings",
+        "Event branding",
+        "Founding edition pricing"
+       ],
+       "kicker": "ON:TRACK (Gold)"
+      },
+      {
+       "title": "₹ 1.5L",
+       "text": [
+        "10 available · INR 1,50,000 + GST"
+       ],
+       "items": [
+        "6 sqm booth",
+        "3 meetings",
+        "Digital branding",
+        "Founding recognition"
+       ],
+       "kicker": "ON:DECK (Associate)"
+      },
+      {
+       "title": "₹ 70K",
+       "text": [
+        "10 available · INR 70,000 + GST"
+       ],
+       "items": [
+        "Digital branding",
+        "Founding recognition"
+       ],
+       "kicker": "ON:DIGITAL (Digital)"
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      },
+      {
+       "label": "Enquire",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      },
+      {
+       "label": "Enquire",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      },
+      {
+       "label": "Enquire",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      },
+      {
+       "label": "Enquire",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      }
+     ]
+    },
+    {
+     "id": "home-7",
+     "status": "hold",
+     "note": "Held: old prices; old pass, pricing or refund terms.",
+     "heading": "Add-on sponsorships also available: Lanyard · Buyers Lounge · Networking Dinner · Lunch · from INR 5,00,000",
+     "links": [
+      {
+       "label": "View full package details",
+       "href": "https://meetonsite.com/sponsors/#sponsorship-packages"
+      }
+     ]
+    },
+    {
+     "id": "home-8",
+     "status": "live",
+     "eyebrow": "Hosted buyer programme",
+     "heading": "We identify the buyers. We invest in getting them there.",
+     "body": [
+      "ON:SITE’s buy-side credibility is not accidental. It is funded. The hosted buyer programme is our commitment that the room contains the people it says it does."
+     ],
+     "cards": [
+      {
+       "title": "How we identify"
+      }
+     ]
+    },
+    {
+     "id": "home-9",
+     "status": "live",
+     "body": [
+      "CDOs, CTOs, CIOs at Indian banks and NBFCs individually contacted.",
+      "Each buyer screened, qualified, and onboarded before the event.",
+      "Buyers declare technology priorities in a structured profile.",
+      "Confirmation calls three weeks before, with no ghost bookings.",
+      "Full buyer journey managed by our team from first contact to event day."
+     ]
+    },
+    {
+     "id": "home-10",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide).",
+     "eyebrow": "The FI Pass · Refundable Deposit",
+     "heading": "Senior bankers & NBFC CXO’S attend for free.",
+     "cards": [
+      {
+       "title": "₹10,000",
+       "text": [
+        "The Financial Institution Pass is priced at INR 10,000 + GST as a refundable deposit. Attend, complete 8 verified sponsor meetings, claim within 7 days, and the full deposit is returned.",
+        "This is not a discount. It is a structural choice: if a CDO’s time is valuable enough to sell to, it is valuable enough to subsidize."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Apply As Buyer",
+       "href": "https://meetonsite.com/buyers/"
+      }
+     ]
+    },
+    {
+     "id": "home-11",
+     "status": "live",
+     "eyebrow": "Delegate passes",
+     "heading": "The floor is part of the format",
+     "body": [
+      "All passes require application and approval. The room is curated — not open registration."
+     ]
+    },
+    {
+     "id": "home-12",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide); old delegate pass types; old pass, pricing or refund terms; old numbers (buyers, positions or meeting length).",
+     "eyebrow": "FI Pass",
+     "heading": "₹10,000",
+     "body": [
+      "+ GST"
+     ],
+     "cards": [
+      {
+       "title": "Fully Refundable",
+       "text": [
+        "VP+ at banks, NBFCs, regulated FIs. Refund on 8 verified meetings."
+       ]
+      },
+      {
+       "title": "₹18,000",
+       "text": [
+        "+ GST · Non-refundable",
+        "Priority meeting requests. Networking dinner included."
+       ],
+       "kicker": "Premium Pass"
+      },
+      {
+       "title": "₹13,000",
+       "text": [
+        "+ GST · Non-refundable",
+        "Full floor and stage access. Standard meeting requests."
+       ],
+       "kicker": "Regular Pass"
+      },
+      {
+       "title": "₹7,000",
+       "text": [
+        "+ GST · DPIIT only",
+        "DPIIT-recognised startups only. Proof required. Limited availability."
+       ],
+       "kicker": "Startup Pass"
+      }
+     ]
+    },
+    {
+     "id": "home-13",
+     "status": "hold",
+     "note": "Held: old pass, pricing or refund terms.",
+     "heading": "These prices are not negotiable. Applications reviewed within 48 hours. Payment confirmed on approval only.",
+     "links": [
+      {
+       "label": "Apply as a delegate",
+       "href": "https://meetonsite.com/delegates/"
+      }
+     ]
+    },
+    {
+     "id": "home-14",
+     "status": "live",
+     "eyebrow": "The founding opportunity",
+     "heading": "Why going first is worth it.",
+     "body": [
+      "ON:SITE is in its founding edition. Being first has specific, non-replicable value, and the window is short."
+     ]
+    },
+    {
+     "id": "home-15",
+     "status": "hold",
+     "note": "Held: old prices; one-day wording (the event is now two days).",
+     "heading": "Your category. Every future edition.",
+     "body": [
+      "First right of refusal",
+      "Founding sponsors have first right of refusal on their category title in every future edition before the market opens.",
+      "Price locked for Edition II"
+     ],
+     "cards": [
+      {
+       "title": "No markup. No renegotiation.",
+       "text": [
+        "Your sponsorship price is frozen for the second edition. A title sponsor paying INR 15 lakhs in Edition I pays INR 15 lakhs in Edition II.",
+        "Founding recognition"
+       ]
+      },
+      {
+       "title": "Permanent. All future editions.",
+       "text": [
+        "Your company is identified as a founding sponsor of ON:SITE in all materials, present and future. The tenth edition does not offer this.",
+        "Advisory Group"
+       ]
+      },
+      {
+       "title": "Shape what this becomes.",
+       "text": [
+        "Founding sponsors join the ON:SITE Advisory Group — a direct channel into buyer recruitment criteria, matching methodology, and future city editions."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "home-16",
+     "status": "hold",
+     "note": "Held: old date or city (Mumbai, 20 November 2026); one-day wording (the event is now two days).",
+     "eyebrow": "Programme timeline",
+     "heading": "Twelve weeks. One commercial day",
+     "body": [
+      "The event day is the final act. Every week before it is designed to make every meeting as productive as possible when it happens.",
+      "WK 1–2"
+     ],
+     "cards": [
+      {
+       "title": "Sponsorship confirmed",
+       "text": [
+        "Profile questionnaire completed. Dedicated account manager assigned.",
+        "WK 5–6"
+       ]
+      },
+      {
+       "title": "Buyer recruitment opens",
+       "text": [
+        "ON:SITE ACCESS buy-side recruitment opens. Buyers individually recruited.",
+        "WK 7–8"
+       ]
+      },
+      {
+       "title": "Matching process runs",
+       "text": [
+        "All pairings scored. Draft schedules shared with sponsors for review.",
+        "WK 10"
+       ]
+      },
+      {
+       "title": "Final schedules locked",
+       "text": [
+        "Buyer confirmation calls complete. Both sides confirmed.",
+        "WK 11"
+       ]
+      },
+      {
+       "title": "Briefing packs delivered",
+       "text": [
+        "Buyer profiles, priorities, and talking points delivered to sponsors.",
+        "NOV 20"
+       ]
+      },
+      {
+       "title": "ON:SITE - The day",
+       "text": [
+        "Mumbai. Meeting reports with buyer notes delivered within 48 hours."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "home-17",
+     "status": "live",
+     "eyebrow": "Founding edition · Limited availability",
+     "heading": "The format is new. The problem it solves is not.",
+     "body": [
+      "First right of refusal on future editions. Price locked. Founding recognition that does not repeat. Category availability is first-confirmed, first-served."
+     ],
+     "links": [
+      {
+       "label": "Enquire about sponsorship",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      },
+      {
+       "label": "Apply as a Buyer",
+       "href": "https://meetonsite.com/buyers/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "format",
+   "title": "The Format",
+   "source": "https://meetonsite.com/format/",
+   "sections": [
+    {
+     "id": "format-1",
+     "status": "live",
+     "eyebrow": "The format",
+     "heading": "This is not a conference with an exhibition floor attached.",
+     "links": [
+      {
+       "label": "Apply for a delegate pass",
+       "href": "https://meetonsite.com/delegate-application/"
+      },
+      {
+       "label": "Senior banker? Apply as a buyer instead",
+       "href": "https://meetonsite.com/buyer-application/"
+      }
+     ]
+    },
+    {
+     "id": "format-2",
+     "status": "hold",
+     "note": "Held: old numbers (buyers, positions or meeting length).",
+     "heading": "The matching process starts twelve weeks before the event. Every hour of preparation is designed to make every 30-minute meeting on the day count.",
+     "cards": [
+      {
+       "title": "Every buyer receives a confirmed agenda and sponsor profile 48 hours before their meeting. The conversation starts informed, not from scratch.",
+       "kicker": "Sponsor profiles and buyer priorities are scored against each other eight weeks out. Draft schedules are in sponsors' hands four weeks before the event."
+      }
+     ],
+     "stats": [
+      {
+       "value": "",
+       "label": "Before the first meeting"
+      },
+      {
+       "value": "50+",
+       "label": "When matching runs"
+      },
+      {
+       "value": "12wk",
+       "label": "Buyer prepares in advance"
+      },
+      {
+       "value": "48hr",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "id": "format-3",
+     "status": "live",
+     "eyebrow": "How it works",
+     "heading": "Three pillars. Every element deliberate.",
+     "body": [
+      "Meet, Match, Monetize are not a tagline. They are the operational sequence that every part of the event is built around."
+     ]
+    },
+    {
+     "id": "format-4",
+     "status": "hold",
+     "note": "Held: old sponsor tier names.",
+     "heading": "Meet",
+     "body": [
+      "The right buyer in the room"
+     ],
+     "cards": [
+      {
+       "title": "No self-registration. No floor traffic.",
+       "text": [
+        "Every buyer at ON:SITE is individually recruited through the ON:SITE ACCESS programme. CDO, CTO, CIO, and VP level professionals from banks, NBFCs, and regulated financial institutions are contacted, screened, and onboarded."
+       ],
+       "kicker": "Individually recruited · Screened · Onboarded"
+      },
+      {
+       "title": "Technology priorities declared before the event.",
+       "text": [
+        "Every buyer declares their top three technology priorities, institution type, deal stage, and budget range in a structured profile."
+       ]
+      },
+      {
+       "title": "Confirmation calls three weeks before the event.",
+       "text": [
+        "Every confirmed buyer receives a personal schedule and verbally confirms attendance before final schedules are locked."
+       ]
+      },
+      {
+       "title": "MATCH",
+       "text": [
+        "Pre-scheduled. Fit-scored. Confirmed."
+       ]
+      },
+      {
+       "title": "Every pairing is scored, not browsed.",
+       "text": [
+        "The ON:SITE matching engine scores potential sponsor-buyer pairings on technology category fit, deal stage alignment, institution type match, institution size, and budget signal."
+       ],
+       "kicker": "Eight weeks of matching · Human reviewed · Both parties confirm"
+      },
+      {
+       "title": "Draft schedules shared four weeks out.",
+       "text": [
+        "Sponsors receive their draft schedule at week eight and have a one-week window to request substitutions."
+       ]
+      },
+      {
+       "title": "The buyer has read your profile.",
+       "text": [
+        "Pre-meeting briefing packs are delivered to all parties one week before the event, so neither side walks into the room cold."
+       ]
+      },
+      {
+       "title": "MONETIZE",
+       "text": [
+        "Meeting integrity. Commercial outcome."
+       ]
+      },
+      {
+       "title": "Signature meeting pods for Title and Platinum sponsors.",
+       "text": [
+        "Title sponsors receive an 18 sqm signature meeting pod integrated with their 24 sqm booth. Platinum sponsors receive a 12 sqm signature meeting pod with their 15 sqm booth."
+       ],
+       "kicker": "Signature meeting pods · Branded environment · 48hr reports"
+      },
+      {
+       "title": "Meeting reports within 48 hours.",
+       "text": [
+        "Every sponsor receives a structured post-event report with buyer notes, declared priorities, discussion summary, and agreed next step."
+       ]
+      },
+      {
+       "title": "Meeting integrity, not room exclusivity.",
+       "text": [
+        "The floor is open. The schedule is yours. Competitors do not receive your matched buyer intelligence or confirmed meeting slots."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "format-5",
+     "status": "live",
+     "eyebrow": "The format difference",
+     "heading": "Every structural problem. Solved by design.",
+     "body": [
+      "The critique of existing events does not require a track record to make. The structural problems are visible to anyone who has tried to sell at one."
+     ]
+    },
+    {
+     "id": "format-6",
+     "status": "hold",
+     "note": "Held: old sponsor tier names.",
+     "table": [
+      [
+       "Area",
+       "Every other event",
+       "ON:SITE by design"
+      ],
+      [
+       "Buyer qualification",
+       "Self-registered, unvetted attendees who opted into an event.",
+       "Senior decision-makers individually recruited and screened via ON:SITE ACCESS before the day."
+      ],
+      [
+       "Meeting setup",
+       "Walk the floor, hope to connect with the right person at the right moment.",
+       "Pre-scheduled, fit-scored, confirmed by both parties three weeks in advance."
+      ],
+      [
+       "Meeting environment",
+       "Noisy exhibition floor, shared roundtables, interrupted conversations.",
+       "Signature meeting pods for Title and Platinum sponsors, with your name on the door."
+      ],
+      [
+       "Buyer preparation",
+       "Buyer has not reviewed your company before sitting down.",
+       "Buyer receives your profile and confirmed agenda 48 hours before the meeting."
+      ],
+      [
+       "Post-event output",
+       "Badge scan export, a list of names with no context.",
+       "Full meeting report with buyer notes delivered within 48 hours."
+      ],
+      [
+       "Commercial intent",
+       "Brand awareness and networking with commercial outcomes accidental.",
+       "Declared buyer need, structured agenda, explicit commercial purpose throughout."
+      ]
+     ]
+    },
+    {
+     "id": "format-7",
+     "status": "live",
+     "eyebrow": "The matching process",
+     "heading": "Curated scheduling. Not an app.",
+     "body": [
+      "There is no app where buyers browse and hope to connect. The result is a schedule, not a suggestion, shared with sponsors four weeks before the event. Here is exactly how it works."
+     ]
+    },
+    {
+     "id": "format-8",
+     "status": "live",
+     "heading": "\"The matching process is not an algorithm that runs once and delivers a list. It is a twelve-week operational programme with human review at every stage. The quality of every meeting on the day is a direct function of the quality of the input collected in the twelve weeks before it.\""
+    },
+    {
+     "id": "format-9",
+     "status": "live",
+     "eyebrow": "Meeting integrity",
+     "heading": "What we guarantee. What we don't.",
+     "body": [
+      "ON:SITE makes specific, commercially meaningful promises, and we are deliberate about not making promises we cannot keep."
+     ]
+    },
+    {
+     "id": "format-10",
+     "status": "hold",
+     "note": "Held: old sponsor tier names.",
+     "eyebrow": "What we guarantee",
+     "heading": "Your meetings are protected.",
+     "items": [
+      "No direct competitor shares your buyer's meeting schedule on the day",
+      "No direct competitor receives your matched buyer's briefing intelligence (Platinum & Title)",
+      "No direct competitor can intercept your confirmed meeting slot",
+      "Where a confirmed buyer withdraws, a qualified substitute is sourced at no cost",
+      "Meeting reports with buyer notes delivered within 48 hours of the event"
+     ],
+     "cards": [
+      {
+       "title": "Honesty about the limits.",
+       "text": [
+        "We do not guarantee that competitors are excluded from the event floor. We do not guarantee that every meeting leads to a commercial outcome. We do not guarantee any specific buyer’s attendance by name until final schedules are locked at week ten."
+       ],
+       "kicker": "What we don't guarantee"
+      },
+      {
+       "title": "Why this matters",
+       "text": [
+        "Events that promise things they cannot deliver train sponsors to discount all promises. We would rather tell you precisely what you are buying than overpromise and underdeliver."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "format-11",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old date or city (Mumbai, 20 November 2026); old numbers (buyers, positions or meeting length).",
+     "eyebrow": "Event day - 20 November 2026",
+     "heading": "What the day actually looks like.",
+     "body": [
+      "The format is structured around two modes: floor mode, when sponsors are at their booths and the corridor is live, and stage mode, when the main stage commands the room. Both serve the commercial programme."
+     ],
+     "cards": [
+      {
+       "title": "Your day is scheduled before it starts.",
+       "items": [
+        "Your meeting schedule is confirmed and in your hands one week before the event. You know who you are meeting, when, and what their priorities are. The day is not a hunt, it is an execution.",
+        "Between meetings, your booth is live on the floor. Delegates may request open-slot meetings via the ON:SITE meeting system. Your host manages the pod and booth throughout the day."
+       ],
+       "kicker": "For sponsors"
+      },
+      {
+       "title": "Eight meetings. A full briefing pack. No wasted conversations.",
+       "items": [
+        "FI Pass holders have a pre-confirmed schedule of eight matched meetings. Each meeting has a confirmed agenda. The buyer has read the sponsor profile. The conversation starts in the middle, not at the beginning.",
+        "Between meetings, the buyers lounge is credentialled access only, a quiet space adjacent to the main stage for senior buyers to work, take calls, and connect with peers."
+       ],
+       "kicker": "For buyers"
+      }
+     ],
+     "links": [
+      {
+       "label": "View floor plan",
+       "href": ""
+      }
+     ]
+    },
+    {
+     "id": "format-12",
+     "status": "live",
+     "eyebrow": "Ready to participate",
+     "heading": "The format works. The question is who is in the room.",
+     "body": [
+      "Sponsorship categories are first-confirmed, first-served. Buyer applications are reviewed within 48 hours. Both close when capacity is reached."
+     ],
+     "links": [
+      {
+       "label": "View sponsorship packages",
+       "href": "https://meetonsite.com/sponsors/"
+      },
+      {
+       "label": "Apply as a buyer",
+       "href": "https://meetonsite.com/buyers/"
+      },
+      {
+       "label": "Ask a question",
+       "href": "https://meetonsite.com/faqs/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "about",
+   "title": "About ON:SITE",
+   "source": "https://meetonsite.com/about-us/",
+   "sections": [
+    {
+     "id": "about-1",
+     "status": "live",
+     "eyebrow": "About ON:SITE",
+     "heading": "Built to fix a problem everyone in this industry has already noticed.",
+     "links": [
+      {
+       "label": "Apply for a delegate pass",
+       "href": "#"
+      },
+      {
+       "label": "Senior banker? Apply as a buyer instead",
+       "href": "#"
+      }
+     ]
+    },
+    {
+     "id": "about-2",
+     "status": "hold",
+     "note": "Held: old date or city (Mumbai, 20 November 2026); one-day wording (the event is now two days); old numbers (buyers, positions or meeting length).",
+     "eyebrow": "Edition I",
+     "heading": "20 November 2026 · Mumbai.",
+     "cards": [
+      {
+       "title": "Structured commercial programme before a single meeting happens on the day",
+       "kicker": "The founding edition. The position does not repeat."
+      },
+      {
+       "title": "Total pre-scheduled sponsor meetings at full inventory sell-out",
+       "kicker": "Senior banking and NBFC decision-makers individually recruited for Edition I"
+      }
+     ],
+     "stats": [
+      {
+       "value": "12wk",
+       "label": ""
+      },
+      {
+       "value": "50+",
+       "label": ""
+      },
+      {
+       "value": "153",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "id": "about-3",
+     "status": "live",
+     "eyebrow": "Why ON:SITE exists",
+     "heading": "The problem has been visible for years.",
+     "body": [
+      "Every fintech conference in India delivers the same format. A floor. A badge. An exhibition stand. The assumption is that proximity produces commerce. It rarely does.",
+      "The buyers are there. The vendors are there. But the buyers are unqualified, the vendors are unmatched, and neither side has a structured reason to have the right conversation at the right time. The result is a floor full of activity and a pipeline full of nothing.",
+      "ON:SITE was designed to solve that. Not with a new panel format or a better app. With a fundamentally different commercial structure: pre-qualified buyers, individually recruited. Pre-matched meetings, fit-scored against declared technology priorities. A schedule confirmed weeks in advance. A meeting environment that protects the conversation.",
+      "The format is new. The problem it solves has been costing India’s fintech industry wasted time and budget for a decade."
+     ]
+    },
+    {
+     "id": "about-4",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide).",
+     "eyebrow": "Who qualifies",
+     "heading": "The FI Pass is for a specific kind of professional.",
+     "body": [
+      "Eligibility is confirmed at point of application. Applications are reviewed within 48 hours. Misrepresentation results in pass cancellation without refund."
+     ]
+    },
+    {
+     "id": "about-5",
+     "status": "hold",
+     "note": "Held: old numbers (buyers, positions or meeting length).",
+     "eyebrow": "The problem we are solving",
+     "heading": "Deals don't happen by accident.",
+     "body": [
+      "A CDO at a private sector bank and a fraud detection vendor both attend the same event. They are 30 feet apart for six hours. They never meet. The vendor walks away with badge scans. The CDO has sat through four generic pitches. Neither made progress. This is not a failure of intent. It is a failure of structure."
+     ],
+     "cards": [
+      {
+       "title": "Every element is designed to remove the gap.",
+       "text": [
+        "The matching engine knows that CDO is evaluating fraud infrastructure. The vendor is pre-scheduled into their day. The buyer has read the vendor profile. The vendor has read the buyer’s priorities. They sit down in a private room with 30 minutes and an agenda. That is the difference between an event and a commercial programme."
+       ],
+       "kicker": "The structural fix"
+      }
+     ]
+    },
+    {
+     "id": "about-6",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old numbers (buyers, positions or meeting length).",
+     "eyebrow": "How it was designed",
+     "heading": "Five principles. Every decision flows from them.",
+     "body": [
+      "ON:SITE was not designed by adding features to an existing event model. It was designed from first principles, starting with the question: what would a commercial event look like if every element existed to produce deals rather than to produce attendance?"
+     ],
+     "cards": [
+      {
+       "title": "The meeting is the product — not the event",
+       "text": [
+        "Every structural decision — buyer recruitment, matching, pod design, briefing packs, post-event reports — exists to make the 30-minute meeting more productive. The event is the delivery mechanism. The meeting is what is being sold."
+       ]
+      },
+      {
+       "title": "Buyers must be recruited, not attracted",
+       "text": [
+        "Self-registration produces floor traffic. Individual recruitment produces decision-makers. Every buyer at ON:SITE is contacted, screened, and onboarded through the ON:SITE ACCESS programme. The quality of the buyer cohort is the foundation of everything else."
+       ]
+      },
+      {
+       "title": "Scheduling must be a process, not a hope",
+       "text": [
+        "Walk-up floors and meeting apps put the burden of connection on the attendee. ON:SITE removes that burden entirely. The matching engine scores every pairing. A human reviews the shortlist. A confirmed schedule is in every sponsor’s hands four weeks before the event. Neither side guesses."
+       ]
+      },
+      {
+       "title": "Financial barriers to buyer attendance must be removed",
+       "text": [
+        "A CDO who has to justify a conference ticket to their finance team is a CDO who might not come. The Financial Institution Pass removes that friction entirely. The deposit is refundable. The commitment to take eight meetings is the trade. Everyone in the room chose to be there — and had a reason to engage."
+       ]
+      },
+      {
+       "title": "The output must be commercial intelligence, not contact data",
+       "text": [
+        "A badge scan is not an output. A list of names is not a pipeline. Every sponsor at ON:SITE receives a post-event meeting report with buyer notes — what was discussed, what the buyer’s priorities were, what was agreed as a next step — within 48 hours. That is a commercial asset, not a spreadsheet."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "about-7",
+     "status": "live",
+     "eyebrow": "Why ON:SITE exists",
+     "heading": "The problem has been visible for years.",
+     "body": [
+      "“The first edition of a successful event is the only edition that carries permanent founding recognition, locked pricing, first right of refusal on category position, and a seat in the group that shapes what the event becomes. None of that is available in year two at any price.”"
+     ],
+     "cards": [
+      {
+       "title": "\"The first edition of a successful event is the only edition that carries permanent founding recognition, locked pricing, first right of refusal on category position, and a seat in the group that shapes what the event becomes. None of that is available in year two at any price.\""
+      }
+     ]
+    },
+    {
+     "id": "about-8",
+     "status": "hold",
+     "note": "Held: old date or city (Mumbai, 20 November 2026); one-day wording (the event is now two days).",
+     "eyebrow": "Why ON:SITE exists",
+     "heading": "No track record. Priced accordingly.",
+     "body": [
+      "Founding edition pricing reflects the fact that ON:SITE has not run before. That is an honest acknowledgement, not a disclaimer. The pricing is lower than it will be in Edition II. The format logic is strong enough to stand without a track record to lean on."
+     ],
+     "cards": [
+      {
+       "title": "Four things Edition II cannot offer.",
+       "text": [
+        "First right of refusal on category position for future editions. Price locked for Edition II — no markup. Permanent founding recognition in all future materials. Advisory Group seat to shape what this event becomes. All four apply to Edition I sponsors only."
+       ],
+       "kicker": "What founding sponsors get"
+      },
+      {
+       "title": "Edition II and beyond.",
+       "text": [
+        "ON:SITE is designed to be a multi-city, multi-edition commercial programme. Edition I in Mumbai is the founding event. Edition II will be priced against a proven format. Future editions will expand to additional cities. The architecture is built for scale from day one."
+       ],
+       "kicker": "What comes next"
+      }
+     ]
+    },
+    {
+     "id": "about-9",
+     "status": "live",
+     "eyebrow": "The ON:SITE Advisory Group",
+     "heading": "Built with the industry. Not just for it.",
+     "body": [
+      "The ON:SITE Advisory Group is a direct channel between the event and the practitioners, buyers, and sponsors who use it. Founding sponsors hold seats on the Advisory Group as part of their package. The group shapes buyer recruitment criteria, matching methodology, technology categories, and future city editions."
+     ]
+    },
+    {
+     "id": "about-10",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old sponsor tier names.",
+     "heading": "Seat Available — Confirmed Buyer",
+     "body": [
+      "Advisory Group — Buy-Side",
+      "Senior technology leader · Indian banking sector",
+      "This seat is reserved for a confirmed FI Pass buyer from the founding cohort. Name to be announced.",
+      "Advisory Group — Buy-Side"
+     ],
+     "cards": [
+      {
+       "title": "Seat Available — Confirmed Buyer",
+       "text": [
+        "Senior technology leader · Indian NBFC sector",
+        "This seat is reserved for a confirmed FI Pass buyer from the founding cohort. Name to be announced.",
+        "Advisory Group — Sponsor"
+       ]
+      },
+      {
+       "title": "Reserved for Title Sponsor",
+       "text": [
+        "Title sponsorship — 1 available",
+        "The Title Sponsor holds a permanent seat on the Advisory Group as part of their package.",
+        "Advisory Group — Sponsor"
+       ]
+      },
+      {
+       "title": "Reserved for Founding Sponsor",
+       "text": [
+        "Platinum or above sponsorship",
+        "Additional founding sponsor Advisory Group seats confirmed on sponsorship sign-off."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "about-11",
+     "status": "live",
+     "heading": "What the Advisory Group does",
+     "body": [
+      "Reviews buyer recruitment criteria and eligibility definitions before each edition opens. Provides input on technology category definitions and matching methodology. Has visibility on format changes before they are announced. Receives first briefing on future city editions and expansion plans. Meets twice per year — once before buyer recruitment opens, once post-event to review what worked."
+     ]
+    },
+    {
+     "id": "about-12",
+     "status": "live",
+     "eyebrow": "How we operate",
+     "heading": "A few things we want to be clear about.",
+     "body": [
+      "The events industry runs on vague promises and impressive-sounding delegate counts. ON:SITE is built on a different premise: that commercial credibility comes from being specific about what you are offering and honest about what you are not."
+     ]
+    },
+    {
+     "id": "about-13",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide).",
+     "eyebrow": "Get in touch",
+     "heading": "The right contact for the right conversation.",
+     "cards": [
+      {
+       "title": "Sponsor enquiries",
+       "text": [
+        "Category availability, package questions, founding sponsor conversations."
+       ],
+       "kicker": "Sponsorship"
+      },
+      {
+       "title": "Buyer access enquiries",
+       "text": [
+        "Financial Institution Pass applications, eligibility questions, buyer programme."
+       ],
+       "kicker": "Buyers"
+      },
+      {
+       "title": "Delegate pass enquiries",
+       "text": [
+        "Pass applications, cancellations, FI Pass refund claims, general questions."
+       ],
+       "kicker": "Delegates"
+      }
+     ],
+     "links": [
+      {
+       "label": "[email protected]",
+       "href": "#"
+      },
+      {
+       "label": "[email protected]",
+       "href": "#"
+      },
+      {
+       "label": "[email protected]",
+       "href": "#"
+      }
+     ]
+    },
+    {
+     "id": "about-14",
+     "status": "hold",
+     "note": "Held: old date or city (Mumbai, 20 November 2026).",
+     "eyebrow": "Founding Edition · Mumbai · 20 November 2026",
+     "heading": "The format is new. The problem it solves is not.",
+     "body": [
+      "Sponsorship categories are first-confirmed, first-served. Buyer applications are reviewed within 48 hours. Both close when capacity is reached."
+     ],
+     "links": [
+      {
+       "label": "View sponsorship packages",
+       "href": "https://meetonsite.com/sponsors/"
+      },
+      {
+       "label": "Apply as a Buyer",
+       "href": "https://meetonsite.com/buyers/"
+      },
+      {
+       "label": "Apply as a delegate",
+       "href": "https://meetonsite.com/delegates/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "sponsors",
+   "title": "For Sponsors",
+   "source": "https://meetonsite.com/sponsors/",
+   "sections": [
+    {
+     "id": "sponsors-1",
+     "status": "live",
+     "eyebrow": "For Sponsors · Founding edition · limited availability",
+     "heading": "Stop hoping the right buyer walks past your stand. Meet them by design.",
+     "links": [
+      {
+       "label": "View Packages",
+       "href": "#VIEWPACKAGES"
+      },
+      {
+       "label": "Enquire about category availability",
+       "href": "https://meetonsite.com/category-availability/"
+      }
+     ]
+    },
+    {
+     "id": "sponsors-2",
+     "status": "hold",
+     "note": "Held: old sponsor tier names; old numbers (buyers, positions or meeting length).",
+     "eyebrow": "Confirmed buy-side decision-makers",
+     "heading": "Total scheduled meetings across all sponsors",
+     "cards": [
+      {
+       "title": "Sponsor per technology category - Title & Platinum",
+       "kicker": "Meeting report with buyer notes post-event"
+      }
+     ],
+     "stats": [
+      {
+       "value": "50+",
+       "label": ""
+      },
+      {
+       "value": "153",
+       "label": ""
+      },
+      {
+       "value": "48hr",
+       "label": ""
+      },
+      {
+       "value": "1",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "id": "sponsors-3",
+     "status": "live",
+     "heading": "ON:SITE is built for Meaningful Business Outcomes Through a Curated Audience of Genuine Decision-Makers, Not Crowds Chasing Attendance Metrics."
+    },
+    {
+     "id": "sponsors-4",
+     "status": "hold",
+     "note": "Held: old sponsor tier names.",
+     "eyebrow": "What you are buying",
+     "heading": "Not a stand. A schedule.",
+     "cards": [
+      {
+       "title": "The booth is your physical presence. The meetings are the product.",
+       "text": [
+        "Every sponsorship tier at ON:SITE comes with a confirmed meeting schedule as the primary commercial deliverable. The booth and pod are your physical presence. The meetings are the product.",
+        "What you get",
+        "Every other event",
+        "ON:SITE",
+        "Who you meet",
+        "Anyone who walked past your stand.",
+        "Pre-qualified AVP+ buyers from banks and NBFCs, matched to your priorities.",
+        "How meetings happen",
+        "You approach, they deflect, or you miss them entirely.",
+        "Confirmed schedule in your hands 4 weeks before the event.",
+        "Meeting environment",
+        "Shared floor, constant interruptions, no privacy.",
+        "Signature meeting pods for Title and Platinum, door closed, agenda on the table.",
+        "Buyer preparation",
+        "Buyer has never heard of you before sitting down.",
+        "Buyer has your profile and confirmed agenda 48 hours in advance.",
+        "Post-event output",
+        "Badge scan list — names with no context.",
+        "Meeting report with buyer notes for every meeting within 48 hours."
+       ]
+      },
+      {
+       "title": "“What does your sales team currently spend to get one confirmed meeting with a bank CDO? Compare that number to this.\""
+      }
+     ]
+    },
+    {
+     "id": "sponsors-5",
+     "status": "hold",
+     "note": "Held: old sponsor tier names; old pass, pricing or refund terms.",
+     "eyebrow": "Sponsorship packages",
+     "heading": "Five tiers. One founding edition.",
+     "body": [
+      "All packages include pre-matched meetings and a modular furnished booth. Title and Platinum sponsors additionally receive a dedicated Signature meeting pods. Founding edition pricing applies to this event only."
+     ]
+    },
+    {
+     "id": "sponsors-6",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "eyebrow": "ON:PRIME (TITLE) - Founding Edition · 1 Available",
+     "heading": "₹ 9,50,000",
+     "cards": [
+      {
+       "title": "+ GST · Founding edition rate",
+       "items": [
+        "24 sqm modular booth",
+        "18 sqm signature meeting pod",
+        "15 scheduled meetings",
+        "Maximum presence"
+       ]
+      },
+      {
+       "title": "Physical presence",
+       "items": [
+        "24 sqm modular booth, fully furnished, full AV, branded entrance, open floor facing",
+        "18 sqm signature meeting pod, private, branded, integrated with booth. Your name on the door.",
+        "Event naming rights, 'ON:SITE, presented by [Sponsor]' across all materials",
+        "Keynote speaking slot, 15 minutes, main stage",
+        "Exclusive branding across all event communications"
+       ]
+      },
+      {
+       "title": "Meetings and intelligence",
+       "items": [
+        "15 pre-scheduled, fit-scored meetings, confirmed schedule 4 weeks before the event",
+        "First Schedule Rights, your meetings confirmed from the buyer pool before any other sponsor",
+        "Buyer briefing intelligence exclusivity, only you see briefings for your matched buyers",
+        "Meeting report with buyer notes within 48 hours · Full attendee list post-event",
+        "1 reserved table at the networking dinner"
+       ]
+      },
+      {
+       "title": "Founding benefits included:",
+       "items": [
+        "Advisory Group seat",
+        "Founding recognition in all future editions",
+        "Price locked for Edition II",
+        "First right of refusal for Edition III onwards"
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about ON:PRIME (TITLE)",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      }
+     ]
+    },
+    {
+     "id": "sponsors-7",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "eyebrow": "ON:LEAD (Platinum) - Founding Edition · 8 Available",
+     "heading": "₹ 6,50,000",
+     "cards": [
+      {
+       "title": "+ GST · Founding edition rate",
+       "items": [
+        "15 sqm modular booth",
+        "12 sqm soundproof pod",
+        "10 scheduled meetings"
+       ]
+      },
+      {
+       "title": "Physical presence",
+       "items": [
+        "15 sqm modular booth, fully furnished, full AV, branded",
+        "12 sqm soundproof meeting pod, private, branded, integrated with booth",
+        "Speaking slot, 10 minutes, main stage",
+        "Logo on all event materials and digital"
+       ]
+      },
+      {
+       "title": "Meetings and intelligence",
+       "items": [
+        "10 pre-scheduled, fit-scored meetings",
+        "Buyer briefing exclusivity, competitor sponsors cannot access briefings for your matched buyers",
+        "Pre-event sponsor profile in buyer briefing pack",
+        "Meeting report with buyer notes within 48 hours",
+        "Access to networking dinner"
+       ]
+      },
+      {
+       "title": "Founding benefits included:",
+       "items": [
+        "Founding recognition",
+        "Price locked for Edition II",
+        "First right of refusal for future editions"
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about ON:LEAD (Platinum)",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      }
+     ]
+    },
+    {
+     "id": "sponsors-8",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "eyebrow": "ON:TRACK (Gold) - Founding Edition · 10 Available",
+     "heading": "₹ 3,50,000",
+     "cards": [
+      {
+       "title": "+ GST · Founding edition rate",
+       "items": [
+        "9 sqm modular booth",
+        "6 scheduled meetings",
+        "Open floor presence"
+       ]
+      },
+      {
+       "title": "Physical presence",
+       "items": [
+        "9 sqm fully furnished modular booth, open floor",
+        "Logo placement on all event materials and digital",
+        "Pre-event sponsor profile in buyer briefing pack"
+       ]
+      },
+      {
+       "title": "Meetings and intelligence",
+       "items": [
+        "6 pre-scheduled, fit-scored meetings",
+        "Meeting report with buyer notes within 48 hours",
+        "Founding recognition in all future editions"
+       ]
+      },
+      {
+       "title": "Note:",
+       "items": [
+        "Gold sponsors have open booths only, no signature meeting pods. Meetings take place at a designated meeting area within the booth space."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about ON:TRACK (Gold)",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      }
+     ]
+    },
+    {
+     "id": "sponsors-9",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "eyebrow": "ON:DECK (Associate) - Founding Edition · 10 Available",
+     "heading": "₹ 1,50,000",
+     "cards": [
+      {
+       "title": "+ GST · Founding edition rate",
+       "items": [
+        "6 sqm compact modular booth",
+        "3 scheduled meetings",
+        "Brand presence"
+       ]
+      },
+      {
+       "title": "Physical presence",
+       "items": [
+        "6 sqm compact furnished modular booth",
+        "Logo placement on digital channels"
+       ]
+      },
+      {
+       "title": "Meetings and intelligence",
+       "items": [
+        "3 pre-scheduled, fit-scored meetings",
+        "Meeting report with buyer notes within 48 hours",
+        "Founding recognition in all future editions",
+        "Associate is the entry-level floor sponsorship. Right for companies that want a physical presence and a small number of confirmed meetings without the full commitment of Gold or above."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about ON:DECK (Associate)",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      }
+     ]
+    },
+    {
+     "id": "sponsors-10",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "eyebrow": "ON:DIGITAL (Digital) - Founding Edition · 10 Available",
+     "heading": "₹ 70,000",
+     "cards": [
+      {
+       "title": "+ GST · Founding edition rate",
+       "items": [
+        "Digital Branding",
+        "Founder Recognition",
+        "Digital is the entry-level floor sponsorship. Right for companies that want logo presence without the full commitment of Associate or above."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about ON:DIGITAL (Digital)",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      }
+     ]
+    },
+    {
+     "id": "sponsors-11",
+     "status": "hold",
+     "note": "Held: old sponsor tier names; one-day wording (the event is now two days).",
+     "eyebrow": "Title-only benefits",
+     "heading": "Your advantage is built before the event opens.",
+     "cards": [
+      {
+       "title": "First Schedule Rights",
+       "text": [
+        "Your meetings built before anyone else's.",
+        "The matching engine confirms the Title sponsor's 15 meetings from the buyer pool before any other sponsor's matching runs. The most commercially valuable buyers, active procurement, largest institutions, sole decision-makers, go to your schedule first."
+       ]
+      },
+      {
+       "title": "Buyer Briefing Exclusivity",
+       "text": [
+        "Your matched buyers' intelligence is yours alone.",
+        "The pre-meeting briefing pack for every buyer you are matched with, their declared technology priorities, deal stage, budget signal, and institution profile, is shared only with you. No competitor sponsor can access the briefing intelligence for buyers on your schedule."
+       ]
+      },
+      {
+       "title": "Event Naming Rights",
+       "text": [
+        "The event carries your name.",
+        "ON:SITE Edition I is presented by the Title sponsor across all event communications, digital channels, delegate briefing packs, signage, and future references to the founding edition. This position is available to one company only."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sponsors-12",
+     "status": "hold",
+     "note": "Held: old pass, pricing or refund terms.",
+     "eyebrow": "Add-on sponsorships",
+     "heading": "Brand presence beyond the booth.",
+     "body": [
+      "Four add-on positions with pre-matched meetings but no booth space. Available standalone or alongside a floor sponsorship. Each is exclusive, one company per position."
+     ]
+    },
+    {
+     "id": "sponsors-13",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide); old sponsor tier names; old delegate pass types; old numbers (buyers, positions or meeting length).",
+     "eyebrow": "ON:CONNECT (Lanyard)",
+     "heading": "₹ 5,00,000",
+     "items": [
+      "Logo on every delegate lanyard throughout the day",
+      "5 pre-matched meetings",
+      "3 Premium delegate passes",
+      "Brand visible at all times to all 175+ attendees"
+     ],
+     "cards": [
+      {
+       "title": "₹ 5,00,000",
+       "items": [
+        "Exclusive branding of the buyers and sponsors hosted lunch (by invitation only)",
+        "5 pre-matched meetings",
+        "3 Premium delegate passes",
+        "Private environment with senior attendees only"
+       ],
+       "kicker": "ON:ARRIVAL (Registration)"
+      },
+      {
+       "title": "₹ 5,00,000",
+       "items": [
+        "Exclusive branding of the buyers and sponsors hosted lunch (by invitation only)",
+        "5 pre-matched meetings",
+        "3 Premium delegate passes",
+        "Private environment with senior attendees only"
+       ],
+       "kicker": "ON:REFUEL (Hosted Lunch)"
+      },
+      {
+       "title": "₹ 8,00,000",
+       "items": [
+        "Full ownership of the official ON:SITE networking dinner",
+        "8 pre-matched meetings",
+        "3 Premium delegate passes",
+        "Branded seating, materials, and venue signage"
+       ],
+       "kicker": "ON:HOST"
+      },
+      {
+       "title": "₹ 8,00,000",
+       "items": [
+        "Exclusive branding of the credentialled buyers lounge, where every FI Pass holder rests between meetings all day",
+        "8 pre-matched meetings",
+        "3 All-access delegate passes"
+       ],
+       "kicker": "ON:LOUNGE"
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquiry",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      },
+      {
+       "label": "Enquiry",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      },
+      {
+       "label": "Enquiry",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      },
+      {
+       "label": "Enquiry",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      },
+      {
+       "label": "Enquiry",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      }
+     ]
+    },
+    {
+     "id": "sponsors-14",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names; one-day wording (the event is now two days).",
+     "eyebrow": "The founding opportunity",
+     "heading": "Why going first is worth it.",
+     "body": [
+      "ON:SITE is in its founding edition. The commercial case for going first is specific and non-replicable. These four benefits do not exist in year two."
+     ],
+     "cards": [
+      {
+       "title": "Your category position. Every future edition.",
+       "text": [
+        "Founding sponsors have first right of refusal on their category title for all future editions before the market opens. No competitor can hold your position before you decide whether to renew."
+       ],
+       "kicker": "First right of refusal"
+      },
+      {
+       "title": "No markup. No renegotiation.",
+       "text": [
+        "Your sponsorship price is frozen for the second edition. A Title sponsor paying INR 15 lakhs in Edition I pays INR 15 lakhs in Edition II. Documented as a contractual commitment in your Sponsorship Agreement."
+       ],
+       "kicker": "Price locked for Edition II"
+      },
+      {
+       "title": "Your name in every future edition.",
+       "text": [
+        "Your company is identified as a founding sponsor of ON:SITE in all materials, present and future. The first edition of a successful event carries permanent brand value. The tenth edition does not offer this."
+       ],
+       "kicker": "Founding recognition — permanent"
+      },
+      {
+       "title": "Shape what this event becomes.",
+       "text": [
+        "Founding sponsors join the ON:SITE Advisory Group, a direct channel into buyer recruitment criteria, matching methodology, technology categories, and future city editions."
+       ],
+       "kicker": "Advisory Group"
+      }
+     ]
+    },
+    {
+     "id": "sponsors-15",
+     "status": "hold",
+     "note": "Held: old sponsor tier names; old date or city (Mumbai, 20 November 2026); one-day wording (the event is now two days).",
+     "eyebrow": "How to confirm",
+     "heading": "Five steps. Twelve weeks.One commercial day.",
+     "body": [
+      "From first conversation to event day, here is exactly what happens and when."
+     ],
+     "cards": [
+      {
+       "title": "Contact the team",
+       "text": [
+        "Confirm category availability. Title and Platinum packages are limited to one per technology category. First confirmed, first served. Package held for 5 business days on verbal commitment."
+       ]
+      },
+      {
+       "title": "Sign and pay 50%",
+       "text": [
+        "Sponsorship Agreement signed. 50% confirmation payment submitted. Remaining 50% is due 8 weeks before the event."
+       ]
+      },
+      {
+       "title": "Complete your profile questionnaire",
+       "text": [
+        "Complete within 5 business days of signing. This activates your Fit Score and account in the matching system. Target buyer seniority, technology category, deal stage, institution type, and exclusions."
+       ]
+      },
+      {
+       "title": "Onboarding call with your account manager",
+       "text": [
+        "Buyer targeting parameters confirmed. Booth and pod brief set. You are introduced to your dedicated account manager who manages your account through to event day."
+       ]
+      },
+      {
+       "title": "12-week programme begins",
+       "text": [
+        "Regular updates from your account manager. Draft schedule at week 8. Substitution window week 9. Final schedule locked week 10. Briefing packs week 11. Event day 20 November 2026."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sponsors-16",
+     "status": "hold",
+     "note": "Held: old pass, pricing or refund terms.",
+     "heading": "Payment terms",
+     "body": [
+      "50% on confirmation · 50% eight weeks before the event · All pricing exclusive of GST"
+     ],
+     "cards": [
+      {
+       "title": "Cancellation",
+       "text": [
+        "Full refund 12+ weeks out · 50% refund 8–12 weeks · No refund inside 8 weeks"
+       ]
+      },
+      {
+       "title": "Buyer withdrawal",
+       "text": [
+        "ON:SITE sources a qualified substitute at no cost if a confirmed buyer withdraws"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sponsors-17",
+     "status": "live",
+     "eyebrow": "Founding edition · Limited availability",
+     "heading": "The meeting is the product. The question is whether you're in the schedule.",
+     "body": [
+      "Category positions are first-confirmed, first-served. The founding edition pricing, first right of refusal, and price lock for Edition 2 do not exist in year two."
+     ],
+     "links": [
+      {
+       "label": "Enquire about sponsorship",
+       "href": "https://meetonsite.com/sponsor-enquiry/"
+      },
+      {
+       "label": "Ask a question",
+       "href": "https://meetonsite.com/faqs/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "buyers",
+   "title": "For Buyers",
+   "source": "https://meetonsite.com/buyers/",
+   "sections": [
+    {
+     "id": "buyers-1",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide).",
+     "eyebrow": "For buyers - Financial Institution Pass",
+     "heading": "A Curated Hosted Experience Connecting You with the Solutions, Suppliers, and Insights That Matter Most to Your Business.",
+     "links": [
+      {
+       "label": "Apply for the FI Pass",
+       "href": "https://meetonsite.com/buyer-application/"
+      },
+      {
+       "label": "How the refund works",
+       "href": "#how-the-refund-works"
+      }
+     ]
+    },
+    {
+     "id": "buyers-2",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide).",
+     "eyebrow": "THE FINANCIAL INSTITUTION PASS",
+     "heading": "How the refund works.",
+     "body": [
+      "₹ 10,000 deposit, fully refundable. It is held as a refundable deposit, not a ticket price. Complete the required meetings and submit your claim within the stated window."
+     ]
+    },
+    {
+     "id": "buyers-3",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide); old numbers (buyers, positions or meeting length).",
+     "eyebrow": "STEP 01",
+     "heading": "Pay the deposit",
+     "body": [
+      "INR 10,000 + GST on approval of your application. Held as a refundable deposit, not a ticket price."
+     ],
+     "cards": [
+      {
+       "title": "Attend and take 8 meetings",
+       "text": [
+        "Complete a minimum of 8 verified sponsor meetings on the day. Meetings are pre-matched to your declared technology priorities."
+       ],
+       "kicker": "STEP 02"
+      },
+      {
+       "title": "Claim within 7 days",
+       "text": [
+        "Submit your refund claim at meeonsite.com/fi-refund within 7 calendar days of the event. Deposit returned by bank transfer or UPI."
+       ],
+       "kicker": "STEP 03"
+      }
+     ]
+    },
+    {
+     "id": "buyers-4",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide).",
+     "eyebrow": "Who qualifies",
+     "heading": "The FI Pass is for a specific kind of professional.",
+     "body": [
+      "Eligibility is confirmed at point of application. Applications are reviewed within 48 hours. Misrepresentation results in pass cancellation without refund."
+     ]
+    },
+    {
+     "id": "buyers-5",
+     "status": "live",
+     "heading": "You qualify if you are",
+     "items": [
+      "AVP level or above at a scheduled commercial bank (public or private sector)",
+      "AVP level or above at an RBI-registered NBFC",
+      "AVP level or above at a small finance bank or payment bank",
+      "AVP level or above at an NHB-regulated housing finance company",
+      "AVP level or above in the technology function of an IRDAI-regulated insurance company",
+      "AVP level or above in the digital transformation unit of a cooperative bank"
+     ],
+     "cards": [
+      {
+       "title": "You do not qualify if you are",
+       "text": [
+        "If you are in this category, the Premium or Regular delegate pass may be more appropriate. See the delegates page."
+       ],
+       "items": [
+        "Below VP level at any institution",
+        "A consultant, advisor, or third party acting on behalf of a financial institution",
+        "Employed by a technology vendor or fintech company",
+        "A member of the press or analyst community",
+        "An investor without an active technology evaluation role at a regulated FI"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "buyers-6",
+     "status": "live",
+     "eyebrow": "Before the event",
+     "heading": "Your schedule is built. Not discovered.",
+     "body": [
+      "From application to event day, every step is designed to make every meeting as productive as possible before you walk in the door."
+     ]
+    },
+    {
+     "id": "buyers-7",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide).",
+     "heading": "You complete your buyer profile",
+     "body": [
+      "After your application is approved and your deposit is paid, you complete a structured buyer profile: your top three technology priorities, institution type, deal stage, budget range, and any vendor exclusions. This is what the matching engine scores against. The more specific you are, the better your matches."
+     ],
+     "cards": [
+      {
+       "title": "Your account manager calls to confirm your profile",
+       "text": [
+        "An ON:SITE account manager calls you within 3 business days of your profile submission to confirm your priorities and discuss your preferences before matching runs. If there is context that the form didn’t capture, this is where it goes in."
+       ]
+      },
+      {
+       "title": "Matching runs, your draft schedule is built",
+       "text": [
+        "At week 7–8, the matching engine scores every potential sponsor-buyer pairing on five dimensions. Your draft schedule is generated and shared with you. You review it. If anything doesn’t fit, your account manager adjusts before the schedule is locked."
+       ]
+      },
+      {
+       "title": "You confirm your schedule, it locks",
+       "text": [
+        "At week 10, you receive a confirmation call. Your schedule is reviewed and you confirm your attendance for every meeting on the list. Final schedules are locked at this point. Both you and each sponsor have confirmed every meeting."
+       ]
+      },
+      {
+       "title": "Your briefing pack arrives one week before the event",
+       "text": [
+        "You receive a pre-event briefing pack: your full meeting schedule, a profile for each confirmed sponsor including their solution overview and suggested talking points, the confirmed session agenda, and event logistics. You arrive prepared, not discovering things on the floor."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "buyers-8",
+     "status": "hold",
+     "note": "Held: old date or city (Mumbai, 20 November 2026); one-day wording (the event is now two days); old numbers (buyers, positions or meeting length).",
+     "eyebrow": "The day - 20 November 2026",
+     "heading": "What your day actually looks like.",
+     "body": [
+      "Your schedule is confirmed before you arrive. Eight meetings. A buyers lounge between them. A main stage programme running in parallel. One day that moves your technology evaluation forward by months."
+     ]
+    },
+    {
+     "id": "buyers-9",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old sponsor tier names.",
+     "eyebrow": "Your meeting schedule",
+     "heading": "Eight confirmed conversations. Not eight cold pitches.",
+     "items": [
+      "Every vendor has read your profile before they sit down",
+      "You have read their briefing before you walk in",
+      "Title and Platinum sponsors meet you in a signature meeting pod, no distractions, no overheard conversations",
+      "Each meeting is 15 minutes with a confirmed agenda, not a rolling product demo"
+     ],
+     "cards": [
+      {
+       "title": "The buyers lounge and the main stage.",
+       "items": [
+        "The buyers lounge is credentialled access. FI Pass holders only. Quiet seating, charging, and a space to work or connect with peers between your meetings. Adjacent to the main stage.",
+        "The main stage runs a full programme of keynotes and sessions throughout the day, open to all pass holders, tiered seating, no reservation required. Attend what's relevant. Skip what isn't."
+       ],
+       "kicker": "Between meetings"
+      }
+     ]
+    },
+    {
+     "id": "buyers-10",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide).",
+     "heading": "Hosted lunch",
+     "body": [
+      "FI Pass holders and confirmed sponsors only — by invitation. A separate private lunch environment away from the general delegate F&B area."
+     ],
+     "cards": [
+      {
+       "title": "Networking dinner",
+       "text": [
+        "Evening event at a separate venue. FI Pass holders are invited. Optional but recommended, the unstructured conversations often matter as much as the meetings."
+       ]
+      },
+      {
+       "title": "Post-event",
+       "text": [
+        "Submit your refund claim within 7 days at onsite.in/fi-refund. Deposit returned by bank transfer or UPI within 14 business days of claim approval."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "buyers-11",
+     "status": "hold",
+     "note": "Held: old numbers (buyers, positions or meeting length).",
+     "eyebrow": "Who is in the room",
+     "heading": "50+ confirmed buy-side decision-makers. looks like.",
+     "body": [
+      "Every buyer is individually recruited through the ON:SITE ACCESS programme. VP level and above. No self-registration. No floor traffic. Your peers, not a general audience.",
+      "Full confirmed attendee list by institution category and seniority is included in your pre-event briefing pack, sent one week before the event."
+     ]
+    },
+    {
+     "id": "buyers-12",
+     "status": "live",
+     "heading": "Decision-maker titles",
+     "items": [
+      "Chief Digital Officer",
+      "Chief Technology Officer",
+      "Chief Information Officer",
+      "Head of Digital Transformation",
+      "Head of Retail Banking Technology",
+      "Head of Payments & Digital Products",
+      "VP / SVP Technology",
+      "VP / SVP Digital Banking"
+     ],
+     "cards": [
+      {
+       "title": "Institution types",
+       "items": [
+        "Public sector banks",
+        "Private sector banks",
+        "Small finance banks",
+        "Payment banks",
+        "Large NBFCs",
+        "Housing finance companies",
+        "Insurance (technology function)",
+        "Cooperative banks (digital)"
+       ]
+      },
+      {
+       "title": "Technology categories",
+       "items": [
+        "Core banking modernisation",
+        "Fraud detection & prevention",
+        "Customer onboarding & KYC",
+        "Data & analytics platforms",
+        "Regulatory technology",
+        "Payments infrastructure",
+        "AI & machine learning",
+        "Lending & credit decisioning"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "buyers-13",
+     "status": "hold",
+     "note": "Held: old pass, pricing or refund terms; old numbers (buyers, positions or meeting length).",
+     "eyebrow": "Refund terms · clearly stated",
+     "heading": "Every condition. No ambiguity.",
+     "body": [
+      "From application to event day, every step is designed to make every meeting as productive as possible before you walk in the door.",
+      "PHYSICAL ATTENDANCE",
+      "Present at the venue for the full event day or a minimum of 6 hours of the scheduled programme",
+      "Result if not met: Deposit not refunded",
+      "8 VERIFIED MEETINGS",
+      "Minimum 8 sponsor meetings, each confirmed by the sponsor host on the day and listed in your claim. Minimum 15 minutes per meeting. Only confirmed ON:SITE sponsors count.",
+      "Result if not met: Deposit not refunded",
+      "7-DAY CLAIM WINDOW",
+      "Refund claim submitted at meeonsite.com/fi-refund within 7 calendar days of the event date. Claims after this date are not accepted under any circumstances.",
+      "Result if not met: Deposit not refunded"
+     ]
+    },
+    {
+     "id": "buyers-14",
+     "status": "hold",
+     "note": "Held: old pass, pricing or refund terms.",
+     "heading": "What counts as a verified meeting",
+     "body": [
+      "A meeting is verified when the sponsor host confirms it on the day using the ON:SITE verification system, and you list it in your refund claim. Minimum 15 minutes. Only meetings with confirmed ON:SITE sponsors count — not conversations with other delegates, informal introductions, or group sessions."
+     ],
+     "cards": [
+      {
+       "title": "If you dispute a meeting verification",
+       "text": [
+        "Raise the dispute within the refund claim form. The ON:SITE organising team reviews disputed meetings in consultation with the relevant sponsor and, where required, the Advisory Group. The decision is final. Disputes are resolved within 10 business days of the claim deadline."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "buyers-15",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide).",
+     "body": [
+      "If you cancel before the event: full deposit refunded if cancelled more than 4 weeks out. No refund if cancelled less than 4 weeks before the event. Substitutions from the same institution accepted with at least 5 business days notice, the substitute must independently meet FI Pass eligibility criteria."
+     ]
+    },
+    {
+     "id": "buyers-16",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide).",
+     "eyebrow": "How to apply",
+     "heading": "Four steps from application to confirmed place.",
+     "body": [
+      "Applications are reviewed within 48 hours. Your place is confirmed only on receipt of cleared payment. Payment links expire after 48 hours."
+     ],
+     "cards": [
+      {
+       "title": "Submit your application",
+       "text": [
+        "Complete the FI Pass application at onsite.in/buyers/apply. Takes approximately 5 minutes."
+       ]
+      },
+      {
+       "title": "Reviewed within 48 hours",
+       "text": [
+        "The ON:SITE team reviews your application. You are notified of the outcome, approved or declined with a reason."
+       ]
+      },
+      {
+       "title": "Payment link sent",
+       "text": [
+        "If approved, you receive a payment link for INR 10,000 + GST valid for 48 hours. Your place is confirmed on receipt of payment."
+       ]
+      },
+      {
+       "title": "Onboarding begins",
+       "text": [
+        "Profile questionnaire sent. Account manager assigned. Matching process begins. You are in the schedule."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "buyers-17",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old pass, pricing or refund terms.",
+     "heading": "\"These prices are what they are. ON:SITE is a professionally produced, commercially structured event. The FI Pass deposit is not negotiable. We do not have a process for waiving it, not for seniority, not for institutional affiliation, not for any other reason. The deposit is what makes the refund possible.\""
+    },
+    {
+     "id": "buyers-18",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old date or city (Mumbai, 20 November 2026); one-day wording (the event is now two days); old numbers (buyers, positions or meeting length).",
+     "eyebrow": "Financial Institution Pass · 20 November 2026 · Mumbai",
+     "heading": "Eight meetings. One day. Your deposit back within a week.",
+     "body": [
+      "Applications are reviewed within 48 hours. Buyer cohort size is fixed. Apply early, places are confirmed on a first-approved, first-served basis."
+     ],
+     "links": [
+      {
+       "label": "Apply for the FI Pass",
+       "href": "https://meetonsite.com/buyer-application/"
+      },
+      {
+       "label": "Ask a question",
+       "href": "https://meetonsite.com/faqs/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "delegates",
+   "title": "For Delegates",
+   "source": "https://meetonsite.com/delegates/",
+   "sections": [
+    {
+     "id": "delegates-1",
+     "status": "live",
+     "heading": "For delegates · Application-only · All passes reviewed within 48 hours · Places limited",
+     "cards": [
+      {
+       "title": "The floor is part of the format. Be on it."
+      }
+     ],
+     "links": [
+      {
+       "label": "Apply for a delegate pass",
+       "href": "https://meetonsite.com/delegate-application/"
+      },
+      {
+       "label": "Senior banker? Apply as a buyer instead",
+       "href": "https://meetonsite.com/buyer-application/"
+      }
+     ]
+    },
+    {
+     "id": "delegates-2",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old numbers (buyers, positions or meeting length).",
+     "heading": "Are you VP+ at a bank or NBFC?",
+     "body": [
+      "You may qualify for the Financial Institution Pass, fully refundable.",
+      "Senior technology decision-makers from regulated FIs attend on a refundable deposit. Take 8 meetings. Pay nothing."
+     ],
+     "cards": [
+      {
+       "title": "FI PASS"
+      }
+     ],
+     "links": [
+      {
+       "label": "Learn about the FI Pass",
+       "href": "https://meetonsite.com/buyers/"
+      }
+     ]
+    },
+    {
+     "id": "delegates-3",
+     "status": "hold",
+     "note": "Held: old pass, pricing or refund terms.",
+     "eyebrow": "Delegate passes",
+     "heading": "Four pass types. One founding edition.",
+     "body": [
+      "Every pass requires an approved application. Payment is taken only after approval. Your place is confirmed on receipt of cleared payment only."
+     ]
+    },
+    {
+     "id": "delegates-4",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide); old delegate pass types; old numbers (buyers, positions or meeting length).",
+     "eyebrow": "FI Pass",
+     "heading": "₹10,000",
+     "body": [
+      "+ GST"
+     ],
+     "cards": [
+      {
+       "title": "Fully Refundable",
+       "items": [
+        "VP+ at banks, NBFCs, regulated FIs only",
+        "Pre-matched meeting schedule",
+        "Main stage & all sessions",
+        "Buyers lounge (FI Pass only)",
+        "Hosted lunch by invitation",
+        "Pre-event briefing pack",
+        "Deposit back on 8 meetings"
+       ]
+      },
+      {
+       "title": "₹18,000",
+       "text": [
+        "+ GST · Non-refundable"
+       ],
+       "items": [
+        "Full floor and stage access",
+        "Priority meeting request window",
+        "Networking dinner included",
+        "Delegate networking zone",
+        "Pre-event delegate briefing pack",
+        "Pre-event briefing pack",
+        "No buyers lounge access",
+        "No hosted lunch access"
+       ],
+       "kicker": "Premium Pass"
+      },
+      {
+       "title": "₹13,000",
+       "text": [
+        "+ GST · Non-refundable"
+       ],
+       "items": [
+        "Full floor and stage access",
+        "Standard meeting request window",
+        "Delegate networking zone",
+        "Pre-event delegate briefing pack:",
+        "No networking dinner",
+        "No priority meeting window",
+        "No buyers lounge access"
+       ],
+       "kicker": "Regular Pass"
+      },
+      {
+       "title": "₹7,000",
+       "text": [
+        "+ GST · DPIIT only"
+       ],
+       "items": [
+        "DPIIT-recognised startups only",
+        "Full floor and stage access",
+        "Standard meeting request window",
+        "Pre-event delegate briefing pack:",
+        "Limited availability",
+        "DPIIT proof required",
+        "First-verified, first-served"
+       ],
+       "kicker": "Startup Pass"
+      }
+     ],
+     "links": [
+      {
+       "label": "Apply",
+       "href": "https://meetonsite.com/buyer-application/"
+      },
+      {
+       "label": "Apply",
+       "href": "https://meetonsite.com/delegate-application/"
+      },
+      {
+       "label": "Apply",
+       "href": "https://meetonsite.com/delegate-application/"
+      },
+      {
+       "label": "Apply",
+       "href": "https://meetonsite.com/delegate-application/"
+      }
+     ]
+    },
+    {
+     "id": "delegates-5",
+     "status": "hold",
+     "note": "Held: old prices; old numbers (buyers, positions or meeting length).",
+     "body": [
+      "Full comparison",
+      "FI PASS ₹10K",
+      "PREMIUM ₹15K",
+      "REGULAR ₹10K",
+      "STARTUP ₹7K",
+      "Main stage & sessions",
+      "Delegate networking zone",
+      "Pre-event briefing pack",
+      "Sponsor meetings",
+      "Pre-matched",
+      "Priority window",
+      "Standard window",
+      "Standard window",
+      "Networking dinner",
+      "Invited",
+      "Buyers lounge",
+      "Hosted lunch",
+      "By invitation",
+      "Refundable",
+      "On 8 meetings",
+      "Eligibility",
+      "VP+ regulated FI",
+      "Open, subject to approval",
+      "Open, subject to approval",
+      "DPIIT recognition required"
+     ]
+    },
+    {
+     "id": "delegates-6",
+     "status": "hold",
+     "note": "Held: old pass, pricing or refund terms.",
+     "eyebrow": "A note on pricing",
+     "heading": "These prices are what they are.",
+     "body": [
+      "ON:SITE is a professionally produced, commercially structured event. The buyers have been individually recruited. The programme runs for twelve weeks. The delegate prices reflect that and are not negotiable, not for early registration, not for group bookings, not for any other reason.",
+      "If the pricing gives you pause, take the time you need. The founding edition of ON:SITE will not be repeated. The people in the room will have decided it was worth being there. We are looking for delegates who have made that decision, not those who need to be persuaded."
+     ],
+     "items": [
+      "No discounts.",
+      "No group rates.",
+      "No negotiation."
+     ]
+    },
+    {
+     "id": "delegates-7",
+     "status": "hold",
+     "note": "Held: old sponsor tier names; old delegate pass types; old date or city (Mumbai, 20 November 2026); one-day wording (the event is now two days); old numbers (buyers, positions or meeting length).",
+     "eyebrow": "What the day looks like",
+     "heading": "One day. Four zones. All connected.",
+     "body": [
+      "20 November 2026, Mumbai. The floor, the stage, the networking zone, and the meeting programme run simultaneously. There is no single prescribed delegate journey."
+     ],
+     "cards": [
+      {
+       "title": "Keynotes and sessions. Open to all. No reservation.",
+       "items": [
+        "Half-moon stage with tiered seating, visible from across the floor",
+        "Full programme runs throughout the day in parallel to floor activity",
+        "All pass holders, unreserved seating, walk in and out freely"
+       ],
+       "kicker": "What the day looks like"
+      },
+      {
+       "title": "33 sponsor units. Booths open. Pods by meeting only.",
+       "text": [
+        "Gold, Silver, and Associate booths are open to delegate floor traffic all day. Title and Platinum pods are private, meetings only. Delegates may submit meeting requests in advance for open sponsor slots through the ON:SITE meeting system. This is not walk-up."
+       ],
+       "kicker": "Sponsor floor"
+      },
+      {
+       "title": "The unscripted conversations happen here.",
+       "text": [
+        "A dedicated zone, separate from the sponsor floor corridor, for delegate-to-delegate conversation, informal meetings, and scheduled breaks. No agenda. No schedule. The right people in the same space with a reason to be there."
+       ],
+       "kicker": "Delegate networking zone"
+      },
+      {
+       "title": "Submit in advance. Sponsor confirms.",
+       "text": [
+        "Premium Pass holders submit first, priority window. Regular and Startup pass holders follow in the standard window. Requests are reviewed by sponsors. A confirmed meeting is added to your schedule. Open slots are limited and sponsors decide which requests to accept."
+       ],
+       "kicker": "Meeting requests"
+      }
+     ]
+    },
+    {
+     "id": "delegates-8",
+     "status": "hold",
+     "note": "Held: old pass, pricing or refund terms.",
+     "eyebrow": "Refund terms · clearly stated",
+     "heading": "Every condition. No ambiguity.",
+     "body": [
+      "From application to event day, every step is designed to make every meeting as productive as possible before you walk in the door."
+     ]
+    },
+    {
+     "id": "delegates-9",
+     "status": "hold",
+     "note": "Held: old numbers (buyers, positions or meeting length).",
+     "stats": [
+      {
+       "value": "",
+       "label": "Buy-side decision-makers from banks and NBFCs"
+      },
+      {
+       "value": "50+",
+       "label": "Sponsor units across four tiers"
+      },
+      {
+       "value": "33",
+       "label": "Delegates across all pass types"
+      },
+      {
+       "value": "~ 150 0",
+       "label": "Total attendees on the day"
+      },
+      {
+       "value": "200+",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "id": "delegates-10",
+     "status": "live",
+     "heading": "Buy-side",
+     "body": [
+      "CDOs, CTOs, CIOs at public and private sector banks · NBFCs · Small finance banks · Housing finance companies · Insurance technology functions"
+     ],
+     "cards": [
+      {
+       "title": "Sell-side",
+       "text": [
+        "Technology vendors across 12 categories · Core banking · Fraud · KYC · Payments · AI & ML · Cloud · Cybersecurity · Lending · Cards · RegTech · Data"
+       ]
+      },
+      {
+       "title": "Ecosystem",
+       "text": [
+        "Fintech founders · VC and PE investors · Management and technology consultants · Senior practitioners · Regulators and analysts"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "delegates-11",
+     "status": "live",
+     "body": [
+      "Full confirmed attendee list by institution category and seniority is in the pre-event briefing pack, sent one week before the event."
+     ]
+    },
+    {
+     "id": "delegates-12",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old pass, pricing or refund terms.",
+     "eyebrow": "Cancellation and transfers",
+     "heading": "If your plans change.",
+     "body": [
+      "All cancellation requests must be submitted in writing to",
+      "[email protected]",
+      "from your registered email address with your name and pass confirmation reference.",
+      "Pass type",
+      "8+ weeks before",
+      "4–8 weeks before",
+      "Under 4 weeks",
+      "FI PASS (REFUNDABLE)",
+      "Full deposit refunded",
+      "Full deposit refunded",
+      "No refund",
+      "PREMIUM PASS",
+      "75% of pass price",
+      "50% of pass price",
+      "No refund",
+      "REGULAR PASS",
+      "75% of pass price",
+      "50% of pass price",
+      "No refund",
+      "STARTUP PASS",
+      "75% of pass price",
+      "50% of pass price",
+      "No refund",
+      "Substitutions: You may nominate a colleague from the same organisation who meets the eligibility criteria for your pass type, with at least 5 business days written notice. Substitutions to external parties are not permitted under any circumstances. GST is not included in refund calculations for non-refundable passes."
+     ]
+    },
+    {
+     "id": "delegates-13",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old date or city (Mumbai, 20 November 2026).",
+     "eyebrow": "Application-only · 20 November 2026 · Mumbai",
+     "heading": "The founding edition will not be repeated.",
+     "body": [
+      "Delegate cohort size is fixed. Applications reviewed within 48 hours. The people in the room will have decided it was worth being there."
+     ],
+     "links": [
+      {
+       "label": "Apply for a delegate pass",
+       "href": "https://meetonsite.com/delegate-application/"
+      },
+      {
+       "label": "I qualify for the FI Pass",
+       "href": "https://meetonsite.com/buyer-application/"
+      },
+      {
+       "label": "Ask a question",
+       "href": "https://meetonsite.com/faqs/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "faqs",
+   "title": "FAQs",
+   "source": "https://meetonsite.com/faqs/",
+   "sections": [
+    {
+     "id": "faqs-1",
+     "status": "live",
+     "eyebrow": "Frequently asked questions",
+     "heading": "Questions, answered plainly.",
+     "body": [
+      "If your question isn’t here, email us directly. We’d rather answer it once properly than have you guess at the answer. Select your role below to see the questions most relevant to you."
+     ]
+    },
+    {
+     "id": "faqs-2",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old sponsor tier names; old date or city (Mumbai, 20 November 2026); one-day wording (the event is now two days).",
+     "heading": "About ON:SITE",
+     "faqs": [
+      {
+       "q": "What is ON:SITE and how is it different from other fintech events?",
+       "a": [
+        "ON:SITE is a structured commercial event for India’s banking and fintech technology sector. It is built around one observation: deals happen when the right people are in the same room, prepared, with a reason to talk.",
+        "Most events in this space put buyers and vendors on the same floor and assume deals will follow. They rarely do, not because the buyers aren’t there, but because they are never qualified, never matched to the right vendor, and never in the right conversation at the right time.",
+        "ON:SITE fixes that structurally. Buyers are individually recruited and screened, not self-registered. Every sponsor-buyer meeting is pre-scheduled and fit-scored eight weeks before the event. Title and Platinum sponsors have soundproof meeting pods. Buyers receive a briefing pack 48 hours before their meetings. Post-event meeting reports with buyer notes are delivered within 48 hours of the event closing.",
+        "The short version: this is not a conference with an exhibition floor attached. The meeting is the product."
+       ]
+      },
+      {
+       "q": "When and where is ON:SITE Edition I?",
+       "a": [
+        "Date: 20 November 2026",
+        "City: Mumbai, India",
+        "Venue: To be announced. The venue will be confirmed no later than 8 weeks before the event. All confirmed sponsors and delegates will be notified by email the moment the venue is announced."
+       ]
+      },
+      {
+       "q": "This is the first edition. How do I know it will actually happen?",
+       "a": [
+        "That is a fair question and we won’t dismiss it. Every first edition carries this uncertainty, we are not going to pretend otherwise.",
+        "What we can say: sponsorship commitments are governed by a formal Sponsorship Agreement with a full refund more than 12 weeks before the event. Delegate deposits are refundable subject to the terms in our cancellation policy. Your money is not at risk unless the event runs and you don’t attend.",
+        "The founding edition is priced to reflect the fact that it has no track record yet. That is an honest trade-off and it is priced accordingly. The sponsors and buyers who commit early are doing so on the strength of the format logic, which we believe stands on its own."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "faqs-3",
+     "status": "live",
+     "heading": "Sponsors",
+     "faqs": [
+      {
+       "q": "What happens if a confirmed buyer does not show up on the day?",
+       "a": [
+        "Where a confirmed buyer withdraws before the event, ON:SITE will source a qualified substitute from the buyer pool at no cost to the sponsor. The substitute will be screened to the same eligibility criteria and matched to your profile.",
+        "Where a buyer confirms attendance but does not show on the day without prior notice, ON:SITE will note this in the post-event report, and the meeting slot will be recorded as a buyer no-show. We will not fabricate a meeting that did not happen.",
+        "The substitute pipeline is maintained throughout the 12-week programme. We do not wait until the week before the event to manage withdrawals. If your confirmed meeting count changes at any point, your account manager will notify you within 24 hours."
+       ]
+      },
+      {
+       "q": "Can I see the list of confirmed buyers before I commit to sponsoring?",
+       "a": [
+        "Not a full list, and this is deliberate. Buyer details are shared only with sponsors who have confirmed meetings with them. Sharing the full buyer list before commitments are made would undermine the structured matching process and create a race to contact buyers directly outside the ON:SITE programme.",
+        "What we can share before you commit: the institution types, seniority levels, and technology categories we are actively recruiting. Your account manager can tell you specifically which buyer categories are confirmed or in advanced recruitment for your technology category.",
+        "Once your Sponsorship Agreement is signed and your Fit Score profile is complete, you will receive your draft schedule at week 8, which includes buyer institution, role, and declared technology priorities for each confirmed meeting."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "faqs-4",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names; one-day wording (the event is now two days); old numbers (buyers, positions or meeting length).",
+     "heading": "Sponsors (questions to update)",
+     "faqs": [
+      {
+       "q": "How many meetings will I actually get and how are they scheduled?",
+       "a": [
+        "The number of meetings depends on your sponsorship tier:",
+        "Title – 15 meetings",
+        "Platinum – 10 meetings",
+        "Gold – 6 meetings",
+        "Associate – 3 meetings",
+        "Lanyard, Lunch, Dinner, Buyers Lounge, 5 to 8 meetings depending on package",
+        "Meetings are scheduled by the ON:SITE matching engine at week 7-8, based on your declared Fit Score profile and buyer declared priorities. You receive your draft schedule at week 8, review it, and may request substitutions during week 9. Final schedules are locked at week 10 after buyer confirmation calls. Both sides confirm every meeting before it is finalized.",
+        "Meetings are not self-service. You cannot browse buyers and pick who you want to meet. The matching process scores every pairing and a human curation team reviews the shortlist. The result is a schedule, not a suggestion."
+       ]
+      },
+      {
+       "q": "What does category exclusivity actually mean?",
+       "a": [
+        "Category exclusivity at ON:SITE means meeting schedule exclusivity, not room exclusivity. Here is the precise commitment:",
+        "No competitor in your technology category will share your buyer’s meeting schedule on the day",
+        "No competitor will receive the briefing intelligence on buyers you are matched to (Platinum and Title)",
+        "No competitor can intercept or be substituted into your confirmed meeting slots",
+        "What it does not mean: competitors cannot attend the event at all. The event floor is open to the broader ecosystem. A competitor may attend as a delegate, but they cannot be in your meeting schedule, and they cannot access your buyer briefing data.",
+        "For Title and Platinum sponsors, founding edition category exclusivity means your category position is offered to you first for all future editions before the market opens. No competitor can hold your category title before you decide whether to renew."
+       ]
+      },
+      {
+       "q": "What is the difference between soundproof pod and booth?",
+       "a": [
+        "Title and Platinum sponsors receive two integrated spaces, a booth and a pod, as one combined unit.",
+        "The booth is your open-floor presence. It faces the event floor, receives walk-by traffic from delegates, and is where your brand is visible to everyone at the event. Title booths are 24 sqm. Platinum booths are 15 sqm.",
+        "The pod is your private meeting space. It is soundproofed, branded, and physically integrated behind or adjacent to your booth. Your pre-matched meetings happen here. The buyer walks in, the door closes, and the conversation is private. Title pods are 18 sqm. Platinum pods are 12 sqm.",
+        "Gold and Associate sponsors have booths only, no pods. Their pre-matched meetings happen at a designated meeting area within or adjacent to their booth space."
+       ]
+      },
+      {
+       "q": "What is the price lock for edition II?",
+       "a": [
+        "Founding sponsors who renew for Edition II will pay the same price they paid in Edition I, no markup, no renegotiation. A Title sponsor paying INR 15,00,000 in Edition I pays INR 15,00,000 in Edition II.",
+        "This applies to the same tier. A founding Platinum sponsor who wants to upgrade to Title in Edition II would pay the prevailing Title rate at that time.",
+        "The price lock is a contractual commitment, not a courtesy. It will be documented in your Sponsorship Agreement for Edition I."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "faqs-5",
+     "status": "live",
+     "heading": "Buyers",
+     "faqs": [
+      {
+       "q": "Who else will I be in room with? Can I see who is attending?",
+       "a": [
+        "The buyer cohort at ON:SITE is senior technology decision-makers, CDOs, CTOs, CIOs, and VP level professionals, from public sector banks, private sector banks, small finance banks, NBFCs, housing finance companies, payment banks, and insurance companies (technology function).",
+        "A confirmed attendee list by institution category and seniority level is included in the pre-event briefing pack sent to all confirmed delegates one week before the event. Individual names are not published in advance; they are shared at registration on the day.",
+        "The event also includes delegates from the broader ecosystem: technology vendors, consultants, investors, and founders attending on Premium, Regular, and Startup passes."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "faqs-6",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide); old date or city (Mumbai, 20 November 2026); old numbers (buyers, positions or meeting length).",
+     "heading": "Buyers (questions to update)",
+     "faqs": [
+      {
+       "q": "How does the refund works for a Financial institution pass?",
+       "a": [
+        "The Financial Institution Pass is priced at INR 10,000 + GST as a refundable deposit. Here is exactly how the refund works:",
+        "Attend the event on 20 November 2026",
+        "Complete a minimum of 8 verified sponsor meetings on the day",
+        "Submit your refund claim within 7 calendar days of the event via the refund format meetonsite.com/fi-refund",
+        "Your deposit of INR 10,000 is returned by bank transfer or UPI",
+        "All three conditions must be met. If you attend but complete fewer than 8 meetings, the deposit is not refunded. If you submit the claim after 7 days, it is not accepted. No exceptions.",
+        "A meeting counts when the sponsor host confirms it on the day and you list it in your refund claim. The meeting must be a minimum of 15 minutes. Only meetings with confirmed ON:SITE sponsors count, not conversations with other delegates. Disputed meetings are reviewed by the ON:SITE organizing team. Their decision is final."
+       ]
+      },
+      {
+       "q": "Do I have to take meetings with sponsors I didn’t chose?",
+       "a": [
+        "Your meeting schedule is built from your declared technology priorities, not assigned arbitrarily. The matching engine scores every potential pairing on how closely the sponsor’s category and profile matches what you told us you are evaluating.",
+        "Before your schedule is finalized, you receive a draft and have the opportunity to raise concerns. Meetings are confirmed by both sides, you are not placed in a meeting you haven’t agreed to.",
+        "That said, ON:SITE is a commercial event. The FI Pass refund is contingent on completing 8 meetings with confirmed sponsors. If you want the refund, those meetings need to happen."
+       ]
+      },
+      {
+       "q": "I am a VP level at an NBFC / Bank. Do I qualify for the FI Pass?",
+       "a": [
+        "Yes, provided your role sits within the technology, digital, or transformation function of your organization. The FI Pass is open to VP level and above at:",
+        "Scheduled commercial banks (public and private sector)",
+        "Non-Banking Financial Companies (NBFC) registered with RBI",
+        "Small finance banks and payment banks",
+        "Housing finance companies (NHB regulated)",
+        "Insurance companies (IRDAI regulated), technology function only",
+        "Cooperative banks, digital transformation units",
+        "Eligibility is confirmed at point of application. Your application is reviewed within 48 hours and you will be notified of the outcome with a reason if declined.",
+        "Misrepresentation of eligibility at any stage results in pass cancellation without refund. We verify seniority and institutional affiliation as part of the review process."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "faqs-7",
+     "status": "live",
+     "heading": "Delegates",
+     "faqs": [
+      {
+       "q": "My application was denied. Can I appeal?",
+       "a": [
+        "Yes. If you believe your application was denied incorrectly, reply to your denial email within 5 business days with any additional context you think is relevant. We will review and respond within 48 hours.",
+        "The most common reason for incorrect denials is a mismatch between the information provided and what we could verify. If your seniority, role, or institutional affiliation is accurately reflected but wasn’t clear from the application, an appeal with supporting context usually resolves the issue.",
+        "Denials based on sponsor category conflict (where your company competes directly with a confirmed sponsor in the same technology category) are reviewed on a case-by-case basis. In some circumstances, a competitor of a sponsor may attend on a pass type that excludes sponsor meeting requests."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "faqs-8",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide); old delegate pass types; old pass, pricing or refund terms.",
+     "heading": "Delegates (questions to update)",
+     "faqs": [
+      {
+       "q": "What is the difference between a premium pass and regular pass?",
+       "a": [
+        "Both passes include full access to the main stage, all sessions, the event floor, and the ability to submit sponsor meeting requests. The differences are:",
+        "Priority meeting request window: Premium Pass holders can submit sponsor meeting requests before Regular Pass holders. Open slots in sponsor schedules are limited, submitting earlier increases the chance of a confirmed meeting.",
+        "Networking dinner: Premium Pass includes access to the official ON:SITE networking dinner. Regular Pass holders may purchase dinner tickets separately if available.",
+        "Premium Pass is INR 15,000 + GST. Regular Pass is INR 10,000 + GST."
+       ]
+      },
+      {
+       "q": "Can I request meetings with sponsors as delegate?",
+       "a": [
+        "Yes, all pass holders can submit sponsor meeting requests for open slots in sponsor schedules. Meeting requests are submitted in advance through the ON:SITE meeting system and must be confirmed by the sponsor before they are scheduled.",
+        "This is not a walk-up system. You cannot approach a sponsor’s booth and expect a formal meeting slot. Requests go through the system, sponsors review them, and confirmed meetings are added to your schedule.",
+        "Premium Pass holders submit requests during the priority window, before Regular, Startup, and FI Pass holders. In practice this means Premium Pass holders have a higher chance of securing meetings with sponsors who have limited open slots."
+       ]
+      },
+      {
+       "q": "What is the cancellation policy if I buy a pass and can’t attend?",
+       "a": [
+        "For Premium, Regular, and Startup passes: ",
+        "More than 8 weeks before the event: 75% refund of pass price",
+        "4–8 weeks before the event: 50% refund of pass price",
+        "Less than 4 weeks before the event: no refund",
+        "For FI Pass holders cancelling before the event: ",
+        "More than 4 weeks before the event: full deposit refunded",
+        "Less than 4 weeks before the event: no refund",
+        "You may substitute a colleague from the same organization with at least 5 business days’ notice. The substitute must meet the eligibility criteria for your pass type.",
+        "To cancel: email",
+        "[email protected]",
+        "from your registered email address with your name and confirmation reference. The date we receive your written request determines which tier applies."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "faqs-9",
+     "status": "hold",
+     "note": "Held: FI Pass refundable deposit (not in the December guide); old date or city (Mumbai, 20 November 2026); old pass, pricing or refund terms.",
+     "heading": "Event day",
+     "faqs": [
+      {
+       "q": "What does event day actually look like?",
+       "a": [
+        "ON:SITE runs as a single full day, 20 November 2026 in Mumbai. The day operates in two modes that run concurrently:",
+        "Floor mode: Sponsors are at their booths and pods. Pre-matched meetings run to a confirmed schedule. Delegates move between sponsor units, making requested meetings and informal conversations. The floor is live throughout the day.",
+        "Stage mode: The main stage half-moon runs keynote sessions and programme content throughout the day. Seating is tiered and open to all pass holders. Stage sessions do not disrupt scheduled meetings, the two programmes run in parallel.",
+        "Lunch is a separate hosted event for confirmed buyers and sponsors, by invitation. A delegate F&B area is available to all pass holders throughout the day for networking and breaks. The networking dinner takes place in the evening at a separate venue."
+       ]
+      },
+      {
+       "q": "What is the buyers lounge and who can access it?",
+       "a": [
+        "The buyers lounge is a credentialled quiet zone positioned opposite to the main stage, reserved exclusively for confirmed FI Pass holders. It provides seating, charging, and a calm space away fromthefloor energy for senior buyers to work, take calls, and connect with peers between their scheduled meetings.",
+        "Access is controlled by the ON:SITE operations team at the entrance. FI Pass holders are identified by their pass credential on the day. No other pass type has access to the buyer’s lounge.",
+        "The buyers lounge is sponsored by the Buyers Lounge sponsor, a single company whose branding appears throughout the space. The sponsor does not have a meeting slot within the lounge itself."
+       ]
+      },
+      {
+       "q": "What happens if I miss a scheduled meeting on the day?",
+       "a": [
+        "For sponsors: if your team is unavailable for a scheduled meeting, notify the ON:SITE operations team as soon as possible. We will attempt to reschedule within the day if a slot is available. The buyer will be notified. A sponsor no-show without notice is recorded in the post-event report.",
+        "For FI Pass buyers: a missed meeting does not count toward your 8-meeting minimum for the refund. If you miss a meeting, you will need to complete additional verified meetings to reach the minimum. The operations team can help identify open slots with sponsors on the day.",
+        "For delegates: missed meeting requests are noted. Repeated no-shows may affect meeting request priority for future editions."
+       ]
+      },
+      {
+       "q": "How are meetings verified on the day of FI Pass refund?",
+       "a": [
+        "A meeting is verified when two things both happen:",
+        "The sponsor’s designated host confirms the meeting took place using the ON:SITE verification system on the day",
+        "The buyer lists the meeting in their refund claim submission within 7 days of the event",
+        "The meeting must be a minimum of 15 minutes. Meetings of fewer than 15 minutes, scheduled meetings that did not take place, and informal conversations do not count.",
+        "Where a buyer disputes a meeting verification outcome, the dispute is raised within the refund claim form. The ON:SITE organizing team reviews disputed meetings in consultation with the relevant sponsor. The decision is final.",
+        "Double opt-in verification, where both the sponsor and buyer have agreed to the meeting in advance, is preferred and encouraged but not mandatory for the meeting to count. Host verification on the day is what matters for the refund."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "categories",
+   "title": "Category Availability",
+   "source": "https://meetonsite.com/category-availability/",
+   "sections": [
+    {
+     "id": "categories-1",
+     "status": "hold",
+     "note": "Held: old sponsor tier names; old date or city (Mumbai, 20 November 2026).",
+     "eyebrow": "Category availability",
+     "heading": "One sponsor per category. First confirmed, first served.",
+     "body": [
+      "Title and Platinum sponsorships offer meeting schedule exclusivity – one sponsor per technology category. This page shows the live status of all twelve categories. Updated within 24 hours of each verbal commitment."
+     ],
+     "items": [
+      "Last updated: 07/20/2026"
+     ]
+    },
+    {
+     "id": "categories-2",
+     "status": "hold",
+     "note": "Held: old sponsor tier names.",
+     "eyebrow": "Open",
+     "heading": "Available for Title or Platinum enquiry",
+     "cards": [
+      {
+       "title": "Active conversation in progress, not yet confirmed",
+       "kicker": "Reserved"
+      },
+      {
+       "title": "Sponsorship Agreement signed, category closed",
+       "kicker": "Confirmed"
+      },
+      {
+       "title": "All twelve categories.",
+       "kicker": "Sponsorship packages"
+      },
+      {
+       "title": "Click any category to see what sponsors in that space can expect, buyer profiles, deal stages, and the commercial context. Open categories can be enquired about immediately."
+      }
+     ],
+     "stats": [
+      {
+       "value": "",
+       "label": "Categories open"
+      },
+      {
+       "value": "11",
+       "label": "Reserved - conversation active"
+      },
+      {
+       "value": "1",
+       "label": "Confirmed - category closed"
+      },
+      {
+       "value": "0",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "id": "categories-3",
+     "status": "hold",
+     "note": "Held: category availability status (needs confirming).",
+     "heading": "Core banking modernisation",
+     "body": [
+      "Category 01"
+     ],
+     "cards": [
+      {
+       "title": "open"
+      }
+     ]
+    },
+    {
+     "id": "categories-4",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "CDOs and CTOs at public and private sector banks, large NBFCs"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Early research to active evaluation"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 2 crore – INR 10 crore+"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 Title or 10 Platinum"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "Core banking is the highest-value and longest-cycle category at ON:SITE. Buyers are typically senior and cautious, this category rewards vendors who can demonstrate India-specific implementation experience and regulatory compliance."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-5",
+     "status": "hold",
+     "note": "Held: category availability status (needs confirming).",
+     "heading": "Fraud detection & prevention",
+     "body": [
+      "Category 02"
+     ],
+     "cards": [
+      {
+       "title": "reserved"
+      }
+     ]
+    },
+    {
+     "id": "categories-6",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "Heads of Risk, CTOs, CDOs across banks and large NBFCs"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Active evaluation, RBI fraud framework guidelines accelerating decisions"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 50 lakhs – INR 5 crore"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 (Title) or 10 (Platinum)"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "High-urgency category. RBI's Master Direction on fraud risk management has moved fraud detection from a \"nice to have\" to a compliance requirement. Buyers in this category are typically in active or late-stage evaluation."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-7",
+     "status": "hold",
+     "note": "Held: category availability status (needs confirming).",
+     "heading": "Customer onboarding & KYC",
+     "body": [
+      "Category 03"
+     ],
+     "cards": [
+      {
+       "title": "open"
+      }
+     ]
+    },
+    {
+     "id": "categories-8",
+     "status": "hold",
+     "note": "Held: old prices.",
+     "heading": "Buyer profile",
+     "body": [
+      "Heads of Digital, CDOs at banks and payment banks, NBFC compliance leads"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Active evaluation, RBI digital onboarding guidelines driving urgency"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 50 lakhs – INR 5 crore"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Active conversation. Enquire to join the waitlist."
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "This category is currently Reserved, meaning an active sponsorship conversation is in progress. It is not yet confirmed. If the current conversation does not proceed to signing, the category reopens. You may enquire now to be placed on the waitlist."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Join waitlist for this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-9",
+     "status": "live",
+     "heading": "Data & analytics platforms",
+     "body": [
+      "Category 04"
+     ],
+     "cards": [
+      {
+       "title": "Open"
+      }
+     ]
+    },
+    {
+     "id": "categories-10",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "CDOs, Chief Data Officers, Heads of Analytics across all institution types"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Early to active evaluation, broad category with varied buyer readiness"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 50 lakhs – INR 10 crore+"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 (Title) or 10 (Platinum)"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "Broad category with strong buyer representation across all institution types. Vendors who can demonstrate India-specific data localisation compliance and integration with legacy core banking systems perform well in this category."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-11",
+     "status": "live",
+     "heading": "Regulatory technology",
+     "body": [
+      "Category 05"
+     ],
+     "cards": [
+      {
+       "title": "Open"
+      }
+     ]
+    },
+    {
+     "id": "categories-12",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "CROs, Compliance Heads, CTOs at banks and regulated NBFCs"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Active evaluation, RBI reporting and CKYC requirements driving demand"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 50 lakhs – INR 3 crore"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 (Title) or 10 (Platinum)"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "RegTech is a compliance-driven category, procurement decisions are often accelerated by regulatory deadlines rather than internal strategy cycles. Buyers respond well to vendors with demonstrated RBI and SEBI reporting integrations."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-13",
+     "status": "live",
+     "heading": "Payments infrastructure",
+     "body": [
+      "Category 06"
+     ],
+     "cards": [
+      {
+       "title": "Open"
+      }
+     ]
+    },
+    {
+     "id": "categories-14",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "Heads of Payments, CTOs at banks and payment banks, NBFC digital leads"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Active evaluation, UPI and RuPay integration requirements creating urgency"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 1 crore – INR 10 crore+"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 (Title) or 10 (Platinum)"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "High-volume category with strong buyer representation from payment banks and digital-first institutions. NPCI certification and UPI switch integration are key differentiators buyers ask about in this space."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-15",
+     "status": "live",
+     "heading": "AI & machine learning",
+     "body": [
+      "Category 07"
+     ],
+     "cards": [
+      {
+       "title": "Open"
+      }
+     ]
+    },
+    {
+     "id": "categories-16",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "CDOs, Heads of Digital Innovation across all institution types"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Early to active, buyers still defining use cases alongside evaluating vendors"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 50 lakhs – INR 5 crore"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 (Title) or 10 (Platinum)"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "Highest-interest category at ON:SITE. Buyers are exploring rather than procuring in many cases, vendors who arrive with specific use cases and India deployment examples rather than generic AI capability messaging perform significantly better."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-17",
+     "status": "live",
+     "heading": "Cloud & infrastructure",
+     "body": [
+      "Category 08"
+     ],
+     "cards": [
+      {
+       "title": "Open"
+      }
+     ]
+    },
+    {
+     "id": "categories-18",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "CTOs, CIOs, Heads of Infrastructure at banks and large NBFCs"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Active evaluation, RBI cloud framework driving adoption decisions"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 2 crore – INR 20 crore+"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 (Title) or 10 (Platinum)"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "RBI's cloud adoption framework has moved cloud from a strategic discussion to an active procurement cycle for most large institutions. Vendors with existing RBI-compliant architecture and data localisation documentation close faster in this category."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-19",
+     "status": "live",
+     "heading": "Cybersecurity",
+     "body": [
+      "Category 09"
+     ],
+     "cards": [
+      {
+       "title": "Open"
+      }
+     ]
+    },
+    {
+     "id": "categories-20",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "CISOs, CTOs, Heads of IT Security across all regulated institution types"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Active evaluation, RBI cybersecurity framework and CERT-In requirements driving urgency"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 50 lakhs – INR 5 crore"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 (Title) or 10 (Platinum)"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "Compliance-driven category with consistent buyer urgency across institution sizes. CERT-In reporting requirements and RBI's Master Directions on IT Governance are accelerating procurement timelines across all institution types."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-21",
+     "status": "live",
+     "heading": "Lending & credit decisioning",
+     "body": [
+      "Category 10"
+     ],
+     "cards": [
+      {
+       "title": "Open"
+      }
+     ]
+    },
+    {
+     "id": "categories-22",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "Heads of Credit, CTOs, CDOs at NBFCs, small finance banks, and retail lenders"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Active evaluation, digital lending guidelines and AA framework driving adoption"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 50 lakhs – INR 5 crore"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 (Title) or 10 (Platinum)"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "Strong NBFC representation in this category. Account Aggregator framework integration and OCEN-compatible underwriting models are key differentiators. Buyers at small finance banks are often in late-stage evaluation with defined timelines."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-23",
+     "status": "live",
+     "heading": "Cards",
+     "body": [
+      "Category 11"
+     ],
+     "cards": [
+      {
+       "title": "Open"
+      }
+     ]
+    },
+    {
+     "id": "categories-24",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "Heads of Cards and Payments at private sector banks and large NBFCs"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Active evaluation, co-branded card programmes and prepaid licence holders driving demand"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 1 crore – INR 10 crore+"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 (Title) or 10 (Platinum)"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "Niche but high-value category. Buyer base is concentrated, private sector banks and fintech-oriented NBFCs with existing or planned card programmes. RuPay and Visa/Mastercard network integration credentials matter significantly to buyers in this space."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-25",
+     "status": "live",
+     "heading": "Underwriting",
+     "body": [
+      "Category 12"
+     ],
+     "cards": [
+      {
+       "title": "Open"
+      }
+     ]
+    },
+    {
+     "id": "categories-26",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names.",
+     "heading": "Buyer profile",
+     "body": [
+      "Heads of Risk and Credit at insurance companies, NBFCs, and housing finance companies"
+     ],
+     "cards": [
+      {
+       "title": "Typical deal stage",
+       "text": [
+        "Active evaluation, alternative data integration and Bureau+ models driving procurement"
+       ]
+      },
+      {
+       "title": "Budget signal",
+       "text": [
+        "INR 50 lakhs – INR 3 crore"
+       ]
+      },
+      {
+       "title": "Meetings available",
+       "text": [
+        "Up to 15 (Title) or 10 (Platinum)"
+       ]
+      },
+      {
+       "title": "Note",
+       "text": [
+        "Emerging category at ON:SITE with strong NBFC and HFC buyer representation. Alternative data sources, GST data, AA-pulled bank statements, telecom data, are transforming underwriting in this segment. Vendors with live India deployments in MSME or retail lending close faster."
+       ]
+      },
+      {
+       "title": "What exclusivity means",
+       "kicker": "\"Category exclusivity at ON:SITE means meeting schedule exclusivity, no direct competitor shares your buyer's schedule, no direct competitor receives your matched buyer's briefing intelligence. The floor is open to the ecosystem. The schedule is yours.\""
+      },
+      {
+       "title": "Title and Platinum sponsors get meeting schedule exclusivity, one per category. This means:",
+       "items": [
+        "No direct competitor shares your buyer's meeting schedule",
+        "No direct competitor receives your matched buyer briefing intelligence",
+        "No direct competitor can intercept your confirmed meeting slots",
+        "Competitors may attend as delegates, but not in your schedule"
+       ]
+      },
+      {
+       "title": "Full exclusivity",
+       "items": [
+        "Available per category",
+        "Meeting schedule exclusivity",
+        "Buyer briefing exclusivity",
+        "First Schedule Rights"
+       ],
+       "kicker": "Title"
+      },
+      {
+       "title": "Meeting exclusivity",
+       "items": [
+        "Available per category",
+        "Meeting schedule exclusivity",
+        "Buyer briefing exclusivity",
+        "First Schedule Rights"
+       ],
+       "kicker": "Platinum"
+      },
+      {
+       "title": "No category exclusivity",
+       "items": [
+        "Available per category: Unlimited",
+        "Meeting schedule exclusivity",
+        "Pre-matched meetings"
+       ],
+       "kicker": "Gold & below"
+      },
+      {
+       "title": "Enquire",
+       "text": [
+        "Click any open category above or email",
+        "[email protected]"
+       ],
+       "kicker": "How to confirm your category"
+      },
+      {
+       "title": "Founder call",
+       "text": [
+        "20-minute call to confirm fit and answer questions"
+       ]
+      },
+      {
+       "title": "Sign and pay 50%",
+       "text": [
+        "Agreement signed. Category held for 5 business days on verbal commitment."
+       ]
+      },
+      {
+       "title": "Category confirmed",
+       "text": [
+        "Status updated to Confirmed on this page within 24 hours."
+       ]
+      },
+      {
+       "title": "Questions?",
+       "text": [
+        "[email protected]"
+       ]
+      },
+      {
+       "title": "24-hour response"
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about this category",
+       "href": ""
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    },
+    {
+     "id": "categories-27",
+     "status": "live",
+     "eyebrow": "Founding edition · Category exclusivity first-confirmed",
+     "heading": "Your category is open now. It may not be tomorrow.",
+     "body": [
+      "Category positions are updated within 24 hours of each verbal commitment. Reserved moves to Confirmed faster than most sponsors expect."
+     ],
+     "links": [
+      {
+       "label": "Enquire about your category",
+       "href": "https://meetonsite.com/sponsors/"
+      },
+      {
+       "label": "View packages",
+       "href": "https://meetonsite.com/sponsors/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "buyer-application",
+   "title": "Buyer Application",
+   "source": "https://meetonsite.com/buyer-application/",
+   "sections": [
+    {
+     "id": "buyer-application-1",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide); old application form (forms are not connected yet).",
+     "eyebrow": "Financial Institution Pass — Application",
+     "heading": "Apply for your place. The deposit comes back to you.",
+     "body": [
+      "Eight minutes. Reviewed within 48 hours. If approved, a payment link for the INR 10,000 refundable deposit is sent to your work email. Your place is confirmed on receipt of payment."
+     ]
+    },
+    {
+     "id": "buyer-application-2",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide); one-day wording (the event is now two days); old numbers (buyers, positions or meeting length); old application form (forms are not connected yet).",
+     "eyebrow": "Financial Institution Pass",
+     "heading": "₹10,000",
+     "body": [
+      "SECTION 1 — YOUR DETAILS",
+      "Used to verify seniority. VP level or above required for this pass.",
+      "Must match your institution's domain.",
+      "Used for schedule confirmation calls.",
+      "Optional — helps verify seniority and speeds up review.",
+      "SECTION 2 — YOUR TECHNOLOGY PRIORITIES",
+      "This is the most important section. Your answers determine which vendors you are matched with. Select up to three priorities. Be specific, vague answers produce poor matches.",
+      "This is used verbatim in your buyer briefing card. The more specific you are, the more productive your meetings will be.",
+      "Used internally for matching quality only. Never shared with vendors directly.",
+      "Optional. Exclusions are treated confidentially and are not shared with vendors.",
+      "SECTION 3 — ELIGIBILITY CONFIRMATION",
+      "Misrepresentation of eligibility at any stage results in pass cancellation without refund. ON:SITE verifies seniority and institutional affiliation as part of the review process.",
+      "SECTION 4 — DECLARATIONS",
+      "All applications are reviewed within 48 hours. If approved, a payment link for INR 10,000 + GST will be sent to your registered work email. The link expires after 48 hours. Your place is confirmed only on receipt of cleared payment.",
+      "Submit Application"
+     ],
+     "cards": [
+      {
+       "title": "Fully refundable on 8 meetings",
+       "kicker": "+ GST · Refundable deposit"
+      },
+      {
+       "title": "Who qualifies",
+       "items": [
+        "VP+ at a scheduled commercial bank",
+        "VP+ at an RBI-registered NBFC",
+        "VP+ at a small finance or payment bank",
+        "VP+ at an NHB-regulated HFC",
+        "VP+ in the tech function of an IRDAI insurer",
+        "VP+ in a cooperative bank digital unit"
+       ],
+       "kicker": "Attend. Take 8 verified sponsor meetings. Claim within 7 days. Your deposit is returned in full — by bank transfer or UPI."
+      },
+      {
+       "title": "delegate passes page",
+       "text": [
+        "covers other pass types."
+       ],
+       "kicker": "Below VP level, or employed by a tech vendor or consultancy? The"
+      },
+      {
+       "title": "Pre-matched meeting schedule",
+       "text": [
+        "8 meetings confirmed before you arrive — matched to your declared priorities."
+       ],
+       "kicker": "What your day looks like"
+      },
+      {
+       "title": "Briefing pack one week before",
+       "text": [
+        "Sponsor profiles, session agenda, logistics. Walk in prepared."
+       ]
+      },
+      {
+       "title": "Buyers lounge all day",
+       "text": [
+        "Credentialled access — FI Pass holders only. Between meetings."
+       ]
+      },
+      {
+       "title": "Main stage — open access",
+       "text": [
+        "Keynotes and sessions throughout the day, unreserved seating."
+       ]
+      },
+      {
+       "title": "Hosted lunch",
+       "text": [
+        "Buyers and sponsors only, by invitation."
+       ]
+      },
+      {
+       "title": "Refund claim within 7 days",
+       "text": [
+        "Submit at onsite.in/fi-refund. Deposit back within 14 business days."
+       ]
+      },
+      {
+       "title": "Review timeline",
+       "items": [
+        "Applications reviewed within 48 hours.",
+        "Payment link valid for 48 hours on approval.",
+        "Buyer cohort is fixed — apply early.",
+        "Places are confirmed on a first-approved, first-served basis."
+       ]
+      },
+      {
+       "title": "Questions about eligibility?",
+       "text": [
+        "[email protected]"
+       ]
+      },
+      {
+       "title": "24-hour response"
+      }
+     ],
+     "fields": [
+      "First Name",
+      "Last Name",
+      "Exact job title",
+      "As it appears on your business card or LinkedIn",
+      "Institution name",
+      "Your bank or NBFC",
+      "Institution type",
+      "Work email address",
+      "you@institution.com",
+      "Mobile number",
+      "+91 98765 43210",
+      "LinkedIn profile URL",
+      "linkedin.com/in/yourprofile",
+      "How many people report into your technology or digital function?",
+      "Select your top three technology priorities for the next 12–18 months*",
+      "Core banking modernisation",
+      "Fraud detection & prevention",
+      "Customer onboarding & KYC",
+      "Data & analytics platforms",
+      "Regulatory technology",
+      "Payments infrastructure",
+      "AI & machine learning",
+      "Cloud & infrastructure",
+      "Cybersecurity",
+      "Lending & credit decisioning",
+      "Cards",
+      "Underwriting",
+      "For your top priority — what is the specific problem you are trying to solve?",
+      "Where are you in the evaluation process for your top priority?",
+      "Early research — building internal understanding // No formal evaluation yet. Understanding the market and what is available.",
+      "Active vendor evaluation — comparing solutions // Formally evaluating vendors. Have a shortlist or are building one.",
+      "Shortlisted — in late-stage conversations // Down to 2–3 vendors. Commercial conversations have started or are close.",
+      "Approved and in procurement — ready to move quickly // Budget approved. Decision expected within 90 days.",
+      "Already implemented — looking to expand or optimise // Existing solution in place. Evaluating enhancements or alternatives.",
+      "Approximate budget range for your top priority",
+      "Is there a specific type of vendor you are NOT looking to meet?",
+      "What would make a meeting at ON:SITE genuinely useful to you?",
+      "The Financial Institution Pass requires VP level or above at a regulated financial institution. Please confirm the following.",
+      "I am employed full-time by a bank, NBFC, small finance bank, payment bank, housing finance company, IRDAI-regulated insurance company (technology function), or cooperative bank (digital transformation unit)",
+      "My role sits at Vice President level or above within my institution's technology, digital, or transformation function",
+      "I understand that the INR 10,000 deposit is refundable only on completion of a minimum of 8 verified sponsor meetings on the event day and submission of a refund claim within 7 days of the event. I have read the full refund conditions at onsite.in/delegate-terms.",
+      "Declarations",
+      "I confirm all information provided in this application is accurate and complete.",
+      "I understand that submission of this application does not guarantee a place. My place is confirmed only on receipt of cleared payment following written approval.",
+      "I agree to the ON:SITE Delegate Terms and Conditions (onsite.in/delegate-terms) and Privacy Policy (onsite.in/privacy).",
+      "I consent to ON:SITE sharing my name, job title, and organisation with confirmed sponsors in the post-event attendee list, and sharing a summary of my declared technology priorities with sponsors I am matched with for the purpose of pre-meeting briefing.",
+      "I agree to be contacted by the ON:SITE team regarding my application, event logistics, and schedule.",
+      "Future editions",
+      "I would like to be contacted about future ON:SITE editions. (Optional — you can opt out at any time.)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "delegate-application",
+   "title": "Delegate Application",
+   "source": "https://meetonsite.com/delegate-application/",
+   "sections": [
+    {
+     "id": "delegate-application-1",
+     "status": "hold",
+     "note": "Held: one-day wording (the event is now two days); old application form (forms are not connected yet).",
+     "eyebrow": "Delegate Application",
+     "heading": "Apply for your place at ON:SITE Edition I",
+     "body": [
+      "All delegate passes require an approved application. Select your pass type below — the form adapts to your selection. Applications are reviewed within 48 hours. Payment is taken only on approval."
+     ],
+     "cards": [
+      {
+       "title": "Application-only · Reviewed within 48 hours · Payment on approval only"
+      }
+     ]
+    },
+    {
+     "id": "delegate-application-2",
+     "status": "hold",
+     "note": "Held: old prices; FI Pass refundable deposit (not in the December guide); old sponsor tier names; old delegate pass types; old pass, pricing or refund terms; old numbers (buyers, positions or meeting length); old application form (forms are not connected yet).",
+     "eyebrow": "Are you VP+ at a bank or NBFC?",
+     "heading": "You may qualify for the Financial Institution Pass - fully refundable on 8 meetings.",
+     "body": [
+      "STEP 1 - CHOOSE YOUR PASS TYPE",
+      "Which pass is right for you?",
+      "SECTION 1 - YOUR DETAILS",
+      "Must match your organisation's domain. Personal email addresses are not accepted.",
+      "Optional but recommended, helps with eligibility review.",
+      "SECTION 2 - WHY YOU ARE APPLYING",
+      "Optional - select up to 3. Used to improve sponsor meeting request matching.",
+      "This is the most important question on this form. It is read by our review team and is a primary input into the approval decision.",
+      "STARTUP VERIFICATION",
+      "The Startup Pass is available only to employees of DPIIT-recognised startups under the Startup India framework. Your recognition number will be verified against the DPIIT database. Applications with invalid or unverifiable numbers will be denied.",
+      "As issued by the Department for Promotion of Industry and Internal Trade under the Startup India initiative.",
+      "SECTION 3 - POTENTIAL CONFLICTS",
+      "Sponsor category conflicts are reviewed on a case-by-case basis. A conflict may result in pass type reassignment rather than denial. If you select Yes, your application will be reviewed by our team before a decision is made.",
+      "SECTION 4 - DECLARATIONS",
+      "Applications are reviewed within 48 hours. If approved, a payment link for your pass price + GST will be sent to your registered work email, valid for 48 hours. Your place is confirmed only on receipt of cleared payment. Full terms at onsite.in/delegate-terms.",
+      "Submit application"
+     ],
+     "cards": [
+      {
+       "title": "Reviewed within 48 hours",
+       "text": [
+        "Four dimensions: seniority, relevance, commercial intent, sponsor conflict."
+       ],
+       "kicker": "What happens after you apply"
+      },
+      {
+       "title": "Outcome emailed",
+       "text": [
+        "Approved with payment link, denied with reason, or asked for more information."
+       ]
+      },
+      {
+       "title": "Pay within 48 hours",
+       "text": [
+        "Payment link expires after 48 hours. Place confirmed on cleared payment only."
+       ]
+      },
+      {
+       "title": "Confirmation sent",
+       "text": [
+        "Event details and onboarding follow within 24 hours of payment."
+       ]
+      },
+      {
+       "title": "Briefing pack - 1 week before",
+       "text": [
+        "Sponsor profiles, session agenda, attendee categories, logistics."
+       ]
+      },
+      {
+       "title": "If your application is denied",
+       "items": [
+        "You will receive a specific reason, seniority, organizational relevance, or sponsor conflict. If you believe the decision is incorrect, reply within 5 business days to appeal. Most disputes resolve quickly.",
+        "Sponsor conflict denials may result in a pass type reassignment rather than a full denial, you may still attend without sponsor meeting request access."
+       ]
+      },
+      {
+       "title": "Questions about your application?",
+       "text": [
+        "[email protected]"
+       ]
+      },
+      {
+       "title": "48-hour response"
+      }
+     ],
+     "links": [
+      {
+       "label": "Apply as a buyer instead",
+       "href": "https://meetonsite.com/buyer-application/"
+      }
+     ],
+     "fields": [
+      "Select your pass type. The application form below will update to show only the sections relevant to your selection.",
+      "Premium Pass // ₹18,000 // + GST · Non-refundable // Full floor and stage access ;; Priority meeting request window ;; Networking dinner included ;; Pre-event delegate briefing pack ;; Delegate networking zone ;; No buyers lounge access ;; Non-refundable cancellation terms apply",
+      "Regular Pass // ₹13,000 // + GST · Non-refundable // Full floor and stage access ;; Standard meeting request window ;; Delegate networking zone ;; Pre-event delegate briefing pack ;; No networking dinner ;; No priority meeting window ;; Non-refundable cancellation terms apply",
+      "Startup Pass // ₹7,000 // + GST · DPIIT only // Full floor and stage access ;; Standard meeting request window ;; Pre-event delegate briefing pack ;; DPIIT recognition required - verified ;; Limited availability - first-verified, first-served ;; No networking dinner ;; Non-refundable cancellation terms apply",
+      "First Name",
+      "Last Name",
+      "Job Title",
+      "As it appears on your business card or LinkedIn",
+      "Organisation name",
+      "Your company or institution",
+      "Organisation type",
+      "Work email address",
+      "you@organisation.com",
+      "Mobile number",
+      "+91 98765 43210",
+      "LinkedIn profile URL",
+      "linkedin.com/in/yourprofile",
+      "Primary reason for attending*",
+      "Which technology categories are relevant to your work right now?",
+      "Core banking modernisation",
+      "Fraud detection & prevention",
+      "Customer onboarding & KYC",
+      "Data & analytics platforms",
+      "Regulatory technology",
+      "Payments infrastructure",
+      "AI & machine learning",
+      "Cloud & infrastructure",
+      "Cybersecurity",
+      "Lending & credit decisioning",
+      "Cards",
+      "Underwriting",
+      "What would make attending ON:SITE genuinely worthwhile for you?",
+      "Are you currently involved in an active technology evaluation at your organisation?",
+      "DPIIT Recognition Number",
+      "DIPP12345 or equivalent",
+      "Year of incorporation",
+      "e.g. 2021",
+      "Briefly describe what your company does and why ON:SITE is relevant",
+      "Are you employed by or representing a company that directly competes with any confirmed ON:SITE sponsor in the same technology category?",
+      "How did you hear about ON:SITE?",
+      "I confirm that all information provided is accurate and complete. I understand that false or misleading information may result in rejection or cancellation of my registration without refund.",
+      "I understand that submitting this application does not guarantee attendance. My place is confirmed only after written approval and receipt of cleared payment.",
+      "I agree to the ON:SITE Delegate Terms & Conditions and Privacy Policy, including the sharing of my name, job title and organisation with confirmed sponsors in the post-event attendee list. I also agree to receive updates about future ON:SITE editions and understand I can opt out at any time."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "sponsor-enquiry",
+   "title": "Sponsor Enquiry",
+   "source": "https://meetonsite.com/sponsor-enquiry/",
+   "sections": [
+    {
+     "id": "sponsor-enquiry-1",
+     "status": "hold",
+     "note": "Held: old application form (forms are not connected yet).",
+     "eyebrow": "Sponsorship enquiry",
+     "heading": "Tell us about your company. We'll confirm availability.",
+     "body": [
+      "This is not a commitment. It is the first step, we confirm your category is available, answer your questions, and arrange a call with our team if you’d like one. Takes 3 minutes."
+     ]
+    },
+    {
+     "id": "sponsor-enquiry-2",
+     "status": "hold",
+     "note": "Held: old prices; old sponsor tier names; old date or city (Mumbai, 20 November 2026); one-day wording (the event is now two days); old pass, pricing or refund terms; old numbers (buyers, positions or meeting length); old application form (forms are not connected yet).",
+     "eyebrow": "Why timing matters",
+     "heading": "Category exclusivity is first-confirmed",
+     "body": [
+      "YOUR COMPANY",
+      "YOUR TECHNOLOGY CATEGORY",
+      "ANYTHING WE SHOULD KNOW",
+      "Optional. This helps us have a more specific conversation on the call rather than starting from scratch.",
+      "By submitting this form you agree to be contacted by the ON:SITE team regarding your enquiry. This is not a commitment to purchase. Full terms at onsite.in/delegate-terms. Your data is handled in accordance with our Privacy Policy.",
+      "Submit Enquiry",
+      "Title and Platinum positions are limited to one company per technology category. Once a category is taken, it is closed."
+     ],
+     "cards": [
+      {
+       "title": "Founding edition pricing closes",
+       "text": [
+        "Edition II will be priced against a proven format. The founding rate, and the price lock for Edition II, exist only now."
+       ]
+      },
+      {
+       "title": "20 November 2026",
+       "text": [
+        "The 12-week programme begins from the date of signing. Later commitments mean less time in the matching process."
+       ]
+      },
+      {
+       "title": "ON:PRIME (TITLE) Sponsor",
+       "text": [
+        "15 meetings · 24sqm booth · 18 sqm signature meeting pod · Naming rights · 1 available"
+       ],
+       "kicker": "Package summary"
+      },
+      {
+       "title": "ON:LEAD (Platinum) Sponsor",
+       "text": [
+        "10 meetings · 15sqm booth · 12 sqm signature meeting pod · 8 available"
+       ],
+       "kicker": "₹9.5L + GST"
+      },
+      {
+       "title": "ON:TRACK (Gold) Sponsor",
+       "text": [
+        "6 meetings · 9sqm booth · 10 available"
+       ],
+       "kicker": "₹6.5L + GST"
+      },
+      {
+       "title": "ON:DECK (Associate) Sponsor",
+       "text": [
+        "3 meetings · 6sqm booth · 10 available"
+       ],
+       "kicker": "₹3.5L + GST"
+      },
+      {
+       "title": "ON:DIGITAL (Digital) Sponsor",
+       "kicker": "₹1.5L + GST"
+      },
+      {
+       "title": "Add-on packages from INR 5L available alongside any floor sponsorship or standalone.",
+       "kicker": "₹70K + GST"
+      },
+      {
+       "title": "Category confirmed within 24 hours",
+       "text": [
+        "We check live availability for your category and respond to your email."
+       ],
+       "kicker": "After you submit"
+      },
+      {
+       "title": "Founder call arranged",
+       "text": [
+        "A 20-minute call with the ON:SITE founder, no sales team, no deck unless you want one."
+       ]
+      },
+      {
+       "title": "Agreement and 50% payment",
+       "text": [
+        "Sponsorship Agreement signed. 50% confirmation payment. Package held for 5 business days on verbal commitment."
+       ]
+      },
+      {
+       "title": "Profile questionnaire",
+       "text": [
+        "Complete within 5 business days to activate your Fit Score and matching account."
+       ]
+      },
+      {
+       "title": "Programme begins",
+       "text": [
+        "12-week programme to event day, 20 November 2026."
+       ]
+      },
+      {
+       "title": "Founding edition benefits - Edition I only",
+       "items": [
+        "First right of refusal on category for future editions",
+        "Price locked for Edition II",
+        "Founding recognition in all future materials",
+        "Advisory Group seat (Title)",
+        "None of these are available in year two."
+       ]
+      },
+      {
+       "title": "Prefer to email directly?",
+       "text": [
+        "[email protected]"
+       ]
+      },
+      {
+       "title": "we respond within 24 hours"
+      }
+     ],
+     "fields": [
+      "First Name",
+      "Last Name",
+      "Job Title",
+      "Head of Marketing / VP Sales / CEO",
+      "Company Name",
+      " Your company",
+      "Work Email",
+      "you@company.com",
+      "Mobile number",
+      "+91 98765 43210",
+      "India market status",
+      "Select the category that best describes your primary solution. Title and Platinum exclusivity applies per category",
+      "Core banking modernisation // Open",
+      "Fraud detection & prevention // Open",
+      "Customer onboarding & KYC // Open",
+      "Data & analytics platforms // Open",
+      "Regulatory technology // Open",
+      "Payments infrastructure // Open",
+      "AI & machine learning // Open",
+      "Cloud & infrastructure // Open",
+      "Cybersecurity // Open",
+      "Lending & credit decisioning // Open",
+      "Cards // Open",
+      "Underwriting // Open",
+      "Package interest",
+      "ON:PRIME (TITLE) Sponsor // ₹ 9,50,000 + GST // 1 available · 15 meetings · Pod + booth",
+      "ON:LEAD (Platinum) Sponsor // ₹ 6,50,000 + GST // 5 available · 10 meetings · Pod + booth",
+      "ON:TRACK (Gold) Sponsor // ₹ 3,50,000 + GST // 7 available · 6 meetings · Booth only",
+      "ON:DECK (Associate) Sponsor // ₹ 1,50,000 + GST // 10 available · 3 meetings · Booth only",
+      "ON:DIGITAL (Digital) Sponsor // ₹ 70,000 + GST // 10 available",
+      "Add-on interest (optional)",
+      "ON:CONNECT (Lanyard) Sponsor // INR 5,00,000 + GST · 5 meetings · 3 Premium passes",
+      "ON:ARRIVAL (Registration) Sponsor // INR 5,00,000 + GST · 5 meetings · 3 Premium passes",
+      "ON:REFUEL (Hosted Lunch) Sponsor // INR 5,00,000 + GST · 5 meetings · 3 Premium passes",
+      "ON:HOST Sponsor // INR 8,00,000 + GST · 8 meetings · 3 Premium passes",
+      "ON:LOUNGE Sponsor // INR 8,00,000 + GST · 8 meetings · 3 All-access passes",
+      "What would make ON:SITE a good fit for your company right now?",
+      "How did you hear about ON:SITE?"
+     ]
+    }
+   ]
+  }
+ ],
+ "sponsorCategories": [
+  "ai-machine-learning",
+  "cards",
+  "cloud-infrastructure",
+  "core-banking-modernisation",
+  "customer-onboarding-kyc",
+  "cybersecurity",
+  "data-analytics-platforms",
+  "fraud-detection-prevention",
+  "lending-credit-decisioning",
+  "payments-infrastructure",
+  "regulatory-technology",
+  "underwriting"
+ ]
+}

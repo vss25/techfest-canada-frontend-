@@ -12,8 +12,8 @@ import useCmsStatus from "./useCmsStatus";
    somewhere. Create the space for this in admin." The pages of the sister site meetonsite.com (ON:SITE × The Tech
    Festival). Each page is one "brandPage" document (backend services/cmsSchema.js cleanBrandSections) made of
    sections; a section is either shown on the site or held. It starts from the content of the previous
-   meetonsite.com (src/data/onsitePages.json): sections whose facts the December 2026 partner guide replaced
-   (old prices, dates, pass types) arrive held, with the reason, so nothing out of date goes public by accident.
+   meetonsite.com (src/data/onsitePages.json): rewritten to the December 2026 partner guide; old terms the guide does not cover
+   (deposit, refunds, cancellation, old forms) arrive held, with the reason, so nothing out of date goes public by accident.
    No TTFC page reads this type. Saved, sent to staging and published like every other content change.
 ========================================================= */
 

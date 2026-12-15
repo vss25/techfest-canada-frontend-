@@ -1,24 +1,38 @@
-import { SANITY_QUERY_URL, TOPIC_COMPANIES } from "./config";
-import { clock12, parseClock, torontoDate, EVENT_START, EVENT_END } from "./time";
+import { API, SANITY_QUERY_URL, TOPIC_COMPANIES } from "./config";
+import { clock12 } from "./time";
 import { createStore, local } from "./store";
 import { isSponsor, bySponsorOrder } from "../../data/sponsors";
 import { sanitySized, TILE } from "./imageCdn";
+import { bearerToken, isDemoApi } from "./api";
+import {
+  FALLBACK_DAYS, FALLBACK_EVENT, FALLBACK_EVENT_KEY, FALLBACK_QUERIES, cleanFeedDetail, cleanFeedList, eventDayAt, eventWindow,
+  fallbackSessionRows, feedPartnerRows, feedSessionRows, feedSpeakerRows, pickEventKey, sessionDayLabel,
+} from "./eventFeed.js";
 
 /* =========================================================
-   Agenda, speakers and partners, live from the website's CMS
-   (the same Sanity queries as the iOS SessionService,
-   SpeakerService and PartnerService). The last good copy is
-   kept in localStorage (and the service worker caches the
-   responses), so the Schedule works offline.
+   Agenda, speakers and partners of ONE event, from the server's
+   event feed (Dec 10 2026, lib/eventFeed.js: GET /api/app/events
+   and /api/app/events/:eventKey, the website's own sources). The
+   app opens on the feed's defaultEventKey and the person can
+   switch event (setEvent, components/EventSwitcher.jsx). The last
+   good copy of the event list and of each event opened is kept in
+   localStorage, so the Schedule works offline.
+
+   Until Dec 10 2026 this file asked Sanity for every session,
+   speaker and partner with no event filter, which mixed Toronto
+   2026, Vancouver and Montreal in one schedule. If the feed can't
+   be read and no copy is saved, it still reads Sanity directly,
+   but only the 2026 Toronto event (FALLBACK_QUERIES).
 ========================================================= */
 
-const Q_SESSIONS = `*[_type=="session" && !(_id in path("drafts.**"))]|order(day asc, time asc){_id,sessionId,day,time,endTime,title,type,format,featured,isBreak,pillar,sector,stage,description,speakers[]{name,org},moderator{name,org},polls,qa}`;
-const Q_SPEAKERS = `*[_type=="speaker" && !(_id in path("drafts.**"))]|order(order asc, coalesce(rowPosition,9999) asc){_id,name,title,company,bio,linkedin,speakerType,techPillar,sector,featured,"imageUrl":image.asset->url,"crop":image.crop,"hotspot":image.hotspot,"dims":image.asset->metadata.dimensions}`;
-// Partners shown in the apps: master switch on and the app switch not off (missing = on).
-// Sponsors are the ones in the Featured Partners row (src/data/sponsors.js).
-const Q_PARTNERS = `*[_type=="partner" && active != false && showInApp != false]|order(category asc, order asc, name asc){_id,name,category,order,"website":coalesce(url, website),displayName,logoScale,"logo":logo.asset->url,matrixGroup,description}`;
-
-const CACHE = { sessions: "ttfc.cms.sessions", speakers: "ttfc.cms.speakers", partners: "ttfc.cms.partners" };
+const KEYS = {
+  chosen: "ttfc.event.chosen",           // the event the person picked (unset = follow the server's default)
+  list: "ttfc.feed.events",              // { events, defaultEventKey }
+  detail: (k) => `ttfc.feed.event.${k}`, // one event's feed
+  fallback: { sessions: "ttfc.cms2026.sessions", speakers: "ttfc.cms2026.speakers", partners: "ttfc.cms2026.partners" },
+};
+// The copies saved before Dec 10 2026 hold every event's sessions together: never read again.
+for (const k of ["ttfc.cms.sessions", "ttfc.cms.speakers", "ttfc.cms.partners"]) local.set(k, null);
 
 // ---------- Session types ----------
 
@@ -122,7 +136,7 @@ const SPEAKER_SECTOR = {
   government: "Defence & Public Safety", "financial-services": "Banking, Financial Services & Insurance", energy: "Energy & Utilities",
 };
 
-function mapSpeakers(raw) {
+function mapSpeakers(raw, eventName = FALLBACK_EVENT.name) {
   const seen = new Set();
   return (raw || []).map((c) => {
     const name = String(c.name || "").trim();
@@ -132,8 +146,9 @@ function mapSpeakers(raw) {
     const topics = [SPEAKER_PILLAR[c.techPillar], SPEAKER_SECTOR[c.sector]].filter(Boolean);
     return {
       id: c._id, name, title, company,
-      bio: c.bio || [title, company].filter(Boolean).join(" at ") + ". Speaking at The Tech Festival Canada 2026.",
-      linkedin: c.linkedin || "", photo: photoURL(c), topics,
+      bio: c.bio || [title, company].filter(Boolean).join(" at ") + `. Speaking at ${eventName}.`,
+      // The feed sends the face crop ready-made (photoUrl); the fallback works it out here as before.
+      linkedin: c.linkedin || "", photo: c.photoUrl || photoURL(c), topics,
       isKeynote: c.speakerType === "keynote" || c.featured === true,
     };
   }).filter(Boolean);
@@ -141,7 +156,12 @@ function mapSpeakers(raw) {
 
 // ---------- Sessions ----------
 
-function mapSessions(raw, speakers) {
+/** `ctx`: { eventName, eventKey, days } of the event the rows belong to. Each row carries its own date and
+    instants (startMs / endMs, lib/eventFeed.js): 0 while the event has no date yet. */
+function mapSessions(raw, speakers, ctx = {}) {
+  const eventName = ctx.eventName || FALLBACK_EVENT.name;
+  // The 2026 agenda left the main stage's name off its sessions; other events show only what staff typed.
+  const defaultStage = (ctx.eventKey || FALLBACK_EVENT_KEY) === FALLBACK_EVENT_KEY ? "Centre Stage · Harbour Ballroom" : "";
   const index = new Map();
   for (const s of speakers) for (const k of nameKeys(s.name)) if (!index.has(k)) index.set(k, s.id);
   const extras = new Map();
@@ -150,7 +170,7 @@ function mapSessions(raw, speakers) {
     if (!name) return null;
     for (const k of nameKeys(name)) if (index.has(k)) return index.get(k);
     const id = "agenda-" + nameKey(name);
-    if (!extras.has(id)) extras.set(id, { id, name, title: "", company: p.org || "", bio: "Speaking at The Tech Festival Canada 2026.", photo: "", topics: [], isKeynote: false, agendaOnly: true });
+    if (!extras.has(id)) extras.set(id, { id, name, title: "", company: p.org || "", bio: `Speaking at ${eventName}.`, photo: "", topics: [], isKeynote: false, agendaOnly: true });
     return id;
   };
   const sessions = (raw || []).map((c) => {
@@ -166,14 +186,13 @@ function mapSessions(raw, speakers) {
     const type = typeFor(c);
     if (!desc) desc = [c.type, trackLabel(c)].filter(Boolean).join(" · ");
     const startTime = clock12(c.time), endTime = clock12(c.endTime);
-    const st = parseClock(startTime), en = parseClock(endTime);
-    const dayNum = c.day === 1 ? 26 : 27;
     return {
       id: c.sessionId || c._id, cmsId: c._id, title: c.title, description: desc, day: c.day,
-      startTime, endTime, stage: c.stage || "Centre Stage · Harbour Ballroom", track: trackLabel(c),
+      startTime, endTime, stage: c.stage || defaultStage, track: trackLabel(c),
       speakerIds: [...new Set(ids)], type, topics: [PILLAR_TOPIC[c.pillar], SECTOR_TOPIC[c.sector]].filter(Boolean),
       pollsMode: c.polls || "auto", qaMode: c.qa || "auto", hasModerator: !!modName,
-      start: torontoDate(dayNum, st.h, st.m).getTime(), end: torontoDate(dayNum, en.h, en.m).getTime(),
+      date: c.date || null, dayLabel: sessionDayLabel(c, ctx.days),
+      start: Number(c.startMs) || 0, end: Number(c.endMs) || 0,
     };
   }).filter(Boolean);
   return { sessions, extras: [...extras.values()] };
@@ -258,17 +277,43 @@ export function sponsorsShown(state = cms.get(), { demo = false } = {}) {
 
 // ---------- Store ----------
 
+/** One event's state from its rows (the feed's, a saved copy's, or the fallback's). */
+function stateFrom({ event, days, sessionRows, speakerRows, partnerRows, source }) {
+  const speakers = mapSpeakers(speakerRows, event.name);
+  const { sessions, extras } = mapSessions(sessionRows, speakers, { eventName: event.name, eventKey: event.eventKey, days });
+  return { eventKey: event.eventKey, event, days, sessions, speakers, extras, partners: mapPartners(partnerRows), source };
+}
+const fromDetail = (d) => stateFrom({
+  event: d.event, days: d.days, source: "feed",
+  sessionRows: feedSessionRows(d.sessions), speakerRows: feedSpeakerRows(d.speakers), partnerRows: feedPartnerRows(d.partners),
+});
+const fromFallback = (rs, rk, rp) => stateFrom({
+  event: FALLBACK_EVENT, days: FALLBACK_DAYS, source: "fallback",
+  sessionRows: fallbackSessionRows(rs), speakerRows: rk, partnerRows: rp,
+});
+const savedList = () => cleanFeedList(local.json(KEYS.list, null));
+const savedDetail = (key) => cleanFeedDetail(local.json(KEYS.detail(key), null));
+const chosenKey = () => local.get(KEYS.chosen, "") || "";
+/** An event with nothing loaded yet (just switched to, no saved copy). */
+const emptyEvent = (event) => ({ eventKey: event.eventKey, event, days: [], sessions: [], speakers: [], extras: [], partners: [], source: "feed" });
+
 function initial() {
-  const rawSpeakers = local.json(CACHE.speakers, []);
-  const speakers = mapSpeakers(rawSpeakers);
-  const { sessions, extras } = mapSessions(local.json(CACHE.sessions, []), speakers);
+  const list = savedList();
+  const key = list ? pickEventKey({ ...list, chosen: chosenKey() }) : "";
+  const detail = key ? savedDetail(key) : null;
+  const base = detail ? fromDetail(detail)
+    : list ? emptyEvent(list.events.find((e) => e.eventKey === key))
+    : fromFallback(local.json(KEYS.fallback.sessions, []), local.json(KEYS.fallback.speakers, []), local.json(KEYS.fallback.partners, []));
   const movedAt = local.json("ttfc.agenda.movedAt", {});
   // QA: ?ttfc-moved=<session id,…> shows the "New time" badge on those sessions (like ?ttfc-now).
   try {
     const q = new URLSearchParams(window.location.search).get("ttfc-moved");
     if (q) for (const id of q.split(",")) movedAt[id.trim()] = Date.now();
   } catch { /* no window */ }
-  return { sessions, speakers, extras, partners: mapPartners(local.json(CACHE.partners, [])), loaded: sessions.length > 0, live: false, error: false, at: 0, movedAt, lastMoved: [], timesVersion: 0 };
+  return {
+    ...base, events: list?.events || [], defaultEventKey: list?.defaultEventKey || "",
+    loaded: base.sessions.length > 0 || !!detail, live: false, error: false, at: 0, movedAt, lastMoved: [], timesVersion: 0,
+  };
 }
 
 export const cms = createStore(initial());
@@ -283,6 +328,27 @@ export function recentlyMoved(id, at = Date.now(), state = cms.get()) {
   return !!t && at - t < 3 * 3600 * 1000;
 }
 
+/** Which sessions staff re-timed since the last copy we had of the SAME event (iOS SessionService.movedAt). */
+function movedPatch(next) {
+  const prev = cms.get();
+  if (prev.eventKey !== next.eventKey) return {};
+  const before = new Map(prev.sessions.map((x) => [x.id, slotKey(x)]));
+  const moved = next.sessions.filter((x) => before.has(x.id) && before.get(x.id) !== slotKey(x)).map((x) => x.id);
+  if (!moved.length) return {};
+  const t = Date.now();
+  const all = Object.fromEntries(Object.entries({ ...movedMap(), ...Object.fromEntries(moved.map((id) => [id, t])) }).filter(([, at]) => t - at < 24 * 3600 * 1000));
+  local.setJSON(MOVED_KEY, all);
+  return { movedAt: all, lastMoved: moved, timesVersion: (prev.timesVersion || 0) + 1 };
+}
+
+async function feedGet(path, { personal = false } = {}) {
+  // The token only says whose default event to open on; demo mode never sends one.
+  const token = personal && !isDemoApi() ? bearerToken() : "";
+  const res = await fetch(`${API}/${path}`, { headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+  if (!res.ok) throw new Error(`Feed ${res.status}`);
+  return res.json();
+}
+
 async function query(q) {
   const res = await fetch(`${SANITY_QUERY_URL}?query=${encodeURIComponent(q)}`);
   if (!res.ok) throw new Error(`CMS ${res.status}`);
@@ -290,45 +356,81 @@ async function query(q) {
   return data.result || [];
 }
 
+/** The server's feed: the events, then the chosen (or default) event. Throws when either can't be read. */
+async function loadFeed() {
+  const list = cleanFeedList(await feedGet("app/events", { personal: true }));
+  if (!list) throw new Error("Feed: no events");
+  local.setJSON(KEYS.list, list);
+  const key = pickEventKey({ ...list, chosen: chosenKey() });
+  const detail = cleanFeedDetail(await feedGet(`app/events/${encodeURIComponent(key)}`));
+  if (!detail) throw new Error("Feed: no event");
+  local.setJSON(KEYS.detail(key), detail);
+  return { list, key, detail };
+}
+
+/** Before the feed (and while it isn't deployed): Sanity directly, the 2026 Toronto event only. */
+async function loadFallback() {
+  const [rs, rk, rp] = await Promise.all([query(FALLBACK_QUERIES.sessions), query(FALLBACK_QUERIES.speakers), query(FALLBACK_QUERIES.partners).catch(() => null)]);
+  const prev = cms.get().source === "fallback";
+  const sessions = rs.length ? rs : prev ? local.json(KEYS.fallback.sessions, []) : [];
+  const speakers = rk.length ? rk : prev ? local.json(KEYS.fallback.speakers, []) : [];
+  const partners = rp && rp.length ? rp : local.json(KEYS.fallback.partners, []);
+  if (rs.length) local.setJSON(KEYS.fallback.sessions, rs);
+  if (rk.length) local.setJSON(KEYS.fallback.speakers, rk);
+  if (rp && rp.length) local.setJSON(KEYS.fallback.partners, rp);
+  return fromFallback(sessions, speakers, partners);
+}
+
 let inflight = null;
-/** Re-reads the CMS. Keeps the cached copy if the network fails. */
+let generation = 0;   // goes up when the person switches event: an answer for the old event is dropped
+/** Re-reads the feed. Keeps the saved copy if the network fails. */
 export function refreshCMS({ force = false } = {}) {
   const s = cms.get();
   if (!force && s.live && Date.now() - s.at < 120000) return Promise.resolve();
   if (inflight) return inflight;
-  inflight = (async () => {
+  const mine = generation;
+  const run = (async () => {
     try {
-      const [rs, rk, rp] = await Promise.all([query(Q_SESSIONS), query(Q_SPEAKERS), query(Q_PARTNERS).catch(() => null)]);
-      const speakers = rk.length ? mapSpeakers(rk) : cms.get().speakers;
-      if (rk.length) local.setJSON(CACHE.speakers, rk);
-      let next = { speakers, live: true, error: false, at: Date.now(), loaded: true };
-      if (rs.length) {
-        local.setJSON(CACHE.sessions, rs);
-        const before = new Map(cms.get().sessions.map((x) => [x.id, slotKey(x)]));
-        Object.assign(next, mapSessions(rs, speakers));
-        // Which sessions staff re-timed since the last copy we had (iOS SessionService.movedAt).
-        const moved = next.sessions.filter((x) => before.has(x.id) && before.get(x.id) !== slotKey(x)).map((x) => x.id);
-        if (moved.length) {
-          const t = Date.now();
-          const all = Object.fromEntries(Object.entries({ ...movedMap(), ...Object.fromEntries(moved.map((id) => [id, t])) }).filter(([, at]) => t - at < 24 * 3600 * 1000));
-          local.setJSON(MOVED_KEY, all);
-          next.movedAt = all;
-          next.lastMoved = moved;
-          next.timesVersion = (cms.get().timesVersion || 0) + 1;
-        }
+      let next;
+      try {
+        const { list, detail } = await loadFeed();
+        next = { ...fromDetail(detail), events: list.events, defaultEventKey: list.defaultEventKey };
+      } catch {
+        // A saved copy of the feed is on screen: keep it (offline, or a server hiccup). Never mix in the fallback.
+        if (savedList()) throw new Error("feed unavailable");
+        next = { ...(await loadFallback()), events: [], defaultEventKey: "" };
       }
-      if (rp && rp.length) {
-        local.setJSON(CACHE.partners, rp);
-        next.partners = mapPartners(rp);
-      }
-      cms.set(next);
+      if (mine !== generation) return;
+      cms.set({ ...next, ...movedPatch(next), live: true, error: false, at: Date.now(), loaded: true });
     } catch {
-      cms.set({ error: true, loaded: true });
+      if (mine === generation) cms.set({ error: true, loaded: true });
     } finally {
-      inflight = null;
+      if (inflight === run) inflight = null;
     }
   })();
+  inflight = run;
   return inflight;
+}
+
+/** Switch the app to another event (one of state.events). Shows its saved copy at once, then re-reads it. */
+export function setEvent(eventKey) {
+  const s = cms.get();
+  const event = (s.events || []).find((e) => e.eventKey === eventKey);
+  if (!event || eventKey === s.eventKey) return Promise.resolve();
+  // Choosing the server's default again = follow the default from now on (it moves on after each event).
+  local.set(KEYS.chosen, eventKey === s.defaultEventKey ? null : eventKey);
+  generation += 1;
+  inflight = null;
+  const saved = savedDetail(eventKey);
+  cms.set({ ...(saved ? fromDetail(saved) : emptyEvent(event)), loaded: !!saved, live: false, error: false, at: 0, lastMoved: [] });
+  return refreshCMS({ force: true });
+}
+
+/** The event's countdown target, end and "session on now" window (lib/eventFeed.js eventWindow), in ms or null. */
+let timesFor = null, timesOf = null;
+export function eventTimes(state = cms.get()) {
+  if (timesFor !== state.sessions || timesOf?.event !== state.event) { timesFor = state.sessions; timesOf = { event: state.event, win: eventWindow(state.event, state.sessions) }; }
+  return timesOf.win;
 }
 
 // ---------- Lookups ----------
@@ -350,7 +452,8 @@ export const sessionsForDay = (day, state = cms.get()) => state.sessions.filter(
 export const sessionsForSpeaker = (id, state = cms.get()) => state.sessions.filter((s) => s.speakerIds.includes(id));
 export const isProgramme = (s) => s.type !== "break";
 export const typeLabel = (s) => SESSION_TYPES[s.type]?.label || "Session";
-export const dayLabel = (s) => (s.day === 1 ? "Mon, Oct 26" : "Tue, Oct 27");
+/** "Mon, Oct 26": the session's own date at its event ("Day 2" while the event has no date). */
+export const dayLabel = (s) => s.dayLabel || (s.day ? `Day ${s.day}` : "");
 export const timeRange = (s) => `${s.startTime} – ${s.endTime}`;
 
 /** The room, only when it isn't the main stage. */
@@ -416,7 +519,8 @@ export function highlightedSession(day, at, state = cms.get()) {
   const live = todays.find((s) => s.start <= at && s.end > at);
   if (live) return live;
   const next = todays.find((s) => s.start > at);
-  if (next && at >= EVENT_START.getTime() - 3600000) return next;
+  const doors = eventTimes(state).doors;
+  if (next && doors != null && at >= doors - 3600000) return next;
   return todays[0] || null;
 }
 
@@ -438,13 +542,9 @@ export function featuredSpeakers(at, limit = 3, state = cms.get()) {
   return [...picked, ...fill, ...more].slice(0, limit);
 }
 
-/** 1 or 2 on the festival days (Toronto), else null. */
-export function eventDay(at) {
-  const d = new Date(at - 4 * 3600000); // Toronto wall clock (EDT)
-  if (d.getUTCFullYear() !== 2026 || d.getUTCMonth() !== 9) return null;
-  if (d.getUTCDate() === 26) return 1;
-  if (d.getUTCDate() === 27) return 2;
-  return null;
+/** The event's day number today (in the event's own city), else null. */
+export function eventDay(at, state = cms.get()) {
+  return eventDayAt(at, state.event, state.days);
 }
 
 /** "Vic Fedeli, Christy Clark +2" */
@@ -452,5 +552,3 @@ export function speakerLine(speakers) {
   const names = speakers.slice(0, 2).map((s) => s.name).join(", ");
   return speakers.length > 2 ? `${names} +${speakers.length - 2}` : names;
 }
-
-export { EVENT_START, EVENT_END };

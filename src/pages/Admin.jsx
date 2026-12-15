@@ -61,6 +61,7 @@ import Videos from "../admin/cms/Videos";
 import SiteCopy from "../admin/cms/SiteCopy";
 import HomePage from "../admin/cms/HomePage";
 import Newsroom from "../admin/cms/Newsroom";
+import OnsitePages from "../admin/cms/OnsitePages";
 import Contracts from "../admin/sales/Contracts";
 import ContractEditor from "../admin/sales/ContractEditor";
 import Mous from "../admin/sales/Mous";
@@ -282,6 +283,7 @@ function AdminPanel() {
             <Route path="content/site-copy" element={<SiteCopy />} />
             <Route path="content/home" element={<HomePage />} />
             <Route path="content/newsroom" element={<Newsroom />} />
+            <Route path="content/onsite" element={<OnsitePages />} />
             <Route path="contracts" element={<Contracts />} />
             <Route path="contracts/:id" element={<ContractEditor />} />
             <Route path="offerings" element={<Offerings />} />

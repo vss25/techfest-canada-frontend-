@@ -3,12 +3,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, BarChart3, House as HomeIcon, Building2, CalendarDays, ChevronRight, Circle, Eye, ImagePlus, ListChecks, Megaphone, MessageSquareQuote, Moon, Smartphone, Sun, X, UserRoundPen } from "lucide-react";
 import { useStore, local } from "../lib/store";
 import { auth, can, firstName, isSignedIn, signOut } from "../lib/auth";
-import { cms, featuredSpeakers, heroSession, pollsOn, qaOn, roomOf, speakerById, timeRange } from "../lib/cms";
+import { cms, eventTimes, featuredSpeakers, heroSession, pollsOn, qaOn, roomOf, speakerById, timeRange } from "../lib/cms";
+import { eventNoun, showsSessionHero } from "../lib/eventFeed.js";
+import EventSwitcher from "../components/EventSwitcher";
 import { useOrganisations } from "../lib/orgs";
 import { content, flag, liveFlags, optionalText, text } from "../lib/content";
 import { markActivitySeen, refreshActivity, refreshFeed, social, bookmarks } from "../lib/social";
 import { notificationItems, unreadCount } from "../lib/notifications";
-import { countdownTarget, EVENT_END, parts, shortCountdown, showsSessionHero, twoDigits } from "../lib/time";
+import { parts, shortCountdown, twoDigits } from "../lib/time";
 import { fileURL, FEATURES } from "../lib/config";
 import { safeHref, useMinuteNow, useNow } from "../lib/ui";
 import { Avatar, Button, IconButton, Spinner } from "../components/ui";
@@ -66,12 +68,17 @@ import { useDirectory, useRecommendations } from "../lib/useRecommendations";
    before. Signed-in people only.
 ========================================================= */
 
-/** Ticks every second on its own, so only the figures redraw (not the whole of Home). */
-function Countdown({ target }) {
+/** Ticks every second on its own, so only the figures redraw (not the whole of Home).
+    Dec 10 2026: the target, the end and the names are the chosen event's (lib/cms.js eventTimes), not Oct 26 2026.
+    An event with no date yet shows when it is expected instead ("June 2027 · One day"). */
+function Countdown({ event, times }) {
   const now = useNow(1000);
-  const left = target - now;
+  if (times.doors == null) {
+    return <p className="hero-session-title">{event?.dateLabel || event?.label || "Dates to be announced"}</p>;
+  }
+  const left = times.doors - now;
   if (left <= 0) {
-    return <p className="hero-session-title">{now > EVENT_END.getTime() ? "Thanks for joining TTFC 2026" : "The festival is live"}</p>;
+    return <p className="hero-session-title">{times.end != null && now > times.end ? `Thanks for joining ${event.name}` : `${eventNoun(event)} is live`}</p>;
   }
   const p = parts(left);
   return (
@@ -184,12 +191,13 @@ const placeOf = (stage) => roomOf(stage) || String(stage || "").split(" · ")[0]
  */
 function statusPick(now, c) {
   // Until the doors open: the countdown (the hero's target, so the two always agree).
-  const doors = countdownTarget().getTime();
+  const { doors, end } = eventTimes(c);
+  if (doors == null) return null;   // no date yet: nothing to count down to
   if (now < doors) return { kind: "countdown", left: doors - now };
   const pick = c.sessions.length ? heroSession(now, c) : null;
   if (pick) return { kind: pick.isOn ? "now" : "next", session: pick.session };
-  if (!c.sessions.length && now < EVENT_END.getTime()) return null;
-  return { kind: "after" };
+  if (!c.sessions.length && now < end) return null;
+  return { kind: "after", name: c.event?.name || "TTFC" };
 }
 
 /** "03d 22h 49m to the doors" (under an hour: "49m to the doors"); minutes, so it changes once a minute. */
@@ -223,8 +231,8 @@ function StatusBar({ pick, now, raised }) {
   }
   if (pick.kind === "after") {
     return (
-      <button type="button" className={cls} onClick={scrollHomeToTop} aria-label="Thank you for being at TTFC 2026. Scrolls back to the top">
-        <span className="now-bar-text"><span className="ellipsis">Thank you for being at TTFC 2026</span></span>
+      <button type="button" className={cls} onClick={scrollHomeToTop} aria-label={`Thank you for being at ${pick.name}. Scrolls back to the top`}>
+        <span className="now-bar-text"><span className="ellipsis">Thank you for being at {pick.name}</span></span>
         {chevron}
       </button>
     );
@@ -237,7 +245,7 @@ function StatusBar({ pick, now, raised }) {
       aria-label={`${isOn ? "On now" : "Next"}: ${s.title}, ${placeOf(s.stage)}, ${isOn ? `ends ${s.endTime}` : `starts ${s.startTime}`}. Opens the session`}>
       {isOn
         ? <span className="now-bar-tag"><span className="live-dot" aria-hidden="true" />Now</span>
-        : <span className="now-bar-tag now-bar-tag--next">Next{nextDay ? ` ${s.day === 2 ? "Tue" : "Mon"}` : ""} {s.startTime}</span>}
+        : <span className="now-bar-tag now-bar-tag--next">Next{nextDay ? ` ${String(s.dayLabel || "").split(",")[0]}` : ""} {s.startTime}</span>}
       <span className="now-bar-text">
         <span className="ellipsis">{s.title}</span>
         <span className="tiny muted ellipsis">{placeOf(s.stage)}{isOn ? ` · ends ${s.endTime}` : ""}</span>
@@ -402,7 +410,8 @@ export default function Home() {
   }, [barsHeight]);
 
   const flags = liveFlags(ct);
-  const pick = showsSessionHero(new Date(now)) ? heroSession(now, c) : null;
+  const times = eventTimes(c);
+  const pick = showsSessionHero(times, now) ? heroSession(now, c) : null;
   const items = signedIn ? notificationItems({ social: s, cms: c, auth: a, now }) : [];
   const unread = unreadCount(items, s.readNotifs);
   const canPost = canPostNow(signedIn, ct, a);
@@ -490,7 +499,9 @@ export default function Home() {
 
         <section className="pad hero stack" aria-label="Festival">
           {greeting ? <h1>Welcome back, {greeting}.</h1> : <h1 className="lockup">MEET · BUILD · SCALE</h1>}
-          {pick ? <SessionHero pick={pick} c={c} flags={flags} /> : <Countdown target={countdownTarget().getTime()} />}
+          {/* Which event this is, and switching to another (Dec 10 2026; only when the feed lists more than one). */}
+          <EventSwitcher />
+          {pick ? <SessionHero pick={pick} c={c} flags={flags} /> : <Countdown event={c.event} times={times} />}
           <hr className="rule" style={{ marginTop: 6 }} />
         </section>
 

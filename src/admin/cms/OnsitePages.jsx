@@ -19,6 +19,8 @@ import useCmsStatus from "./useCmsStatus";
 
 const BRAND = "onsite";
 const SITE = "https://meetonsite.com";
+// Where staff check a page before the domain moves to the new site: ON:SITE's own staging (sign-in needed).
+const STAGING_SITE = "https://meetonsite-frontend-git-staging-ttfc-projects.vercel.app";
 // Lists are edited as lines of text. A table row and a "value | label" pair use " | " between cells.
 const lines = (a) => (a || []).join("\n");
 const unlines = (t) => String(t || "").split("\n").map((x) => x.trim()).filter(Boolean);
@@ -117,7 +119,7 @@ export default function OnsitePages() {
         description="The pages of meetonsite.com (ON:SITE × The Tech Festival). Each section is either shown on the site or held. Nothing reaches visitors until you publish; sending to staging here only marks it ready for review."
         status={doc && <ChangeBadge doc={doc} />}
         actions={(
-          <PublishFlow dirty={dirty} hasDraft={!!(doc && doc.hasDraft)} staged={!!(doc && doc.staged)} busy={saving ? "save" : ""} disabled={readOnly} stagingHref={address}
+          <PublishFlow dirty={dirty} hasDraft={!!(doc && doc.hasDraft)} staged={!!(doc && doc.staged)} busy={saving ? "save" : ""} disabled={readOnly} stagingHref={isHome ? `${STAGING_SITE}/` : `${STAGING_SITE}/${slug}`}
             onSave={() => save().then((ok) => { if (ok) toast.success("Saved. It isn't on the website yet."); })}
             onStage={() => setConfirm("stage")} onPublish={() => setConfirm("publish")} />
         )}

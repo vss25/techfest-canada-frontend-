@@ -1,6 +1,7 @@
-import { API } from "./config";
+import { API, LINKS } from "./config";
 import { createStore } from "./store";
-import { auth, signOut } from "./auth";
+import { auth, isSignedIn, signOut } from "./auth";
+import { ownLimits, ownPassCopy } from "./passLimits.js";
 import { showAlert } from "./ui";
 import { track } from "../../lib/pwaEvents";
 
@@ -94,4 +95,32 @@ export const LOCKED_MESSAGE = "Have a pass? Sign in. Or see the passes.";
 export function guestAlert(title, where = "locked", message = LOCKED_MESSAGE) {
   const actions = isGuest() ? [{ label: "See passes", run: () => openPasses(where) }, { label: "Sign in", run: () => signOut() }] : [];
   showAlert(title, message, { ms: 8000, actions });
+}
+
+// ---------- Signed in, but my pass holds it back (Dec 10 2026, the owner: "fix it") ----------
+// A "View attendees only" pass, or an account with no pass ("sneak peek ... just to be enticed enough"), can see
+// who's attending but not message, connect or share. The app says so (lib/passLimits.js) instead of blaming the
+// other person, with the way to a pass: the website's Tickets page, as My pass › "Get a pass" (the sheet above
+// stays guests only).
+
+/** What my pass holds back, from the account as loaded (/social/me rights, passAccess, passReach; /auth/me tickets). */
+export const ownLimitsOf = (a = auth.get()) => ownLimits({ signedIn: isSignedIn(a), me: a.me, user: a.user });
+
+export const PASS_UPGRADE_HREF = LINKS.tickets;
+
+export function openUpgrade(where = "app") {
+  const own = ownLimitsOf();
+  track("pass_limit_open", { where, access: own.access || (own.noPass ? "none" : ""), reach: own.reach });
+  window.open(PASS_UPGRADE_HREF, "_blank", "noopener,noreferrer");
+}
+
+/** A locked action for a signed-in person whose pass doesn't include it: the same toast as guestAlert, with the way to the passes.
+    `message`: the server's own words when it refused a send (403). → false when my pass isn't the cause. */
+export function passLimitAlert(where = "locked", { cause, message } = {}) {
+  const own = ownLimitsOf();
+  const copy = ownPassCopy(own, cause);
+  if (!copy && !message) return false;
+  const cta = copy?.cta || "See passes";
+  showAlert(message ? "Couldn't send" : copy.title, message || copy.text, { ms: 8000, actions: [{ label: cta, run: () => openUpgrade(where) }] });
+  return true;
 }

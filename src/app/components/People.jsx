@@ -1,10 +1,14 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Check, X, UserRoundCheck, Hand, Mic, Store, BadgeCheck, Package, CalendarClock, Sparkles, Wifi, ScanLine } from "lucide-react";
+import { Check, X, UserRoundCheck, Hand, Mic, Store, BadgeCheck, Package, CalendarClock, Sparkles, Ticket, Wifi, ScanLine } from "lucide-react";
 import { fileURL, FEATURES } from "../lib/config";
 import { canMessage, canRequest, connectionWith, respondConnection, social, withdrawConnection } from "../lib/social";
 import { acceptWithSharing, connectWithSharing } from "../lib/myCard";
 import { confirmDialog, cx, givenName, showAlert } from "../lib/ui";
 import { publicBadge } from "../lib/people";
+import { useStore } from "../lib/store";
+import { auth } from "../lib/auth";
+import { contactCause, otherLimitText, ownPassCopy } from "../lib/passLimits.js";
+import { PASS_UPGRADE_HREF, openUpgrade, ownLimitsOf, passLimitAlert } from "../lib/passes";
 import { availabilitySummary } from "../lib/availability";
 import { Avatar } from "./ui";
 import { BubbleFill, FigureWave, PersonClock, PersonPlusFill, PhoneSlash } from "./Glyphs";
@@ -110,16 +114,23 @@ export function NetButton({ icon, label, filled, onClick, disabled }) {
 
 /**
  * Connect / withdraw / accept and message for one directory person (or a speaker's
- * app account). No account → "Not on the app yet"; switches off → "In person only".
+ * app account). No account → "Not on the app yet"; THEIR switches off → "In person only".
+ * Dec 10 2026 (the owner: "fix it"): when it's MY pass that can't message or connect (a view-only pass, or no
+ * pass), a pass button that says so and leads to the passes, never "In person only" (lib/passLimits.js).
  */
 export function PersonActions({ person: p, state: s, onConnect }) {
   const navigate = useNavigate();
+  const a = useStore(auth);
   if (!p || p.onApp === false) {
     return <span className="net-state" role="img" aria-label="Not on the app yet" title="Not on the app yet"><PhoneSlash /></span>;
   }
   const conn = connectionWith(p.id, s);
   const mayRequest = canRequest(p, s), mayMessage = canMessage(p, s);
+  const cause = contactCause({ own: ownLimitsOf(a), canMsg: mayMessage, canReq: !!conn || mayRequest });
+  const mine = ownPassCopy(ownLimitsOf(a), cause);
+  const passButton = mine && <NetButton icon={Ticket} label={`${mine.text} ${mine.cta}`} onClick={() => passLimitAlert("people", { cause })} />;
   if (!conn && !mayRequest && !mayMessage) {
+    if (mine) return <div className="net-actions">{passButton}</div>;
     return <span className="net-state" role="img" aria-label="In person only" title="In person only"><FigureWave /></span>;
   }
   const withdraw = async () => {
@@ -134,6 +145,7 @@ export function PersonActions({ person: p, state: s, onConnect }) {
       {conn?.status === "incoming" && <NetButton icon={UserRoundCheck} label={`Accept ${p.name}`} filled onClick={() => acceptWithSharing(conn.conn)} />}
       {!conn && mayRequest && <NetButton icon={PersonPlusFill} label={`Connect with ${p.name}`} filled onClick={connect} />}
       {mayMessage && <NetButton icon={BubbleFill} label={`Message ${p.name}`} onClick={() => navigate(`/chat/${encodeURIComponent(p.id)}`)} />}
+      {passButton}
     </div>
   );
 }
@@ -179,12 +191,34 @@ export function PersonCard({ person: p, state, rec, onWhy, kind }) {
   );
 }
 
-/** iOS ContactLimitNote: what someone's switches allow. Null when they take both. */
-export function ContactLimitNote({ name, canMsg, canReq }) {
+/** My pass doesn't include it (view only, or no pass): the honest words and the way to the passes (Dec 10 2026). */
+export function PassLimitNote({ copy, where = "profile", className = "info-note" }) {
+  if (!copy) return null;
+  return (
+    <div className={className}>
+      <Ticket aria-hidden="true" />
+      <span>{copy.text}{" "}
+        <a className="pass-limit-link" href={PASS_UPGRADE_HREF} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.preventDefault(); openUpgrade(where); }}>{copy.cta}</a>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * iOS ContactLimitNote: what someone's switches allow. Null when they take both.
+ * Dec 10 2026: `own` (lib/passes.js ownLimitsOf) tells my pass apart from their switches. What MY pass holds
+ * back gets PassLimitNote; only what THEY switched off keeps "{given} isn't taking …".
+ */
+export function ContactLimitNote({ name, canMsg, canReq, own, where }) {
   const given = givenName(name);
-  const text = !canMsg && !canReq ? `${given} isn't taking messages or connection requests in the app. Catch them in person at the festival.`
-    : !canMsg ? `${given} isn't taking messages in the app. Send a connection request instead.`
-      : !canReq ? `${given} isn't taking connection requests in the app.` : null;
-  if (!text) return null;
-  return <div className="info-note"><Hand aria-hidden="true" /><span>{text}</span></div>;
+  const cause = contactCause({ own, canMsg, canReq });
+  const mine = ownPassCopy(own, cause);
+  const text = otherLimitText(given, { canMsg: cause.message !== "other", canReq: cause.request !== "other" });
+  if (!text && !mine) return null;
+  return (
+    <>
+      <PassLimitNote copy={mine} where={where} />
+      {text && <div className="info-note"><Hand aria-hidden="true" /><span>{text}</span></div>}
+    </>
+  );
 }

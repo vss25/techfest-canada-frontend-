@@ -31,9 +31,9 @@ const TECH_DOMAINS = [
 
 const SECTORS = [
   "Financial Services & Banking",
-  "Healthcare & Life Sciences",
+  "Public Healthcare",
   "Energy & Critical Infrastructure",
-  "Manufacturing, Supply Chain & Mobility",
+  "Advanced Manufacturing & Supply Chain",
   "Public Sector, Defence & Security",
   "Other",
 ];

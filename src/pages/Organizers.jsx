@@ -82,8 +82,8 @@ var SECTORS = [
   "Technology & Digital Infrastructure",
   "Financial Services & Insurance",
   "Energy & Utilities",
-  "Healthcare & Life Sciences",
-  "Manufacturing & Supply Chain",
+  "Public Healthcare",
+  "Advanced Manufacturing & Supply Chain",
   "Defence & National Security",
   "Public Sector & Economic Development",
 ];

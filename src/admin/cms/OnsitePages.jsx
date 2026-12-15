@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { api } from "../api";
 import { useToast } from "../toastContext";
 import { Badge, Button, Card, ConfirmDialog, ErrorState, Field, Input, LoadingState, PageHeader, Select, Switch, Textarea } from "../ui";
 import { CmsBanners } from "./CmsParts";
 import { ChangeBadge, PublishFlow } from "./workflow";
 import useCmsStatus from "./useCmsStatus";
+import { ONSITE_STAGING } from "./onsiteSite";
 
 /* =========================================================
    Admin › Website › ON:SITE pages (Dec 14 2026). The owner: "All existing production content needs to be used
@@ -20,7 +21,7 @@ import useCmsStatus from "./useCmsStatus";
 const BRAND = "onsite";
 const SITE = "https://meetonsite.com";
 // Where staff check a page before the domain moves to the new site: ON:SITE's own staging (sign-in needed).
-const STAGING_SITE = "https://meetonsite-frontend-git-staging-ttfc-projects.vercel.app";
+const STAGING_SITE = ONSITE_STAGING;
 // Lists are edited as lines of text. A table row and a "value | label" pair use " | " between cells.
 const lines = (a) => (a || []).join("\n");
 const unlines = (t) => String(t || "").split("\n").map((x) => x.trim()).filter(Boolean);
@@ -145,6 +146,17 @@ export default function OnsitePages({ editor = false }) {
             {shown} of {form.sections.length} sections are shown on the site. {!doc && (isHome ? "These are the words on the landing page today. " : "This is the content from the previous meetonsite.com; the site already shows the sections marked Shown. ")}
             {isHome ? "The landing page's layout is fixed: change the words, cards and buttons, or switch a section off to hide it. Put *asterisks* around words to highlight them. Each section's note says what goes where." : "A page with no shown sections has no address on the site."}
           </p>
+          {/* Always there for staff (Dec 15 2026, the owner: "why can I not see onsite staging link?"): the header's
+              "Check on staging" only shows while a page waits on staging. Not for an ON:SITE editor: the staging
+              site needs a Vercel sign-in they don't have. */}
+          {!editor && (
+            <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ttfc-line pt-3 text-sm">
+              <a href={isHome ? `${STAGING_SITE}/` : `${STAGING_SITE}/${slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-ttfc-pink hover:underline">
+                Open this page on the staging site <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <span className="text-xs text-ttfc-muted">Needs your Vercel sign-in. It shows what is published: changes appear there after Publish.</span>
+            </p>
+          )}
         </Card>
 
         {form.sections.map((s, i) => (

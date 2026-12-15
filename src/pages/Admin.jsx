@@ -294,7 +294,7 @@ function AdminPanel() {
             <Route path="content/site-copy" element={<SiteCopy />} />
             <Route path="content/home" element={<HomePage />} />
             <Route path="content/newsroom" element={<Newsroom />} />
-            <Route path="content/onsite" element={<OnsitePages />} />
+            <Route path="content/onsite/:slug?" element={<OnsitePages />} />
             <Route path="contracts" element={<Contracts />} />
             <Route path="contracts/:id" element={<ContractEditor />} />
             <Route path="offerings" element={<Offerings />} />

@@ -5,6 +5,7 @@ import { MapPinned,
 } from "lucide-react";
 import { Boxes, LayoutTemplate, PenLine, CalendarRange, Clapperboard, FileSignature, Flame, History, Percent } from "lucide-react";
 import { Globe, Newspaper, Timer, Type } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import { CircleHelp, ClipboardList, ListTodo, Gavel, Gift, GitPullRequestArrow, LifeBuoy, ListChecks, ListPlus, Medal, MessageSquareText, Network, Trophy } from "lucide-react";
 
 /* =========================================================
@@ -68,6 +69,8 @@ export const WORKSPACES = [
       { to: "content/partners", label: "Partners & sponsors", icon: Handshake, under: "content/events", tab: "Partners" },
       { to: "content/sponsors", label: "Featured partners", icon: Gem, hidden: true, parent: "content/partners" },
       { to: "content/tickets", label: "Tickets & prices", icon: Ticket, under: "content/events", tab: "Tickets" },
+      // Dec 10 2026: meeting settings for the event, every meeting, and the pre-matched meetings staff arrange.
+      { to: "content/meetings", label: "Meetings", icon: CalendarClock, under: "content/events", tab: "Meetings" },
       // The event spine (Phase 2): per-event attendee visibility, lifecycle grace days, pricing announced.
       { to: "events", label: "Event settings", icon: CalendarDays, under: "content/events", tab: "Settings" },
     ] },

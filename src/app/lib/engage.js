@@ -36,13 +36,16 @@ export const NOTIFY_PREFS = [
   { key: "likes", label: "Likes", hint: "At most one per post an hour." },
   { key: "groups", label: "Group and session chats", hint: "At most one per chat every 10 minutes, unless you're mentioned." },
   { key: "connections", label: "Connection requests", hint: "Someone wants to connect." },
+  // Dec 10 2026: meetings. `serverOnly`: shown once the server lists it (a server from before meetings doesn't save it).
+  { key: "meetings", label: "Meeting requests and reminders", hint: "Requests, answers, changes and the reminder before a meeting.", serverOnly: true },
   { key: "announcements", label: "Announcements from TTFC", hint: "Updates from the TTFC team." },
 ];
+export const MEETING_EMAIL_PREF = { key: "meetingEmails", label: "Email me about my meetings", hint: "Requests, confirmations (with a calendar file) and cancellations.", serverOnly: true };
 export const DIGEST_PREF = {
   key: "digestEmail", label: "Email me a summary of what I missed",
   hint: "Only when you've missed something: about 3 hours after the first thing, or at 5 PM. Never at night.",
 };
-const DEFAULTS = Object.fromEntries([...NOTIFY_PREFS, DIGEST_PREF].map((p) => [p.key, true]));
+const DEFAULTS = Object.fromEntries([...NOTIFY_PREFS, DIGEST_PREF, MEETING_EMAIL_PREF].map((p) => [p.key, true]));
 
 export const notifyPrefs = createStore({ prefs: null, labels: {}, error: "", saving: {} });
 let version = 0; // a load that set off before a change can't put the old value back

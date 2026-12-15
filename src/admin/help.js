@@ -79,6 +79,11 @@ export const HELP = {
     steps: ["Choose the event in the top bar.", "Click a ticket to change its price for this event only, or Add ticket. Management only.", "Add pass: one price for this city and the Toronto Main Event; tick more cities for a multi-city pass.", "When it's time to sell, turn on Pricing announced in Website › Events › Settings."],
     tips: [NOW("Ticket changes"), "Every event has its own tickets and prices. A new Briefing starts with a copy of Defaults for new Briefings.", "Sold counts paid orders only, so it stays 0 until the first sale.", "A pass shows on every event it covers and buyers get a pass for each; it counts towards each event's delegates.", "A ticket or pass someone has bought can't be deleted: switch it off instead."],
   },
+  "content/meetings": {
+    what: "Meetings between people at the chosen event: when and where they can meet, every meeting that was requested, and the pre-matched meetings the team arranges for passes that include them.",
+    steps: ["Choose the event in the top bar.", "Settings: switch meetings on, set the hours for each day, the slot length and the meeting places (tables).", "Pre-matched: click Suggest matches, review and change the pairs and times, then Send. Nothing is sent before you click Send.", "All meetings: filter by status or search a name; cancel one if needed (both people are told)."],
+    tips: ["Meetings are off for an event until you switch them on.", "How many requests a pass can send, and how many pre-matched meetings it includes, are set on each ticket in Tickets.", "With no meeting places, a confirmed meeting says \"Meet at: to be agreed\" and the two people type a spot.", "Nobody is ever double-booked: a time someone already has is not offered."],
+  },
   inventory: {
     what: "TTFC 2026's passes and booths: prices and how many are left.",
     steps: ["Find the ticket type.", "Change its price or stock and save."],

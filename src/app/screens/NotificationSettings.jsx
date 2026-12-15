@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useStore } from "../lib/store";
-import { DIGEST_PREF, loadNotifyPrefs, NOTIFY_PREFS, notifyPrefs, setNotifyPref } from "../lib/engage";
+import { DIGEST_PREF, loadNotifyPrefs, MEETING_EMAIL_PREF, NOTIFY_PREFS, notifyPrefs, setNotifyPref } from "../lib/engage";
 import { PushSetting } from "../components/PushControls";
 import { Spinner, Switch, TopBar } from "../components/ui";
 
@@ -34,12 +34,13 @@ export default function NotificationSettings() {
           <>
             <section className="card stack-sm" aria-labelledby="np-what">
               <h2 id="np-what" className="eyebrow">Notify me about</h2>
-              <div className="stack-sm notify-prefs">{NOTIFY_PREFS.map(row)}</div>
+              <div className="stack-sm notify-prefs">{NOTIFY_PREFS.filter((p) => !p.serverOnly || labels[p.key]).map(row)}</div>
               <p className="tiny muted" style={{ margin: 0 }}>For this phone and the TTFC app on your other devices. You never get notified about your own activity, or about people you've blocked.</p>
             </section>
             <section className="card stack-sm" aria-labelledby="np-email">
               <h2 id="np-email" className="eyebrow">Email</h2>
               {row(DIGEST_PREF)}
+              {labels[MEETING_EMAIL_PREF.key] && row(MEETING_EMAIL_PREF)}
             </section>
           </>
         )}

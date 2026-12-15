@@ -110,7 +110,7 @@ const SECTORS = [
   {
     id: "healthcare",
     label: "Healthcare",
-    fullLabel: "Healthcare & Life Sciences",
+    fullLabel: "Public Healthcare",
     subItems: [
       "MedTech & Devices",
       "Biotech & Pharma",
@@ -138,7 +138,7 @@ const SECTORS = [
   {
     id: "defence",
     label: "Defence",
-    fullLabel: "Public Sector & Defence",
+    fullLabel: "Defence & National Security",
     subItems: [
       "National Security",
       "GovTech",
@@ -164,7 +164,7 @@ const SECTORS = [
   {
     id: "manufacturing",
     label: "Manufacturing",
-    fullLabel: "Manufacturing & Supply Chain",
+    fullLabel: "Advanced Manufacturing & Supply Chain",
     subItems: [
       "Industry 4.0",
       "Smart Factory",

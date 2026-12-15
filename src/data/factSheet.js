@@ -75,7 +75,7 @@ export const FACT_SHEET = {
             },
             {
               title: "Applied sectors",
-              items: ["Financial Services & Banking", "Healthcare & Life Sciences", "Energy & Critical Infrastructure", "Manufacturing, Supply Chain & Mobility", "Public Sector, National Defence & Security"],
+              items: ["Financial Services & Banking", "Public Healthcare", "Energy & Critical Infrastructure", "Advanced Manufacturing & Supply Chain", "Public Sector, National Defence & Security"],
             },
           ],
         },

@@ -77,6 +77,7 @@ export function routeForLink(link) {
     const map = { home: "/", feed: "/", network: "/network", schedule: "/schedule", venue: "/schedule", profile: "/profile", ticket: "/profile/pass", chats: "/chats", notifications: "/notifications" };
     return { to: map[tab] || "/" };
   }
+  if (host === "meetings") return { to: "/meetings" };   // Dec 10 2026: a meeting request, answer or reminder
   if (host === "post" && parts[0]) return { to: `/post/${encodeURIComponent(parts[0])}` };
   return null;
 }

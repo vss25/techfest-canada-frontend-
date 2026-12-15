@@ -177,8 +177,9 @@ export const personById = (id, s = social.get()) => s.people.find((p) => p.id ==
  * you, the connection, a new photo) never came; and someone opened from a reply before the list arrived had nothing
  * to show yet. Screens show the list's copy first and fill in from this. The list's copy is refreshed too.
  */
-export async function fetchPerson(id) {
-  const p = await get(`social/users/${encodeURIComponent(id)}`, { cache: "no-store" });
+export async function fetchPerson(id, eventKey = "") {
+  // `eventKey` (Dec 10 2026): opened from a meeting at another event, the profile is the one that event's rules show.
+  const p = await get(`social/users/${encodeURIComponent(id)}${eventKey ? `?eventKey=${encodeURIComponent(eventKey)}` : ""}`, { cache: "no-store" });
   if (p?.id) {
     const s = social.get();
     if (s.people.some((x) => x.id === p.id)) set({ people: s.people.map((x) => (x.id === p.id ? { ...x, ...cardFields(p) } : x)) });

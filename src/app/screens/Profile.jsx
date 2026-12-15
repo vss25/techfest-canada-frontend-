@@ -25,6 +25,8 @@ import BrandMark from "../components/BrandMark";
 import { AttendingRow } from "../components/LinkedInCta";
 import { AvailabilityRows } from "../components/Availability";
 import { availabilitySummary } from "../lib/availability";
+import { loadMeetings, meetings } from "../lib/meetings";
+import { isLive, waitingCount } from "../lib/meetingsPlan.js";
 
 const BadgeScanner = lazy(() => import("../components/BadgeScanner"));
 
@@ -169,6 +171,9 @@ function SettingsSheet({ onClose }) {
 
 export default function Profile() {
   const a = useStore(auth);
+  const mt = useStore(meetings);
+  const myId = a.me?.id;
+  useEffect(() => { if (myId) loadMeetings(); }, [myId]);
   const s = useStore(social);
   const pts = useStore(points);
   const navigate = useNavigate();
@@ -216,6 +221,8 @@ export default function Profile() {
   const total = pts.me?.total;
   const tag = profileTagView(user?.profileTag);
   const free = availabilitySummary(me?.availabilitySlots, me?.availabilitySpots, me?.meetingSpot);
+  const meetingsLive = isLive(mt);
+  const waiting = waitingCount(mt.data);
 
   return (
     <div className="page">
@@ -277,6 +284,18 @@ export default function Profile() {
         </div>
 
         <ContactCard org={org} country={country} />
+
+        {/* Dec 10 2026: Meetings, once the server has them and an event has them switched on (lib/meetings.js). */}
+        {meetingsLive && (
+          <Link to="/meetings" className="list-row pressable">
+            <span className="lead-icon lead-icon--accent" style={{ width: 34, height: 34 }}><CalendarClock aria-hidden="true" /></span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <b style={{ display: "block" }}>{mt.data.title || "Meetings"}</b>
+              <span className="tiny muted">{waiting > 0 ? `${waiting} waiting for your answer` : "Request and confirm meetings with people at your event."}</span>
+            </span>
+            <ChevronRight className="chev" aria-hidden="true" />
+          </Link>
+        )}
 
         {/* Free to meet (iOS availabilityCard): your days and places, as people see them; a tap edits. */}
         <section className="stack-sm" aria-labelledby="free-h">

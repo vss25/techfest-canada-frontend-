@@ -1971,3 +1971,12 @@ textarea.input--ios { min-height: 120px; }
 
 /* Catalyst Awards winners (Oct 31 2026): the website's winner page in a full sheet. */
 .winner-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: #06020f; border-radius: 0 0 16px 16px; }
+
+/* The event chip and its list (Dec 10 2026, components/EventSwitcher.jsx): which event the app is showing. */
+.event-chip { max-width: 100%; align-self: flex-start; }
+.event-chip .ellipsis { min-width: 0; }
+.event-list { display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 16px; }
+.event-row { font: inherit; cursor: pointer; }
+.event-row--on { border-color: var(--pur); }
+.event-check { width: 18px; height: 18px; color: var(--pur); flex: none; }
+.sched-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }

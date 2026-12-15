@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { api } from "../api";
 import { useToast } from "../toastContext";
@@ -6,7 +7,7 @@ import { Badge, Button, Card, ConfirmDialog, ErrorState, Field, Input, LoadingSt
 import { CmsBanners } from "./CmsParts";
 import { ChangeBadge, PublishFlow } from "./workflow";
 import useCmsStatus from "./useCmsStatus";
-import { ONSITE_STAGING } from "./onsiteSite";
+import { ONSITE_STAGING, leaveOnsitePage, onsitePagePath, onsiteUnsaved } from "./onsiteSite";
 
 /* =========================================================
    Admin › Website › ON:SITE pages (Dec 14 2026). The owner: "All existing production content needs to be used
@@ -56,7 +57,10 @@ export default function OnsitePages({ editor = false }) {
   const [builtIn, setBuiltIn] = useState(null);   // the previous site's content, loaded on demand (it is large)
   const [docs, setDocs] = useState(undefined);    // saved pages by address
   const [loadError, setLoadError] = useState(null);
-  const [slug, setSlug] = useState("home");
+  // The page is in the address (/admin/content/onsite/faqs), so the left pane and links can open it.
+  const { slug: param } = useParams();
+  const slug = param || "home";
+  const navigate = useNavigate();
   const [base, setBase] = useState(plain(null));
   const [form, setForm] = useState(plain(null));
   const [open, setOpen] = useState(null);         // the section being edited
@@ -82,6 +86,7 @@ export default function OnsitePages({ editor = false }) {
   useEffect(() => { const p = plain(source); setForm(p); setBase(p); setOpen(null); }, [source]);
 
   const dirty = JSON.stringify(form) !== JSON.stringify(base);
+  useEffect(() => { onsiteUnsaved.dirty = dirty; return () => { onsiteUnsaved.dirty = false; }; }, [dirty]);
   const save = useCallback(async () => {
     setSaving(true);
     try {
@@ -108,7 +113,7 @@ export default function OnsitePages({ editor = false }) {
     return { ...f, sections };
   });
   const setRow = (i, key, k, patch) => setSec(i, { [key]: form.sections[i][key].map((c, j) => (j === k ? { ...c, ...patch } : c)) });
-  const pick = (next) => { if (dirty && !window.confirm("Leave this page without saving your changes?")) return; setSlug(next); };
+  const pick = (next) => { if (!leaveOnsitePage()) return; onsiteUnsaved.dirty = false; navigate(onsitePagePath(next)); };
 
   if (docs === undefined) return <LoadingState />;
   if (loadError && loadError.status !== 404 && !builtIn) return <ErrorState error={loadError} onRetry={load} />;

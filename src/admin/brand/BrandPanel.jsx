@@ -36,7 +36,7 @@ export default function BrandPanel({ me, onSignOut }) {
       </header>
       <main id="admin-main" className="mx-auto w-full max-w-[1400px] px-4 pb-16 pt-4 sm:px-6 lg:px-7 lg:pt-6" tabIndex={-1}>
         <Routes>
-          <Route path="content/onsite" element={<OnsitePages editor />} />
+          <Route path="content/onsite/:slug?" element={<OnsitePages editor />} />
           <Route path="*" element={<Navigate to={BRAND_HOME} replace />} />
         </Routes>
       </main>

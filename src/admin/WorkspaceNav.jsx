@@ -7,6 +7,7 @@ import { useAdmin } from "./adminContext";
 import { useAdminEvent } from "./eventContext";
 import { EventChip } from "./EventSwitcher";
 import { ReadinessStrip } from "./cms/ReadinessCard";
+import { ONSITE_LIVE, ONSITE_PAGES, ONSITE_STAGING, leaveOnsitePage, onsitePagePath } from "./cms/onsiteSite";
 
 /* =========================================================
    The approved admin design's navigation (boards 16–18):
@@ -82,6 +83,54 @@ export function WorkspaceRail({ onNavigate }) {
   );
 }
 
+/* The left pane while the ON:SITE pages are open (Dec 15 2026, the owner: "can you update this left pane for
+   ON:Site"): the sister site's own menu instead of TTFC's Website pages. Its pages, the held ones apart, the
+   site and its staging copy, and the way back to TTFC's website. */
+function OnsiteMenu({ onNavigate }) {
+  const { pathname } = useLocation();
+  const open = /^\/admin\/content\/onsite\/?([^/]*)/.exec(pathname)?.[1] || "home";
+  const go = (e) => { if (!leaveOnsitePage()) { e.preventDefault(); return; } onNavigate?.(e); };
+  const groups = [
+    { title: "", items: ONSITE_PAGES.filter((p) => p.slug === "home") },
+    { title: "Pages", items: ONSITE_PAGES.filter((p) => p.slug !== "home" && !p.held) },
+    { title: "Not on the site", items: ONSITE_PAGES.filter((p) => p.held) },
+  ];
+  const ext = cx("flex h-[34px] items-center rounded-[9px] px-2.5 text-[13px] font-medium text-[#151035] hover:bg-[#F6F5FA]", RING);
+  return (
+    <aside aria-label="ON:SITE pages" className="flex h-full w-[252px] flex-col gap-3.5 overflow-y-auto border-r border-[#E3E0EE] bg-white px-3.5 py-5">
+      <div className="flex flex-col gap-1 px-2">
+        <h2 className="m-0 flex items-center gap-2 text-xl font-bold text-[#151035]"><span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-[#D6308C]" aria-hidden="true" />ON:SITE</h2>
+        <span className="text-xs leading-[18px] text-[#6B6688]">The pages of meetonsite.com, ON:SITE × The Tech Festival. Change a page, then save, send to staging and publish it from the page.</span>
+      </div>
+      {groups.map((g, gi) => (
+        <div key={gi} className="flex flex-col gap-0.5">
+          {g.title && <span className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A86A0]">{g.title}</span>}
+          {g.items.map((p) => {
+            const on = p.slug === open;
+            return (
+              <Link key={p.slug} to={onsitePagePath(p.slug)} onClick={go} aria-current={on ? "page" : undefined}
+                className={cx("flex h-[38px] items-center gap-2 rounded-[9px] px-2.5 text-left text-sm transition-colors",
+                  on ? "bg-[#151035] font-semibold text-white" : p.held ? "font-medium text-[#6B6688] hover:bg-[#F6F5FA]" : "font-medium text-[#151035] hover:bg-[#F6F5FA]", RING)}>
+                <span className="min-w-0 truncate">{p.title}</span>
+                {p.held && <span className={cx("ml-auto rounded-full px-1.5 py-px text-[10px] font-semibold", on ? "bg-white/20 text-white" : "bg-[#F1EEF8] text-[#6B6688]")}>Held</span>}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+      <div className="flex flex-col gap-0.5">
+        <span className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A86A0]">Check</span>
+        <a href={open === "home" ? `${ONSITE_STAGING}/` : `${ONSITE_STAGING}/${open}`} target="_blank" rel="noopener noreferrer" className={ext}>This page on staging ↗</a>
+        <a href={open === "home" ? `${ONSITE_LIVE}/` : `${ONSITE_LIVE}/${open}`} target="_blank" rel="noopener noreferrer" className={ext}>This page on meetonsite.com ↗</a>
+      </div>
+      <div className="flex-1" />
+      <Link to="/admin/content/home" onClick={go} className={cx("rounded-[9px] px-2.5 py-2 text-xs font-semibold text-[#6B6688] hover:text-[#151035]", RING)}>
+        ← The Tech Festival website
+      </Link>
+    </aside>
+  );
+}
+
 /** The open workspace's menu: name, what it's for, its pages in groups. */
 export function WorkspaceMenu({ onNavigate }) {
   const { isManagement, isSuperAdmin, isVolunteer } = useAdmin();
@@ -98,6 +147,7 @@ export function WorkspaceMenu({ onNavigate }) {
   const chosenKey = chosenEvent?.eventKey?.current || chosenEvent?.eventKey || "";
   const forEvent = (it) => !it.onlyEvent || it.onlyEvent === chosenKey;
   if (!ws) return null;
+  if (/^\/admin\/content\/onsite(\/|$)/.test(pathname)) return <OnsiteMenu onNavigate={onNavigate} />;
   return (
     <aside aria-label={`${ws.label} pages`} className="flex h-full w-[252px] flex-col gap-3.5 overflow-y-auto border-r border-[#E3E0EE] bg-white px-3.5 py-5">
       <div className="flex flex-col gap-1 px-2">

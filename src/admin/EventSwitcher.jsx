@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useApi } from "./hooks";
 import { useToast } from "./toastContext";
 import { AdminEventContext, EVENT_KEY, eventTag, eventWhen, pickStart, splitEvents, useAdminEvent } from "./eventContext";
@@ -50,9 +50,18 @@ export function AdminEventProvider({ children, enabled = true }) {
 
 const Dot = () => <span className="h-2 w-2 shrink-0 rounded-[2px] bg-[#D6308C]" aria-hidden="true" />;
 
+/* The sister site in the event menu (Dec 15 2026, the owner, asked how TTFC staff get to ON:SITE: "can you put it
+   under the drop down"). It isn't an event: the row opens the ON:SITE pages, and while they are open the switcher
+   says so. An ON:SITE editor never sees this menu (brand/BrandPanel.jsx has no top bar). */
+const ONSITE_PATH = "/admin/content/onsite";
+const ONSITE_NAME = "ON:SITE × The Tech Festival";
+const useOnOnsite = () => /^\/admin\/content\/onsite(\/|$)/.test(useLocation().pathname);
+
 function EventMenu({ onPick, className = "" }) {
   const { events, current, setCurrent, setOpen } = useAdminEvent();
   const toast = useToast();
+  const navigate = useNavigate();
+  const onOnsite = useOnOnsite();
   const [showPast, setShowPast] = useState(false);
   const { upcoming, past } = splitEvents(events);
   const currentIsPast = current && past.some((e) => e._id === current._id);
@@ -62,12 +71,13 @@ function EventMenu({ onPick, className = "" }) {
     setOpen(false);
     onPick?.();
     toast.success(`Event pages now show ${ev.name}`);
+    if (onOnsite) navigate("/admin"); // picking an event leaves the ON:SITE pages
   };
   const Row = ({ ev }) => {
     const tag = eventTag(ev, ev.config);
     return (
       <button type="button" role="menuitem" onClick={() => pick(ev)}
-        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[9px] text-left hover:bg-[#F6F5FA] ${current?._id === ev._id ? "bg-[#F6F5FA]" : "bg-white"}`}>
+        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[9px] text-left hover:bg-[#F6F5FA] ${current?._id === ev._id && !onOnsite ? "bg-[#F6F5FA]" : "bg-white"}`}>
         <span className="flex min-w-0 flex-col gap-px">
           <b className="truncate text-sm text-[#151035]">{ev.name}</b>
           <span className="truncate text-xs text-[#6B6688]">{eventWhen(ev)}</span>
@@ -81,6 +91,15 @@ function EventMenu({ onPick, className = "" }) {
       {upcoming.map((ev) => <Row key={ev._id} ev={ev} />)}
       {shownPast.length > 0 && <span className="block px-2.5 pb-1 pt-2 text-[11px] font-semibold tracking-[.08em] text-[#8A86A0]">PAST EVENTS · READ ONLY AFTER 7 DAYS</span>}
       {shownPast.map((ev) => <Row key={ev._id} ev={ev} />)}
+      <span className="mt-1.5 block border-t border-[#E3E0EE] px-2.5 pb-1 pt-2.5 text-[11px] font-semibold tracking-[.08em] text-[#8A86A0]">OTHER WEBSITES</span>
+      <Link to={ONSITE_PATH} role="menuitem" aria-current={onOnsite ? "page" : undefined} onClick={() => { setOpen(false); onPick?.(); }}
+        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[9px] text-left hover:bg-[#F6F5FA] ${onOnsite ? "bg-[#F6F5FA]" : "bg-white"}`}>
+        <span className="flex min-w-0 flex-col gap-px">
+          <b className="truncate text-sm text-[#151035]">{ONSITE_NAME}</b>
+          <span className="truncate text-xs text-[#6B6688]">meetonsite.com · edit its pages</span>
+        </span>
+        <span className="ml-auto shrink-0 rounded-full bg-[#FCE8F3] px-2 py-0.5 text-[11px] font-semibold text-[#A8206B]">Sister site</span>
+      </Link>
       <div className="mt-1.5 flex items-center gap-2 border-t border-[#E3E0EE] px-1 pb-0.5 pt-1.5">
         {past.length > 0 && !currentIsPast && (
           <button type="button" onClick={() => setShowPast((v) => !v)} className="h-[30px] rounded-[7px] px-2 text-[13px] font-semibold text-[#151035] hover:bg-[#F6F5FA]">
@@ -117,14 +136,15 @@ export function EventSwitcher() {
   const { current, open, setOpen, events } = useAdminEvent();
   const ref = useRef(null);
   useDismiss(open, setOpen, ref);
+  const onOnsite = useOnOnsite();
   if (!events.length) return null;
-  const tag = current ? eventTag(current, current.config) : null;
+  const tag = onOnsite ? { label: "meetonsite.com" } : current ? eventTag(current, current.config) : null;
   return (
     <div className="relative shrink-0" ref={ref}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu"
         className="flex h-10 items-center gap-2.5 rounded-[10px] border border-[#E3E0EE] bg-white px-3 text-sm font-semibold text-[#151035] outline-none hover:bg-[#F6F5FA] focus-visible:ring-2 focus-visible:ring-[#D6308C]">
         <Dot />
-        <span className="max-w-[220px] truncate">{current ? current.name : "Choose an event"}</span>
+        <span className="max-w-[220px] truncate">{onOnsite ? ONSITE_NAME : current ? current.name : "Choose an event"}</span>
         {tag && <span className="text-xs font-medium text-[#6B6688]">{tag.label}</span>}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#151035" strokeWidth="2" aria-hidden="true" className={open ? "rotate-180 transition-transform" : "transition-transform"}><path d="M6 9l6 6 6-6" /></svg>
       </button>

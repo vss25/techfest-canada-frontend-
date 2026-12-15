@@ -181,10 +181,10 @@ export default function FirstTimers() {
         <p style={paraStyle(textMuted)}>We bring these conversations into the sectors where the demand is urgent and budgets are real:</p>
         <ListBlock textMain={textMain} items={[
           "Energy and Utilities",
-          "Healthcare and Life Sciences",
+          "Public Healthcare",
           "Defence and National Security",
           "Financial Services and Insurance",
-          "Supply Chain, Manufacturing, and Critical Infrastructure",
+          "Advanced Manufacturing & Supply Chain",
         ]} />
         <SubHeading textMain={textMain}>Where Pillars Meet Sectors</SubHeading>
         <p style={paraStyle(textMuted)}>

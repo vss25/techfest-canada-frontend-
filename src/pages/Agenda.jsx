@@ -44,10 +44,10 @@ const PILLAR_MAP = {
 
 const SECTOR_MAP = {
   fintech:       { label: "Financial Services",      short: "FIN" },
-  healthcare:    { label: "Healthcare & Life Sci",   short: "HLT" },
+  healthcare:    { label: "Public Healthcare",   short: "HLT" },
   energy:        { label: "Energy & Infrastructure", short: "ENR" },
-  manufacturing: { label: "Manufacturing & Supply",  short: "MFG" },
-  public:        { label: "Public Sector & Defence", short: "DEF" },
+  manufacturing: { label: "Advanced Manufacturing & Supply Chain",  short: "MFG" },
+  public:        { label: "Defence & National Security", short: "DEF" },
   startups:      { label: "Startups & Capital",      short: "STP", icon: Rocket },
 };
 

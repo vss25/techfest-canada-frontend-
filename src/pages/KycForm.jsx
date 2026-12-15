@@ -19,9 +19,9 @@ var INDUSTRY_OPTIONS = [
   "Robotics",
   "CleanTech & Sustainability",
   "Cybersecurity",
-  "Healthcare & Life Sciences",
-  "Manufacturing, Supply Chain & Infrastructure",
-  "Defence, National Security & Public Safety",
+  "Public Healthcare",
+  "Advanced Manufacturing & Supply Chain",
+  "Defence & National Security",
   "Energy & Utilities",
   "Banking, Financial Services & Insurance",
 ];

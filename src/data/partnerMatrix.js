@@ -19,11 +19,11 @@ export var PILLAR_GROUPS = [
 ];
 
 export var SECTOR_GROUPS = [
-  { key: "health", title: "Healthcare & Lifesciences", iconName: "heart" },
   { key: "bfsi", title: "Banking, Financial Services & Insurance", iconName: "building" },
-  { key: "supply", title: "Supply Chain, Manufacturing & Infrastructure", iconName: "tool" },
-  { key: "defence", title: "Defence & Public Safety", iconName: "shield" },
   { key: "energy", title: "Energy & Utilities", iconName: "zap" },
+  { key: "defence", title: "Defence & National Security", iconName: "shield" },
+  { key: "supply", title: "Advanced Manufacturing & Supply Chain", iconName: "tool" },
+  { key: "health", title: "Public Healthcare", iconName: "heart" },
 ];
 
 export var ECOSYSTEM_GROUP = { key: "ecosystem", title: "Ecosystem & Media", iconName: "users" };
@@ -70,7 +70,7 @@ var DEFAULT_GROUPS = {
   "0c431feb-2264-437d-946e-45e7a1c0b2ce": "cleantech", // Foresight Canada
   "f8bfcda1-124a-4876-9b36-f757578371c9": "cleantech", // Sparrow BioAcoustics
 
-  // Healthcare & Lifesciences
+  // Public Healthcare
   "1ac09184-b8b6-4928-a4dd-c2b23a41b863": "health", // NYU
   "09b43bd1-5c5c-42db-9b18-a75e66f06d19": "health", // Public Health Agency of Canada
   "e7c240d2-209b-485d-a03a-5725a926b1fe": "health", // NEJM Group
@@ -92,11 +92,11 @@ var DEFAULT_GROUPS = {
   "ba3a03e2-f02b-4d3e-a469-841ffc04a4de": "bfsi", // MetaFundWe
   "a8faad01-28be-4354-99bc-df595bc2733e": "bfsi", // Branksome Consulting & Ventures
 
-  // Supply Chain, Manufacturing & Infrastructure
+  // Advanced Manufacturing & Supply Chain
   "7aa809da-7a3b-4c84-8474-f3797e6e7c11": "supply", // DHL
   "f7800bb4-396e-4dfc-b08d-30f4bbebff45": "supply", // International Seaways
 
-  // Defence & Public Safety
+  // Defence & National Security
   "4165aaf8-4cf5-42f7-8c38-0dffd914d40d": "defence", // CIA
   "754187ad-62f7-40e6-9dfb-14264577653b": "defence", // Global Affairs Canada
   "915ff467-5613-4b57-a029-1551d23cbf84": "defence", // Terranova Aerospace & Defense

@@ -16,8 +16,8 @@ export const TECH_PILLARS = [
 ];
 
 export const SECTORS = [
-  { value: "healthcare-life-sci", label: "Healthcare & Life Sci" },
-  { value: "manufacturing-supply", label: "Manufacturing & Supply" },
+  { value: "healthcare-life-sci", label: "Public Healthcare" },
+  { value: "manufacturing-supply", label: "Advanced Manufacturing & Supply Chain" },
   { value: "government", label: "Government & Public Sector" },
   { value: "financial-services", label: "Financial Services" },
   { value: "energy", label: "Energy & Sustainability" },

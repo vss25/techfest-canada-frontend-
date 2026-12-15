@@ -184,8 +184,8 @@ export default defineType({
             description: "Used by the Sector filter and shown as the tag on the card.",
             options: {
                 list: [
-                    { title: "Healthcare & Life Sci", value: "healthcare-life-sci" },
-                    { title: "Manufacturing & Supply", value: "manufacturing-supply" },
+                    { title: "Public Healthcare", value: "healthcare-life-sci" },
+                    { title: "Advanced Manufacturing & Supply Chain", value: "manufacturing-supply" },
                     { title: "Government & Public Sector", value: "government" },
                     { title: "Financial Services", value: "financial-services" },
                     { title: "Energy & Sustainability", value: "energy" },

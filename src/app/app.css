@@ -1980,3 +1980,24 @@ textarea.input--ios { min-height: 120px; }
 .event-row--on { border-color: var(--pur); }
 .event-check { width: 18px; height: 18px; color: var(--pur); flex: none; }
 .sched-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+/* ---------- Meetings (Dec 10 2026): screens/Meetings.jsx, components/MeetingSheet.jsx ---------- */
+
+.meet-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.meet-card { display: flex; flex-direction: column; gap: 10px; }
+.meet-who { color: inherit; text-decoration: none; align-items: flex-start; }
+.meet-who b { display: block; font-size: 15px; font-weight: 600; }
+.meet-lines { display: flex; flex-direction: column; gap: 5px; }
+.meet-status { font-size: 13px; font-weight: 700; color: var(--pur-alt); }
+.meet-line { display: flex; gap: 6px; align-items: flex-start; font-size: 13.5px; line-height: 1.35; }
+.meet-line svg { flex: none; width: 14px; height: 14px; margin-top: 2px; color: var(--tx2); }
+.meet-note-text { font-size: 13.5px; color: var(--tx2); font-style: italic; overflow-wrap: anywhere; }
+.meet-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.meet-actions .btn { flex: 0 1 auto; }
+.meet-actions .btn svg { width: 15px; height: 15px; }
+.meet-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.meet-slot { min-height: 44px; padding: 0 6px; border-radius: 12px; background: var(--elevated); border: 1px solid var(--border); color: var(--tx); font-size: 13.5px; font-weight: 600; }
+.meet-slot.is-pref { border-color: var(--pur-alt); }
+.meet-slot.is-on { background: var(--pur); border-color: transparent; color: #fff; }
+.meet-slot:disabled { opacity: .38; }
+.meet-note { min-height: 72px; }
+.meet-lock-cta { display: block; margin-top: 6px; padding: 0; background: none; border: 0; font: inherit; font-weight: 700; color: var(--pur-alt); text-decoration: underline; text-align: left; }

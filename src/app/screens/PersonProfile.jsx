@@ -19,6 +19,9 @@ import SharedContact from "../components/SharedContact";
 import { AvailabilityRows } from "../components/Availability";
 import { ProfileGlow, ProfileTagPill } from "../components/ProfileTag";
 import { profileTagView } from "../lib/profileTag";
+import { loadMeetings, meetings } from "../lib/meetings";
+import { isLive } from "../lib/meetingsPlan.js";
+import MeetingSheet from "../components/MeetingSheet";
 import { avatarFor } from "../lib/avatar.js";
 
 /* =========================================================
@@ -43,17 +46,23 @@ export default function PersonProfile() {
   const [loaded, setLoaded] = useState(null);
   const [failed, setFailed] = useState(null); // the error: 404 = not available to you; else we keep what we have
   const viewed = useRef("");
+  // Dec 10 2026: "Request a meeting", once the server has meetings and an event has them on. Before that, nothing changes here.
+  const mt = useStore(meetings);
+  const [asking, setAsking] = useState(false);
+  useEffect(() => { if (a.me && meetings.get().status === "idle") loadMeetings(); }, [a.me]);
   const pid = decodeURIComponent(id);
   const known = s.people.find((p) => p.id === pid);
   // What the screen you came from knew (name and photo at least), for while it loads and if it's private.
   const peek = navState?.peek?.name ? navState.peek : null;
+  // Opened from Meetings: the event the meeting (or the recommendation) is for.
+  const viaEvent = typeof navState?.eventKey === "string" ? navState.eventKey : "";
 
   useEffect(() => {
     let alive = true;
     // Always from the server (the People list's copy shows meanwhile): their photo, everything they share.
-    fetchPerson(pid).then((p) => { if (alive) setLoaded(p); }).catch((e) => { if (alive) setFailed(e || true); });
+    fetchPerson(pid, viaEvent).then((p) => { if (alive) setLoaded(p); }).catch((e) => { if (alive) setFailed(e || true); });
     return () => { alive = false; };
-  }, [pid]);
+  }, [pid, viaEvent]);
 
   const gone = failed?.status === 404 || failed?.status === 403;
   const p = useMemo(() => (gone ? null : loaded && known ? { ...known, ...loaded } : known || loaded), [loaded, known, gone]);
@@ -142,6 +151,8 @@ export default function PersonProfile() {
                   {mayMessage && <Button size="lg" block icon={BubbleFill} onClick={() => navigate(`/chat/${encodeURIComponent(p.id)}`)}>Message</Button>}
                 </div>
               )}
+              {/* Dec 10 2026: the sheet asks the server whether I may, and says its sentence (and the way to the passes) when I can't. */}
+              {isLive(mt) && <Button size="lg" block icon={CalendarClock} onClick={() => setAsking(true)}>{mt.data.requestButton || "Request a meeting"}</Button>}
               {/* Dec 10 2026: my own pass (view only / no pass) is said as that, with the way to the passes. */}
               <ContactLimitNote name={p.name} canMsg={mayMessage} canReq={mayRequest} own={ownLimitsOf(a)} where="profile" />
             </>
@@ -175,6 +186,7 @@ export default function PersonProfile() {
         )}
         {linkedin && <a className="li-link li-link--lg" href={linkedin} target="_blank" rel="noopener noreferrer"><LinkIcon aria-hidden="true" />LinkedIn profile</a>}
       </main>
+      {asking && <MeetingSheet mode="request" person={{ id: p.id, name: p.name }} eventKey={viaEvent} onClose={() => setAsking(false)} />}
     </div>
   );
 }

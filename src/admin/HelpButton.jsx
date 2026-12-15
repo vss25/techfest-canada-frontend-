@@ -4,6 +4,7 @@ import { Info } from "lucide-react";
 import { Drawer } from "./ui";
 import { helpFor } from "./help";
 import { useFieldHelp } from "./fieldHelp";
+import { useAdmin } from "./adminContext";
 
 /* The ⓘ next to every page title: how to use this page (help.js), in a side panel.
    Pages without a guide show nothing. */
@@ -45,6 +46,8 @@ export function HelpContent({ guide }) {
 export default function HelpButton({ to, title }) {
   const [open, setOpen] = useState(false);
   const guide = helpFor(to);
+  // Outside the staff shell (a sister site's editor, brand/BrandPanel.jsx) there is no Help page to link to.
+  const { me } = useAdmin();
   if (!guide) return null;
   return (
     <>
@@ -61,7 +64,7 @@ export default function HelpButton({ to, title }) {
         open={open}
         onClose={() => setOpen(false)}
         title={`How to use: ${title || "this page"}`}
-        footer={<Link to="/admin/help" onClick={() => setOpen(false)} className="text-sm font-semibold text-[#D6308C] hover:underline">All guides and Start here →</Link>}
+        footer={me ? <Link to="/admin/help" onClick={() => setOpen(false)} className="text-sm font-semibold text-[#D6308C] hover:underline">All guides and Start here →</Link> : undefined}
       >
         <HelpContent guide={guide} />
       </Drawer>

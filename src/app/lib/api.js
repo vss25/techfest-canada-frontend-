@@ -27,6 +27,8 @@ export function configureApi({ getToken, demo }) {
 }
 
 export const isDemoApi = () => !!demoHandler;
+/** The signed-in person's app token ("" when signed out), for the few public reads that are personal with one (lib/cms.js: the event feed's default event). */
+export const bearerToken = () => { try { return tokenGetter() || ""; } catch { return ""; } };
 
 /**
  * request("social/feed?limit=60") → parsed JSON. `cache: "no-store"` skips the browser's HTTP cache.

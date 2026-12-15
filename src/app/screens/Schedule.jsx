@@ -11,7 +11,9 @@ import { Chip, Segmented, Sheet, Spinner } from "../components/ui";
 import SessionRow from "../components/SessionRow";
 import { StayAgendaSection } from "../components/StaySignup";
 import Coachmark from "../components/Coachmark";
-import { EVENT, LINKS } from "../lib/config";
+import { LINKS } from "../lib/config";
+import { FALLBACK_EVENT, FALLBACK_EVENT_KEY, dayOptions, venueOf } from "../lib/eventFeed.js";
+import EventSwitcher from "../components/EventSwitcher";
 import SiteAnnouncement from "../components/SiteAnnouncement";
 import { announcement, announcementShown } from "../lib/announcement";
 import { guestAlert } from "../lib/passes";
@@ -26,7 +28,17 @@ import { detectOS } from "../../lib/pwaPlatform";
    what's on now (or next). Guests are asked to get a pass
    before saving, as on iOS. Under each day's sessions: "Stay
    updated for TTFC 2027", the 2027 waitlist form (Oct 24 2026).
+
+   Dec 10 2026 (the owner: "Ensure all information in the app is
+   based on the same source as its for the website."): the days,
+   their dates and the venue are the chosen event's, from the
+   server's event feed (lib/cms.js), not "Day 1 · Oct 26 / Day 2
+   · Oct 27" and the Westin in code; the event chip next to the
+   title switches event. The Westin's 3D room, floor plans and
+   "Getting here" stay with the 2026 Toronto event only.
 ========================================================= */
+
+const VENUE = "venue";
 
 const FILTERS = [
   { id: "all", label: "All", match: () => true },
@@ -41,7 +53,20 @@ export default function Schedule() {
   const a = useStore(auth);
   const s = useStore(social);
   const now = useNow(30000);
-  const [day, setDay] = useState(() => Number(sessionStore.get("ttfc.schedule.day")) || eventDay(now) || 1);
+  // The tab: one of the event's day numbers, or the venue. Kept for the tab session, per event.
+  const dayKey = `ttfc.schedule.day.${c.eventKey}`;
+  const firstDay = c.days?.[0]?.day || 1;
+  const startDay = () => { const v = sessionStore.get(dayKey); return v === VENUE ? VENUE : Number(v) || eventDay(now, c) || firstDay; };
+  const [picked, setDay] = useState(startDay);
+  // A day the event doesn't have (after switching event, or its days changed) falls back to its first.
+  const day = picked === VENUE || !c.days?.length || c.days.some((d) => d.day === picked) ? picked : firstDay;
+  const shownEvent = useRef(c.eventKey);
+  useEffect(() => {
+    if (shownEvent.current === c.eventKey) return;
+    shownEvent.current = c.eventKey;
+    setDay(startDay());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c.eventKey]);
   const [filter, setFilter] = useState("all");
   const [mine, setMine] = useState(false);
   const headRef = useRef(null);
@@ -57,7 +82,7 @@ export default function Schedule() {
     return () => clearInterval(t);
   }, []);
   useEffect(() => { if (signedIn) refreshRegistrations(); }, [signedIn]);
-  useEffect(() => { sessionStore.set("ttfc.schedule.day", String(day)); }, [day]);
+  useEffect(() => { sessionStore.set(dayKey, String(day)); }, [day, dayKey]);
 
   // Pinned hour headings sit right under the header.
   useLayoutEffect(() => {
@@ -70,7 +95,7 @@ export default function Schedule() {
 
   const saved = bookmarks(s);
   const f = FILTERS.find((x) => x.id === filter) || FILTERS[0];
-  const list = useMemo(() => sessionsForDay(day, c).filter(f.match).filter((x) => !mine || saved.includes(x.id)), [day, c, f, mine, saved]);
+  const list = useMemo(() => (day === VENUE ? [] : sessionsForDay(day, c).filter(f.match).filter((x) => !mine || saved.includes(x.id))), [day, c, f, mine, saved]);
   const hi = highlightedSession(day, now, c);
   const groups = useMemo(() => {
     const out = [];
@@ -84,7 +109,7 @@ export default function Schedule() {
 
   // Oct 26 / 27: open on what's on now (or next), only on appear or a day / filter change (iOS followNow).
   useEffect(() => {
-    if (!hi || eventDay(now) !== day) return;
+    if (!hi || eventDay(now, c) !== day) return;
     const key = `${day}-${filter}`;
     if (followed.current === key) return;
     followed.current = key;
@@ -95,7 +120,7 @@ export default function Schedule() {
       const y = el.getBoundingClientRect().top + window.scrollY - headH - room * 0.12;
       window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
     });
-  }, [hi, day, filter, now, headH]);
+  }, [hi, day, filter, now, headH, c]);
 
   const onToggle = async (x) => {
     if (!signedIn) { guestAlert("Get a pass to save sessions", "schedule"); return; }
@@ -109,17 +134,20 @@ export default function Schedule() {
       <div className="sched-head" ref={headRef}>
         <div className="column">
           {banner && <div className="pad sched-ann"><SiteAnnouncement where="schedule" /></div>}
-          <h1 className="page-title pad">{text(ct, "schedule.title", "Schedule")}</h1>
+          <div className="pad sched-title-row">
+            <h1 className="page-title">{text(ct, "schedule.title", "Schedule")}</h1>
+            <EventSwitcher />
+          </div>
           <div className="pad">
             <Segmented
               capsule
               label="Day"
               value={day}
               onChange={(v) => { setDay(v); window.scrollTo(0, 0); }}
-              options={[{ value: 1, label: "Day 1 · Oct 26" }, { value: 2, label: "Day 2 · Oct 27" }, { value: 3, label: "Venue" }]}
+              options={[...dayOptions(c.days), { value: VENUE, label: "Venue" }]}
             />
           </div>
-          {day !== 3 && (
+          {day !== VENUE && (
             <div className="chips" role="group" aria-label="Filter sessions">
               {FILTERS.map((x) => <Chip key={x.id} on={filter === x.id} onClick={() => setFilter(x.id)}>{x.label}</Chip>)}
               <Chip on={mine} onClick={() => setMine((v) => !v)}>My Sessions</Chip>
@@ -129,10 +157,10 @@ export default function Schedule() {
       </div>
 
       <main id="main" className="column" style={{ paddingTop: 12 }}>
-        {day === 3 ? <Venue /> : !c.loaded ? <Spinner label="Loading the agenda" /> : list.length === 0 ? (
+        {day === VENUE ? <Venue event={c.event} /> : !c.loaded ? <Spinner label="Loading the agenda" /> : list.length === 0 ? (
           <div className="sched-empty" style={{ minHeight: `calc(100dvh - ${headH}px - var(--tab-space) - 60px)` }}>
             <h2>Nothing here yet</h2>
-            <p>{mine ? "Save sessions from the full agenda and they'll appear here." : "No sessions match this filter."}</p>
+            <p>{mine ? "Save sessions from the full agenda and they'll appear here." : c.sessions.length ? "No sessions match this filter." : c.error ? "We couldn't load the agenda. Check your connection and try again." : `The agenda for ${c.event?.label || c.event?.name || "this event"} hasn't been published yet.`}</p>
           </div>
         ) : (
           groups.map((g) => (
@@ -148,9 +176,10 @@ export default function Schedule() {
           ))
         )}
         {/* The end of the agenda (Oct 24 2026): "Stay updated for TTFC 2027", the 2027 waitlist sign-up itself. */}
-        {day !== 3 && c.loaded && <StayAgendaSection />}
+        {day !== VENUE && c.loaded && <StayAgendaSection />}
       </main>
-      <Coachmark id="schedule" title="Two days, one timeline" message="Switch days, filter by type, tap a session to register." icon={Calendar} />
+      <Coachmark id="schedule" title={(c.days?.length || 1) > 1 ? `${c.days.length === 2 ? "Two" : c.days.length} days, one timeline` : "The day, on one timeline"}
+        message={(c.days?.length || 1) > 1 ? "Switch days, filter by type, tap a session to register." : "Filter by type, tap a session to register."} icon={Calendar} />
     </div>
   );
 }
@@ -161,9 +190,8 @@ const mapsURL = (q) => (isApple() ? `https://maps.apple.com/?q=${encodeURICompon
 
 /* The venue in Maps (the Westin card), as on iOS and Android: iPhone / iPad → Apple Maps; Android → the
    geo: link (any maps app), then Google Maps if nothing took it; computers → Google Maps in a new tab. */
-const VENUE_QUERY = "The Westin Harbour Castle, 1 Harbour Square, Toronto";
 const googleMaps = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-function venueMaps() {
+function venueMaps(VENUE_QUERY) {
   const os = detectOS();
   if (os === "ios") return { href: `https://maps.apple.com/?q=${encodeURIComponent(VENUE_QUERY)}` };
   if (os !== "android") return { href: googleMaps(VENUE_QUERY), target: "_blank" };
@@ -232,26 +260,44 @@ function ExploreVenue() {
   );
 }
 
-function Venue() {
-  const rows = [
+/** Dec 10 2026: the chosen event's venue, from the feed. The Westin's own extras (3D room, floor plans, getting
+    here, the venue guide) show for the 2026 Toronto event only; another event shows its venue and Maps, or
+    "to be announced" until staff add one on the event. */
+function Venue({ event }) {
+  const v = venueOf(event);
+  const westin = event?.eventKey === FALLBACK_EVENT_KEY;
+  // The 2026 event carries no address in the CMS: the Westin's own, as the app always showed.
+  const address = v.address && !/^coming soon$/i.test(v.address) ? v.address : westin ? FALLBACK_EVENT.venue.address : "";
+  const place = [v.name, address || v.city].filter(Boolean).join(", ");
+  if (!v.name && !address) {
+    return (
+      <div className="venue">
+        <div className="sched-empty" style={{ minHeight: "40dvh" }}>
+          <h2>Venue to be announced</h2>
+          <p>{`We'll share where ${event?.label || event?.name || "this event"} takes place here as soon as it's confirmed.`}</p>
+        </div>
+      </div>
+    );
+  }
+  const rows = !westin ? [] : [
     { icon: TramFront, title: "Union Station", detail: "12-minute walk south via Bay St", q: "Union Station Toronto" },
-    { icon: Car, title: "Westin valet & garage", detail: "Entrance on Harbour Square", q: EVENT.address },
+    { icon: Car, title: "Westin valet & garage", detail: "Entrance on Harbour Square", q: address },
     { icon: Plane, title: "Pearson YYZ", detail: "30 min via UP Express + 5 min walk", q: "Toronto Pearson Airport" },
     { icon: Ship, title: "Toronto Island Ferry", detail: "5 min walk to terminal", q: "Jack Layton Ferry Terminal Toronto" },
   ];
-  const maps = venueMaps();
+  const maps = venueMaps(place);
   return (
     <div className="venue">
       {/* The whole card opens Maps; the Westin's tower on the right, a scrim on the left for the words. */}
-      <a className="venue-head venue-head--photo pressable" href={maps.href} target={maps.target} rel="noopener noreferrer" onClick={maps.onClick}
-        aria-label={`Open ${EVENT.venue} in Maps`}>
-        <span className="venue-kicker"><CircleDot aria-hidden="true" />Toronto · Canada</span>
-        <h2>{EVENT.venue}</h2>
-        <span className="venue-addr">{EVENT.address}</span>
+      <a className={"venue-head pressable" + (westin ? " venue-head--photo" : "")} href={maps.href} target={maps.target} rel="noopener noreferrer" onClick={maps.onClick}
+        aria-label={`Open ${v.name || address} in Maps`}>
+        <span className="venue-kicker"><CircleDot aria-hidden="true" />{v.city ? `${v.city} · Canada` : "Canada"}</span>
+        <h2>{v.name || address}</h2>
+        {v.name && address && <span className="venue-addr">{address}</span>}
         <span className="venue-open"><Navigation aria-hidden="true" />Open in Maps</span>
       </a>
-      <ExploreVenue />
-      <section className="stack-sm" style={{ gap: 10 }}>
+      {westin && <ExploreVenue />}
+      {westin && <section className="stack-sm" style={{ gap: 10 }}>
         <h3 className="eyebrow">Getting here</h3>
         <div className="card venue-card">
           {rows.map((r) => {
@@ -265,11 +311,11 @@ function Venue() {
             );
           })}
         </div>
-      </section>
-      <a className="btn btn-primary btn-lg btn-block" href={mapsURL(EVENT.address)} target="_blank" rel="noopener noreferrer">
+      </section>}
+      <a className="btn btn-primary btn-lg btn-block" href={mapsURL(place)} target="_blank" rel="noopener noreferrer">
         {isApple() ? "Open in Apple Maps" : "Open in Google Maps"}<MapIcon aria-hidden="true" />
       </a>
-      <a className="btn btn-lg btn-block" href={LINKS.venue} target="_blank" rel="noopener noreferrer">Venue guide<ChevronRight aria-hidden="true" /></a>
+      {westin && <a className="btn btn-lg btn-block" href={LINKS.venue} target="_blank" rel="noopener noreferrer">Venue guide<ChevronRight aria-hidden="true" /></a>}
     </div>
   );
 }

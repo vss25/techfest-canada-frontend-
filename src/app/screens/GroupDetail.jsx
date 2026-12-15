@@ -155,7 +155,7 @@ export default function GroupDetail() {
               return (
                 <Link key={x.id} to={`/session/${encodeURIComponent(x.id)}`} className={"pinned-card pressable" + (live ? " pinned-card--live" : "")}>
                   <span className="row" style={{ gap: 6 }}>
-                    {live ? <><span className="unread-dot" style={{ width: 6, height: 6 }} /><b className="pinned-live">Live now</b></> : <span className="pinned-when">{x.day === 1 ? "Mon" : "Tue"} · {x.startTime}</span>}
+                    {live ? <><span className="unread-dot" style={{ width: 6, height: 6 }} /><b className="pinned-live">Live now</b></> : <span className="pinned-when">{String(x.dayLabel || `Day ${x.day}`).split(",")[0]} · {x.startTime}</span>}
                     <span className="spacer" />
                     {saved.includes(x.id) && <Bookmark aria-label="Saved" role="img" className="pinned-saved" />}
                   </span>

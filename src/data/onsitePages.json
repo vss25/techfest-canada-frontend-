@@ -1,6 +1,512 @@
 {
  "pages": [
   {
+   "slug": "home",
+   "title": "Landing page",
+   "sections": [
+    {
+     "id": "home-hero",
+     "status": "live",
+     "note": "Top of the landing page. The first button is the main one. The photo, dates and city come from the event.",
+     "heading": "Beyond exhibitions. *Into business.*",
+     "body": [
+      "ON:SITE is an event-led B2B business matchmaking platform. It brings qualified institutional buyers and solution providers together through a curated exhibition, hosted-buyer engagement, buyer-led conference programming and pre-scheduled business meetings."
+     ],
+     "links": [
+      {
+       "label": "Become a partner →",
+       "href": "/#partners"
+      },
+      {
+       "label": "Explore the format",
+       "href": "/#format"
+      }
+     ]
+    },
+    {
+     "id": "home-stats",
+     "status": "live",
+     "note": "The four numbers under the top photo.",
+     "stats": [
+      {
+       "value": "150+",
+       "label": "Buy-side decision-makers"
+      },
+      {
+       "value": "15 min",
+       "label": "Pre-scheduled business meetings"
+      },
+      {
+       "value": "72",
+       "label": "Partner and exhibitor positions"
+      },
+      {
+       "value": "2 days",
+       "label": "28–29 July 2027 · Bengaluru"
+      }
+     ]
+    },
+    {
+     "id": "home-format",
+     "status": "live",
+     "note": "Bullet points show as the tick list beside the text.",
+     "eyebrow": "The format",
+     "heading": "Quality of conversations, *not footfall alone.*",
+     "body": [
+      "Our measure of success is the quality of the conversations our partners have. The programme is built around buyer challenges, and our matchmaking desk introduces partners to relevant, qualified buyers."
+     ],
+     "items": [
+      "Curated exhibition, not an open floor",
+      "Hosted-buyer engagement with institutional buyers",
+      "Buyer-led conference programming",
+      "Pre-scheduled 15-minute business meetings"
+     ]
+    },
+    {
+     "id": "home-gain",
+     "status": "live",
+     "note": "The four numbered cards: what partners gain.",
+     "cards": [
+      {
+       "title": "Credibility",
+       "text": [
+        "You stand alongside a curated buyer ecosystem in a trusted environment, not an open exhibition floor."
+       ]
+      },
+      {
+       "title": "Qualified access",
+       "text": [
+        "Our matchmaking desk profiles buyer priorities and introduces you to relevant, qualified buyers for 15-minute pre-scheduled meetings."
+       ]
+      },
+      {
+       "title": "Problem-led positioning",
+       "text": [
+        "The programme is built around buyer challenges, so partners are associated with solving real procurement and technology problems."
+       ]
+      },
+      {
+       "title": "Continuity",
+       "text": [
+        "A named ON:SITE contact, a post-event review and early access to renew for the next edition."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "home-audiences",
+     "status": "live",
+     "note": "Three cards. In each card the second paragraph is the price line. The buttons go with the cards in order.",
+     "eyebrow": "Who is ON:SITE for",
+     "heading": "Three ways in. *One room.*",
+     "body": [
+      "Whether you are selling technology to Indian banks and financial institutions, buying it, or working in the ecosystem, ON:SITE has a structured place for you."
+     ],
+     "cards": [
+      {
+       "title": "Meet qualified institutional buyers",
+       "kicker": "Partners & exhibitors",
+       "text": [
+        "Solution providers who want curated introductions, branding and a presence in front of institutional buyers across two days.",
+        "Pricing on enquiry"
+       ]
+      },
+      {
+       "title": "Hosted, and worth your time",
+       "kicker": "Buyers",
+       "text": [
+        "Senior technology decision-makers at banks, NBFCs and financial institutions, hosted by ON:SITE and matched to relevant providers.",
+        "Hosted buyer programme"
+       ]
+      },
+      {
+       "title": "Conference, exhibition, networking",
+       "kicker": "Delegates",
+       "text": [
+        "Practitioners, founders, investors and operators who want the conference sessions, the exhibition and general networking.",
+        "From ₹5,999 + GST"
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "View opportunities →",
+       "href": "/#partners"
+      },
+      {
+       "label": "Apply as a buyer →",
+       "href": "/#hosted"
+      },
+      {
+       "label": "Get tickets →",
+       "href": "/#passes"
+      }
+     ]
+    },
+    {
+     "id": "home-partners",
+     "status": "live",
+     "note": "One card per tier: label = places, bullet points = what is included. Partner prices are never shown. The second paragraph is the line under the cards.",
+     "eyebrow": "Principal partnerships",
+     "heading": "Seven tiers. *41 partner positions.*",
+     "body": [
+      "Every partnership lists exactly what will be delivered: meetings, branding, passes, content, speaking, on-site presence and reporting. Pricing is shared on enquiry.",
+      "Every partner receives event photography or an impact report after the event. Top four tiers have *first right of renewal*."
+     ],
+     "cards": [
+      {
+       "title": "Institutional Presenting Partner",
+       "kicker": "1 position",
+       "items": [
+        "\"Presented by\" lockup across the event",
+        "Welcome address and keynote",
+        "Up to 30 prioritized matchmaking requests",
+        "20 delegate and 10 reception passes",
+        "Premium pre-built exhibition space (4×6)",
+        "Senior dedicated lead"
+       ]
+      },
+      {
+       "title": "Powered By Partner",
+       "kicker": "1 position",
+       "items": [
+        "\"Powered by\" credit across the event",
+        "Keynote",
+        "Up to 20 prioritized matchmaking requests",
+        "15 delegate and 8 reception passes",
+        "Premium pre-built exhibition space (3×6)",
+        "Senior dedicated lead"
+       ]
+      },
+      {
+       "title": "Prime Partner",
+       "kicker": "2 positions",
+       "items": [
+        "Stage and entrance partner boards",
+        "10-minute solo presentation",
+        "Up to 15 prioritized matchmaking requests",
+        "10 delegate and 6 reception passes",
+        "Premium pre-built exhibition space (3×4)",
+        "Named account manager"
+       ]
+      },
+      {
+       "title": "Alpha Partner",
+       "kicker": "4 positions",
+       "items": [
+        "Partner board and programme branding",
+        "Premium website partner page",
+        "Up to 10 prioritized matchmaking requests",
+        "8 delegate and 4 reception passes",
+        "Priority pre-built exhibition space (3×3)",
+        "Named account manager"
+       ]
+      },
+      {
+       "title": "Capital Partner",
+       "kicker": "8 positions",
+       "items": [
+        "Partner wall branding",
+        "Website listing with logo and profile",
+        "Up to 5 prioritized matchmaking requests",
+        "5 delegate and 2 reception passes",
+        "Booth"
+       ]
+      },
+      {
+       "title": "Strategic Partner",
+       "kicker": "10 positions",
+       "items": [
+        "Supporting partner board",
+        "Website listing with logo and profile",
+        "Up to 3 prioritized matchmaking requests",
+        "3 delegate passes",
+        "Pod"
+       ]
+      },
+      {
+       "title": "Ecosystem Partner",
+       "kicker": "15 positions",
+       "items": [
+        "Group partner panel",
+        "Website listing with logo",
+        "Up to 2 prioritized matchmaking requests",
+        "Delegate pass included",
+        "Table top"
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about partnership →",
+       "href": "/#enquire"
+      }
+     ]
+    },
+    {
+     "id": "home-properties",
+     "status": "live",
+     "note": "One card per property: title = partner name, label = the property.",
+     "eyebrow": "Exclusive branding and experience properties",
+     "heading": "Six properties. *One partner each.*",
+     "body": [
+      "Each property is held by one sponsor per edition. The exclusivity applies only to the named property."
+     ],
+     "cards": [
+      {
+       "title": "Identity Partner",
+       "kicker": "Lanyard and badge",
+       "text": [
+        "Every attendee, buyer, speaker and exhibitor wears your brand for the whole event."
+       ]
+      },
+      {
+       "title": "Gateway Partner",
+       "kicker": "Registration desk",
+       "text": [
+        "The first brand every attendee meets, and the one associated with a smooth arrival."
+       ]
+      },
+      {
+       "title": "Connect Partner",
+       "kicker": "Networking reception",
+       "text": [
+        "Association with the most relaxed and relationship-rich moment of the event."
+       ]
+      },
+      {
+       "title": "Buyers' Hub Partner",
+       "kicker": "Buyers' lounge",
+       "text": [
+        "Your brand linked to the place where hosted buyers rest and connect."
+       ]
+      },
+      {
+       "title": "Essentials Partner",
+       "kicker": "Delegate kit",
+       "text": [
+        "Your message lands in the hands of every delegate and stays with them after the event."
+       ]
+      },
+      {
+       "title": "Buyer Intelligence Partner",
+       "kicker": "Buyer's kit",
+       "text": [
+        "A premium first touch with every hosted buyer, linked with how they plan their meetings."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "home-exhibit",
+     "status": "live",
+     "note": "One card per exhibitor format: label = how many are available. The button shows as a text link.",
+     "eyebrow": "Friends of BFSI · Exhibitor opportunities",
+     "heading": "Exhibit across *both days.*",
+     "body": [
+      "Direct, daily presence in front of institutional buyers and a credible platform for first conversations. Exhibitors are eligible for matchmaking, subject to relevance and buyer interest."
+     ],
+     "cards": [
+      {
+       "title": "Table Top",
+       "kicker": "10 available",
+       "text": [
+        "Company name listing, 2 exhibitor staff passes, standard furniture and electrical."
+       ]
+      },
+      {
+       "title": "Pod",
+       "kicker": "10 available",
+       "text": [
+        "Profile and logo listing, 3 exhibitor staff passes, enhanced furniture and electrical."
+       ]
+      },
+      {
+       "title": "Booth",
+       "kicker": "5 available",
+       "text": [
+        "Enhanced profile and logo listing, 4 exhibitor staff passes, enhanced furniture and electrical."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Enquire about a property or exhibiting →",
+       "href": "/#enquire"
+      }
+     ]
+    },
+    {
+     "id": "home-hosted",
+     "status": "live",
+     "note": "Bullet points are the numbered steps. The one card is the box on the right: its second paragraph is the small privacy line. The button sits in that box.",
+     "eyebrow": "Hosted buyer programme",
+     "heading": "We identify the buyers. *We invest in getting them there.*",
+     "body": [
+      "Matchmaking is curated and depends on buyer qualification, relevance, mutual interest and availability. That starts with who is in the room."
+     ],
+     "items": [
+      "Senior technology decision-makers at banks, NBFCs and financial institutions are individually invited.",
+      "Each buyer is qualified and onboarded before the event.",
+      "Our matchmaking desk profiles each buyer's priorities.",
+      "Buyers are introduced to relevant providers for 15-minute pre-scheduled meetings.",
+      "Hosted buyers have their own lounge to rest and connect between meetings."
+     ],
+     "cards": [
+      {
+       "title": "Attend as a hosted buyer.",
+       "kicker": "For institutional buyers",
+       "text": [
+        "If you lead technology, digital, risk or operations decisions at a bank, NBFC or financial institution, apply to join the Hosted Buyer Programme. We'll review your application and come back to you.",
+        "Your contact details are never shared with sponsors without your consent."
+       ]
+      }
+     ],
+     "links": [
+      {
+       "label": "Apply as a buyer →",
+       "href": "/#enquire"
+      }
+     ]
+    },
+    {
+     "id": "home-tickets",
+     "status": "live",
+     "note": "Two cards, in order: Two-Day pass, then Single-Day pass. Label = the line under the price. The prices themselves (₹7,999 and ₹5,999) are set in the site code because the payment uses them. The second paragraph is the small print.",
+     "eyebrow": "Delegate tickets",
+     "heading": "Two days of *conference and exhibition.*",
+     "body": [
+      "Delegate tickets cover the conference sessions, the exhibition and general networking. The Hosted Buyer Programme and its meeting schedule are separate.",
+      "Prices exclude GST · Networking reception not included unless stated on the ticket · Admission is subject to registration and venue capacity"
+     ],
+     "cards": [
+      {
+       "title": "Two-Day Delegate Pass",
+       "kicker": "+ GST · 28 and 29 July",
+       "items": [
+        "Conference sessions on both days",
+        "Exhibition and general networking on both days",
+        "One delegate kit"
+       ]
+      },
+      {
+       "title": "Single-Day Delegate Pass",
+       "kicker": "+ GST · 28 or 29 July",
+       "items": [
+        "Conference sessions on your chosen day",
+        "Exhibition and general networking on that day",
+        "One delegate kit"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "home-principles",
+     "status": "live",
+     "note": "One card per principle: label = the short line under the title.",
+     "eyebrow": "Partnership principles",
+     "heading": "We say what we deliver. *And what we don't.*",
+     "body": [
+      "We report what happened. We do not report or promise business conversions."
+     ],
+     "cards": [
+      {
+       "title": "No category exclusivity",
+       "kicker": "Competitors may take part.",
+       "text": [
+        "No industry or category exclusivity is offered. Competing organizations may take part across sponsorship tiers and exhibition spaces. Only the six named branding properties are exclusive, one sponsor each."
+       ]
+      },
+      {
+       "title": "Curated matchmaking",
+       "kicker": "Relevance over volume.",
+       "text": [
+        "Matchmaking depends on buyer qualification, relevance, mutual interest and availability. Business conversions are not guaranteed."
+       ]
+      },
+      {
+       "title": "Editorial control",
+       "kicker": "A buyer-led programme.",
+       "text": [
+        "ON:SITE approves all speaking topics, speakers, artwork and activations, and keeps editorial control of the conference programme. Sponsors and exhibitors do not receive panel seats."
+       ]
+      },
+      {
+       "title": "Buyer privacy",
+       "kicker": "Consent first.",
+       "text": [
+        "Buyer and attendee information is handled under applicable privacy requirements and with consent. Partners do not get unrestricted access to buyer or attendee data."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "home-delivery",
+     "status": "live",
+     "note": "One card per step: label = when. A step whose label starts with a month (Jul 28–29) is highlighted as the event.",
+     "eyebrow": "How we deliver your partnership",
+     "heading": "From signing *to debrief.*",
+     "body": [
+      "One named point of contact, a reply within two working days, and written approval of all branding before production. Dates are indicative and confirmed in your agreement."
+     ],
+     "cards": [
+      {
+       "title": "Kickoff",
+       "kicker": "On signing",
+       "text": [
+        "Agreement issued, your ON:SITE contact introduced and a kickoff call booked."
+       ]
+      },
+      {
+       "title": "Your details",
+       "kicker": "Within 10 days",
+       "text": [
+        "Logo, company profile and key contact details due."
+       ]
+      },
+      {
+       "title": "Artwork and speakers",
+       "kicker": "~60 days before",
+       "text": [
+        "Artwork, social copy and speaker details due. Proofs returned within 2 working days."
+       ]
+      },
+      {
+       "title": "Matchmaking brief",
+       "kicker": "~30 days before",
+       "text": [
+        "Brief completed and your meeting requests logged. Schedule shared once meetings are confirmed."
+       ]
+      },
+      {
+       "title": "ON:SITE · Live",
+       "kicker": "Jul 28–29",
+       "text": [
+        "Bengaluru. On-site contact, branding checks and speaking run-sheet."
+       ]
+      },
+      {
+       "title": "Impact summary",
+       "kicker": "Within 30 days after",
+       "text": [
+        "Partner impact summary and, for eligible tiers, a debrief."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "home-enquire",
+     "status": "live",
+     "note": "The words beside the enquiry form. The email addresses and the form itself are set in the site code.",
+     "eyebrow": "ON:SITE BFSI · Bengaluru 2027",
+     "heading": "Tell us what you're *looking for.*",
+     "body": [
+      "Partnerships, branding properties, exhibition space, the Hosted Buyer Programme or delegate tickets. We reply within two working days."
+     ]
+    }
+   ]
+  },
+  {
    "slug": "format",
    "title": "The Format",
    "sections": [

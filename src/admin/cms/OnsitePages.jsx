@@ -52,7 +52,7 @@ export default function OnsitePages() {
   const [builtIn, setBuiltIn] = useState(null);   // the previous site's content, loaded on demand (it is large)
   const [docs, setDocs] = useState(undefined);    // saved pages by address
   const [loadError, setLoadError] = useState(null);
-  const [slug, setSlug] = useState("format");
+  const [slug, setSlug] = useState("home");
   const [base, setBase] = useState(plain(null));
   const [form, setForm] = useState(plain(null));
   const [open, setOpen] = useState(null);         // the section being edited
@@ -69,6 +69,10 @@ export default function OnsitePages() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
+  // The landing page ("home") has a fixed layout: the site finds each section by its id, so its sections can be
+  // edited and switched off, not added, removed or reordered.
+  const isHome = slug === "home";
+  const address = isHome ? `${SITE}/` : `${SITE}/${slug}`;
   const doc = docs?.[slug] || null;
   const source = useMemo(() => doc || (builtIn || []).find((p) => p.slug === slug) || null, [doc, builtIn, slug]);
   useEffect(() => { const p = plain(source); setForm(p); setBase(p); setOpen(null); }, [source]);
@@ -113,7 +117,7 @@ export default function OnsitePages() {
         description="The pages of meetonsite.com (ON:SITE × The Tech Festival). Each section is either shown on the site or held. Nothing reaches visitors until you publish; sending to staging here only marks it ready for review."
         status={doc && <ChangeBadge doc={doc} />}
         actions={(
-          <PublishFlow dirty={dirty} hasDraft={!!(doc && doc.hasDraft)} staged={!!(doc && doc.staged)} busy={saving ? "save" : ""} disabled={readOnly} stagingHref={`${SITE}/${slug}`}
+          <PublishFlow dirty={dirty} hasDraft={!!(doc && doc.hasDraft)} staged={!!(doc && doc.staged)} busy={saving ? "save" : ""} disabled={readOnly} stagingHref={address}
             onSave={() => save().then((ok) => { if (ok) toast.success("Saved. It isn't on the website yet."); })}
             onStage={() => setConfirm("stage")} onPublish={() => setConfirm("publish")} />
         )}
@@ -130,11 +134,11 @@ export default function OnsitePages() {
                 </Select>
               )}
             </Field>
-            <Field label="Page title" hint={`Address: ${SITE}/${slug}`}>{(id) => <Input id={id} value={form.title} maxLength={160} disabled={readOnly} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />}</Field>
+            <Field label="Page title" hint={`Address: ${address}`}>{(id) => <Input id={id} value={form.title} maxLength={160} disabled={readOnly} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />}</Field>
           </div>
           <p className="mt-3 text-sm text-ttfc-muted">
-            {shown} of {form.sections.length} sections are shown on the site. {!doc && "This is the content from the previous meetonsite.com; the site already shows the sections marked Shown. "}
-            A page with no shown sections has no address on the site.
+            {shown} of {form.sections.length} sections are shown on the site. {!doc && (isHome ? "These are the words on the landing page today. " : "This is the content from the previous meetonsite.com; the site already shows the sections marked Shown. ")}
+            {isHome ? "The landing page's layout is fixed: change the words, cards and buttons, or switch a section off to hide it. Put *asterisks* around words to highlight them. Each section's note says what goes where." : "A page with no shown sections has no address on the site."}
           </p>
         </Card>
 
@@ -142,12 +146,14 @@ export default function OnsitePages() {
           <Card key={s.id || i}>
             <div className="flex items-center gap-2">
               <button type="button" className="min-w-0 flex-1 truncate text-left text-base font-semibold" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
-                {s.heading || s.eyebrow || s.body.split("\n")[0] || "Untitled section"}
+                {(s.heading || s.eyebrow || s.body.split("\n")[0] || s.id.replace(/^home-/, "") || "Untitled section").replace(/\*/g, "")}
               </button>
               <Badge tone={s.live ? "good" : "warn"}>{s.live ? "Shown" : "Held"}</Badge>
-              <Button size="sm" variant="ghost" icon={ArrowUp} disabled={readOnly || i === 0} onClick={() => moveSec(i, -1)} aria-label="Move up" />
-              <Button size="sm" variant="ghost" icon={ArrowDown} disabled={readOnly || i === form.sections.length - 1} onClick={() => moveSec(i, 1)} aria-label="Move down" />
-              <Button size="sm" variant="ghost" icon={Trash2} disabled={readOnly} onClick={() => { if (window.confirm("Remove this section from the page?")) { setForm((f) => ({ ...f, sections: f.sections.filter((_, j) => j !== i) })); setOpen(null); } }} aria-label="Remove this section" />
+              {!isHome && <>
+                <Button size="sm" variant="ghost" icon={ArrowUp} disabled={readOnly || i === 0} onClick={() => moveSec(i, -1)} aria-label="Move up" />
+                <Button size="sm" variant="ghost" icon={ArrowDown} disabled={readOnly || i === form.sections.length - 1} onClick={() => moveSec(i, 1)} aria-label="Move down" />
+                <Button size="sm" variant="ghost" icon={Trash2} disabled={readOnly} onClick={() => { if (window.confirm("Remove this section from the page?")) { setForm((f) => ({ ...f, sections: f.sections.filter((_, j) => j !== i) })); setOpen(null); } }} aria-label="Remove this section" />
+              </>}
             </div>
             {s.note && <p className="mt-2 text-sm text-ttfc-muted">{s.note}</p>}
             {open === i && (
@@ -205,7 +211,7 @@ export default function OnsitePages() {
             )}
           </Card>
         ))}
-        <Button icon={Plus} disabled={readOnly || form.sections.length >= 80} onClick={() => { setForm((f) => ({ ...f, sections: [...f.sections, formOf({ id: newId(slug, f.sections), status: "hold" })] })); setOpen(form.sections.length); }}>Add a section</Button>
+        {!isHome && <Button icon={Plus} disabled={readOnly || form.sections.length >= 80} onClick={() => { setForm((f) => ({ ...f, sections: [...f.sections, formOf({ id: newId(slug, f.sections), status: "hold" })] })); setOpen(form.sections.length); }}>Add a section</Button>}
       </div>
 
       <ConfirmDialog

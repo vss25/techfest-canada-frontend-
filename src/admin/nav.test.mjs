@@ -160,7 +160,7 @@ test("the workspace of a page: the longest match, Home when nothing matches", ()
 
 // Nov 26 2026: one screen per event. Its pages are tabs, not menu entries; they still open and are still searchable.
 test("an event's pages are tabs of one menu entry, Events", () => {
-  assert.deepEqual(EVENT_TABS.map((t) => t.label), ["Page", "Agenda", "Speakers", "Partners", "Tickets", "Settings"]);
+  assert.deepEqual(EVENT_TABS.map((t) => t.label), ["Page", "Agenda", "Speakers", "Partners", "Tickets", "Meetings", "Settings"]);
   for (const to of ["content/agenda", "content/speakers", "content/partners", "content/sponsors", "content/tickets", "events", "content/events"]) {
     assert.equal(menuHomeOf(navItemFor(`/admin/${to}`).item), "content/events", to);
   }

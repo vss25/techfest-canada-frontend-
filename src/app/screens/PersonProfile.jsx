@@ -9,6 +9,7 @@ import { fileURL } from "../lib/config";
 import { publicBadge, recoSignals } from "../lib/people";
 import { availabilitySummary } from "../lib/availability";
 import { safetyItems } from "../lib/safety";
+import { ownLimitsOf } from "../lib/passes";
 import { confirmDialog, givenName, safeHref, showAlert } from "../lib/ui";
 import { Avatar, Button, Empty, Spinner, TopBar } from "../components/ui";
 import { MoreMenu } from "../components/Safety";
@@ -141,7 +142,8 @@ export default function PersonProfile() {
                   {mayMessage && <Button size="lg" block icon={BubbleFill} onClick={() => navigate(`/chat/${encodeURIComponent(p.id)}`)}>Message</Button>}
                 </div>
               )}
-              <ContactLimitNote name={p.name} canMsg={mayMessage} canReq={mayRequest} />
+              {/* Dec 10 2026: my own pass (view only / no pass) is said as that, with the way to the passes. */}
+              <ContactLimitNote name={p.name} canMsg={mayMessage} canReq={mayRequest} own={ownLimitsOf(a)} where="profile" />
             </>
           )
         )}

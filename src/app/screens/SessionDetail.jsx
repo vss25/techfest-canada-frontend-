@@ -86,7 +86,7 @@ export default function SessionDetail() {
   };
 
   const share = async () => {
-    const textLine = `${session.title} — ${dayLabel(session)} at ${timeRange(session)}${room ? `, ${room}` : ""}. ${EVENT.name}.`;
+    const textLine = `${session.title} — ${dayLabel(session)} at ${timeRange(session)}${room ? `, ${room}` : ""}. ${c.event?.name || EVENT.name}.`;
     const url = `https://www.thetechfestival.com/app/session/${encodeURIComponent(session.id)}`;
     try {
       if (navigator.share) await navigator.share({ title: session.title, text: textLine, url });

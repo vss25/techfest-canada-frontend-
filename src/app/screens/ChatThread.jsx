@@ -2,14 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { ArrowUp, CircleEllipsis, Flag, Hand, IdCard } from "lucide-react";
 import { useStore } from "../lib/store";
-import { auth } from "../lib/auth";
+import { auth, loadAccount } from "../lib/auth";
+import { ownLimitsOf, passLimitAlert } from "../lib/passes";
+import { contactCause, ownPassCopy, refusedByPass } from "../lib/passLimits.js";
 import { canMessage, connectionWith, fetchPerson, markChatRead, refreshMessages, sendMessage, social } from "../lib/social";
 import { manageSharing } from "../lib/myCard";
 import { blockFlow, reportFlow } from "../lib/safety";
 import { fileURL } from "../lib/config";
 import { givenName, showAlert, usePolling } from "../lib/ui";
 import { Avatar, IconButton, Spinner, TopBar } from "../components/ui";
-import { KindBadge } from "../components/People";
+import { KindBadge, PassLimitNote } from "../components/People";
 import { MoreMenu } from "../components/Safety";
 import { ChatBubble } from "../components/ChatBubble";
 import { receiptOf } from "../lib/receipts";
@@ -57,6 +59,9 @@ export default function ChatThread() {
   const given = givenName(name);
   const blocked = s.blocked.includes(id);
   const locked = peer && !blocked && !canMessage(peer, s);
+  // Dec 10 2026 (the owner: "fix it"): locked by MY pass (view only, or no pass) is said as that, not as them.
+  const own = ownLimitsOf(a);
+  const mine = locked ? ownPassCopy(own, contactCause({ own, canMsg: false, canReq: true })) : null;
   const sub = [peer?.organization, conn?.status === "accepted" ? (conn.conn.kind === "inPerson" ? "Met in person" : "Online") : "Not connected yet"].filter(Boolean).join(" · ");
 
   const send = async (e) => {
@@ -67,7 +72,14 @@ export default function ChatThread() {
     setDraft("");
     const ok = await sendMessage(peer, body);
     setSending(false);
-    if (!ok) { setDraft(body); showAlert("Couldn't send", social.get().lastError || "Check your connection and try again."); }
+    if (ok) return;
+    setDraft(body);
+    const { lastError, lastErrorStatus } = social.get();
+    // The server refused (403: a view-only pass, or someone at another event): its own words, with the way
+    // to the passes when it's my pass; then my rights again, so the composer shows what the server now says.
+    if (lastErrorStatus === 403) loadAccount();
+    if (refusedByPass(lastErrorStatus, ownLimitsOf()) && lastError && passLimitAlert("chat", { message: lastError })) return;
+    showAlert("Couldn't send", lastError || "Check your connection and try again.");
   };
 
   const header = (
@@ -103,6 +115,8 @@ export default function ChatThread() {
       </main>
       {blocked ? (
         <p className="composer-note">You blocked {given}.</p>
+      ) : mine ? (
+        <PassLimitNote copy={mine} where="chat" className="composer-note composer-note--pass" />
       ) : locked ? (
         <p className="composer-note">{given} isn't taking messages in the app.</p>
       ) : (

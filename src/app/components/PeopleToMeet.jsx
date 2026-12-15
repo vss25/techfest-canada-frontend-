@@ -1,8 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
-import { CalendarClock, ChevronRight, Sparkles, UserRoundPlus } from "lucide-react";
+import { CalendarClock, ChevronRight, Sparkles, Ticket, UserRoundPlus } from "lucide-react";
 import { useStore } from "../lib/store";
 import { canMessage, canRequest, social } from "../lib/social";
 import { connectWithSharing } from "../lib/myCard";
+import { auth } from "../lib/auth";
+import { ownLimitsOf, passLimitAlert } from "../lib/passes";
+import { contactCause, ownPassCopy } from "../lib/passLimits.js";
 import { fileURL } from "../lib/config";
 import { givenName } from "../lib/ui";
 import { meetMessage, nextFreeSlot } from "../lib/feedPlan";
@@ -27,6 +30,7 @@ import { Avatar } from "./ui";
 function PersonTile({ rec, now }) {
   const navigate = useNavigate();
   const s = useStore(social);
+  const a = useStore(auth);
   const p = rec.person;
   const given = givenName(p.name);
   const slot = nextFreeSlot(p, now);
@@ -54,6 +58,17 @@ function PersonTile({ rec, now }) {
         <BubbleFill />Message
       </button>
     );
+  } else {
+    // Dec 10 2026: nothing to offer because of MY pass (view only, or no pass) → say so, with the way to the passes.
+    const cause = contactCause({ own: ownLimitsOf(a), canMsg: mayMessage, canReq: mayRequest });
+    const mine = ownPassCopy(ownLimitsOf(a), cause);
+    if (mine) {
+      action = (
+        <button type="button" className="btn btn-sm ptm-btn pressable" onClick={() => passLimitAlert("people_to_meet", { cause })} aria-label={`${mine.text} ${mine.cta}`}>
+          <Ticket aria-hidden="true" />{mine.cta}
+        </button>
+      );
+    }
   }
   return (
     <li className="ptm-tile">

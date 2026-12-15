@@ -7,7 +7,7 @@ import { BROCHURE_COVER, BROCHURE_FILENAME, downloadUrl, siteFileUrl } from "../
 
 const INDUSTRIES = [
   "Artificial Intelligence","Quantum Computing","Cybersecurity & Digital Trust",
-  "Healthcare & Life Sciences","Energy & Utilities","Defence & National Security",
+  "Public Healthcare","Energy & Utilities","Defence & National Security",
   "Financial Services & Insurance","Supply Chain & Manufacturing",
   "Sustainability & CleanTech","Robotics & Automation","Telecom & 5G",
   "Government & Public Sector","Academia & Research","Venture Capital & Investing",

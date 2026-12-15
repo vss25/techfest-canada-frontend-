@@ -28,10 +28,10 @@ export const PILLARS = [
 
 export const SECTORS = [
   { value: "fintech", label: "Financial Services" },
-  { value: "healthcare", label: "Healthcare & Life Sci" },
+  { value: "healthcare", label: "Public Healthcare" },
   { value: "energy", label: "Energy & Infrastructure" },
-  { value: "manufacturing", label: "Manufacturing & Supply" },
-  { value: "public", label: "Public Sector & Defence" },
+  { value: "manufacturing", label: "Advanced Manufacturing & Supply Chain" },
+  { value: "public", label: "Defence & National Security" },
   { value: "startups", label: "Startups & Capital" },
 ];
 

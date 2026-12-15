@@ -6,7 +6,7 @@ import { InteractiveGlobe } from "../../components/ui/interactive-globe";
    turning ring. Shown beside "Next up" on the new home page (Nov 25 2026, the owner: "add the 5*5 matrix animation
    that is currently there on production"). Loaded on demand (NewLook.jsx), the static grid shows meanwhile. */
 const PILLARS = ["Artificial Intelligence", "Quantum Computing", "Cybersecurity & Digital Trust", "Robotics & Automation", "Sustainability & CleanTech"];
-const SECTORS = ["Healthcare & Lifesciences", "Banking, Financial Services & Insurance", "Supply Chain, Manufacturing & Infrastructure", "Defence & Public Safety", "Energy & Utilities"];
+const SECTORS = ["Banking, Financial Services & Insurance", "Energy & Utilities", "Defence & National Security", "Advanced Manufacturing & Supply Chain", "Public Healthcare"];
 
 export default function PillarGlobe() {
   return (

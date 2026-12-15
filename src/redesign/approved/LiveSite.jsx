@@ -958,8 +958,13 @@ export default function ApprovedRoute({ fallback = null }) {
     } : undefined,
     // Rows with partners only; the admin panel's Energy & Utilities row goes before Ecosystem.
     PTG: partnerRows ? (base) => {
-      const list = base.filter(([k]) => k !== "ecosystem");
-      if (partnerRows.energy) list.push(["energy", "Energy & Utilities", "Sector"]);
+      // Dec 14 2026 (the owner: "update the text everywhere" and "Reorder: BFSI first > Energy > Defence > Advanced
+      // Manuf > Public Healthcare"): the sector rows carry the new names, in that order.
+      const SECTOR_ROWS = [["bfsi", "Banking, Financial Services & Insurance"], ["energy", "Energy & Utilities"], ["defence", "Defence & National Security"],
+        ["supply", "Advanced Manufacturing & Supply Chain"], ["health", "Public Healthcare"]];
+      const sectorKeys = SECTOR_ROWS.map(([k]) => k);
+      const list = base.filter(([k]) => k !== "ecosystem" && !sectorKeys.includes(k));
+      SECTOR_ROWS.forEach(([k, title]) => { if (k !== "energy" || partnerRows.energy) list.push([k, title, "Sector"]); });
       list.push(base.find(([k]) => k === "ecosystem"));
       return list.filter((g) => g && (partnerRows[g[0]] || []).length);
     } : undefined,

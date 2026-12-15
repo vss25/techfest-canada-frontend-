@@ -4,7 +4,6 @@ import { useApi } from "./hooks";
 import { useToast } from "./toastContext";
 import { AdminEventContext, EVENT_KEY, eventTag, eventWhen, pickStart, splitEvents, useAdminEvent } from "./eventContext";
 import { stagingUrl } from "./cms/workflowState";
-import { ONSITE_STAGING } from "./cms/onsiteSite";
 
 /* =========================================================
    The event switcher (approved admin design, board 17): in the top
@@ -101,11 +100,6 @@ function EventMenu({ onPick, className = "" }) {
         </span>
         <span className="ml-auto shrink-0 rounded-full bg-[#FCE8F3] px-2 py-0.5 text-[11px] font-semibold text-[#A8206B]">Sister site</span>
       </Link>
-      <a href={`${ONSITE_STAGING}/`} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => { setOpen(false); onPick?.(); }}
-        className="flex w-full flex-col gap-px rounded-lg bg-white px-2.5 py-[9px] text-left hover:bg-[#F6F5FA]">
-        <b className="text-sm text-[#151035]">Open the ON:SITE staging site ↗</b>
-        <span className="text-xs text-[#6B6688]">The new site before it goes live · Vercel sign-in</span>
-      </a>
       <div className="mt-1.5 flex items-center gap-2 border-t border-[#E3E0EE] px-1 pb-0.5 pt-1.5">
         {past.length > 0 && !currentIsPast && (
           <button type="button" onClick={() => setShowPast((v) => !v)} className="h-[30px] rounded-[7px] px-2 text-[13px] font-semibold text-[#151035] hover:bg-[#F6F5FA]">

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CalendarClock, ChevronRight, Sparkles, Ticket, UserRoundPlus } from "lucide-react";
 import { useStore } from "../lib/store";
@@ -9,6 +10,9 @@ import { contactCause, ownPassCopy } from "../lib/passLimits.js";
 import { fileURL } from "../lib/config";
 import { givenName } from "../lib/ui";
 import { meetMessage, nextFreeSlot } from "../lib/feedPlan";
+import { loadMeetings, meetings } from "../lib/meetings";
+import { isLive } from "../lib/meetingsPlan.js";
+import MeetingSheet from "./MeetingSheet";
 import { BubbleFill } from "./Glyphs";
 import { Avatar } from "./ui";
 
@@ -25,9 +29,12 @@ import { Avatar } from "./ui";
    read and send; with no free time shared, Connect or Message as
    their profile allows. "See all" → Network › Recommended.
    Signed-in people only.
+   Dec 10 2026: once the server has meetings and an event has them switched on, the button
+   is "Request a meeting" for everyone in the row (real times, a real confirmation); the
+   server decides who may ask and says why not. Before that, "Book time" works as above.
 ========================================================= */
 
-function PersonTile({ rec, now }) {
+function PersonTile({ rec, now, live, requestLabel, onRequest }) {
   const navigate = useNavigate();
   const s = useStore(social);
   const a = useStore(auth);
@@ -39,7 +46,13 @@ function PersonTile({ rec, now }) {
   const work = [p.jobTitle, p.organization].filter(Boolean).join(" · ");
   const open = `/people/${encodeURIComponent(p.id)}`;
   let action = null;
-  if (slot && mayMessage) {
+  if (live && p.onApp !== false) {
+    action = (
+      <button type="button" className="btn btn-primary btn-sm ptm-btn pressable" onClick={() => onRequest(p)} aria-label={`${requestLabel} with ${p.name}`}>
+        <CalendarClock aria-hidden="true" />{requestLabel}
+      </button>
+    );
+  } else if (slot && mayMessage) {
     action = (
       <button type="button" className="btn btn-primary btn-sm ptm-btn pressable" onClick={() => navigate(`/chat/${encodeURIComponent(p.id)}`, { state: { draft: meetMessage(given, slot) } })}
         aria-label={`Book time with ${p.name}: ${slot.text}. Opens a chat with a message ready to send`}>
@@ -86,7 +99,12 @@ function PersonTile({ rec, now }) {
 }
 
 export default function PeopleToMeet({ recs, now, id }) {
+  const mt = useStore(meetings);
+  const [asking, setAsking] = useState(null);
+  useEffect(() => { if (recs?.length && meetings.get().status === "idle") loadMeetings(); }, [recs?.length]);
   if (!recs?.length) return null;
+  const live = isLive(mt);
+  const requestLabel = mt.data?.requestButton || "Request a meeting";
   const titleId = `ptm-h-${id}`;
   return (
     <section className="ptm" aria-labelledby={titleId}>
@@ -96,8 +114,9 @@ export default function PeopleToMeet({ recs, now, id }) {
         <Link to="/network/recommended" className="orgs-see-all pressable">See all<ChevronRight aria-hidden="true" /></Link>
       </div>
       <ul className="ptm-list" aria-label="People recommended for you">
-        {recs.map((r) => <PersonTile key={r.person.id} rec={r} now={now} />)}
+        {recs.map((r) => <PersonTile key={r.person.id} rec={r} now={now} live={live} requestLabel={requestLabel} onRequest={setAsking} />)}
       </ul>
+      {asking && <MeetingSheet mode="request" person={{ id: asking.id, name: asking.name }} onClose={() => setAsking(null)} />}
     </section>
   );
 }

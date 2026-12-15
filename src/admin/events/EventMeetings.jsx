@@ -49,8 +49,13 @@ function SettingsTab({ eventKey, eventName, onSaved }) {
   const { data, error, loading, reload } = useApi(`/admin/meetings/settings?eventKey=${q(eventKey)}`);
   if (loading) return <LoadingState />;
   if (error) return notDeployed(error) ? <NotLive /> : <ErrorState error={error} onRetry={reload} />;
-  return <SettingsForm key={`${eventKey}:${JSON.stringify(data.settings)}`} data={data} eventName={eventName}
-    onSave={async (body) => { await api.put("/admin/meetings/settings", { eventKey, ...body }); toast.success("Saved."); reload(); onSaved?.(); }} />;
+  return (
+    <div className="grid gap-5">
+      <SettingsForm key={`${eventKey}:${JSON.stringify(data.settings)}`} data={data} eventName={eventName}
+        onSave={async (body) => { await api.put("/admin/meetings/settings", { eventKey, ...body }); toast.success("Saved."); reload(); onSaved?.(); }} />
+      <SharedNumbers />
+    </div>
+  );
 }
 
 function SettingsForm({ data, eventName, onSave }) {
@@ -143,7 +148,6 @@ function SettingsForm({ data, eventName, onSave }) {
         </div>
       </Card>
       <div><Button variant="primary" type="submit" loading={busy}>Save meeting settings</Button></div>
-      <SharedNumbers />
     </form>
   );
 }

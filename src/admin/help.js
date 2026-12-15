@@ -217,6 +217,11 @@ export const HELP = {
     steps: ["Press Add a press release or article, or change one already there.", "Fill in the title, date, kind, source and link; add places that ran it if you like.", "Use the arrows to reorder and the bin to remove.", "Press Save, then Send to staging, check the Newsroom there, then Publish."],
     tips: ["Until the first publish the website shows its built-in list, which is what the page starts from.", "Links must be full https:// addresses."],
   },
+  "content/onsite": {
+    what: "The pages of meetonsite.com, the ON:SITE × The Tech Festival website. Each page is a list of sections that are either shown on the site or held.",
+    steps: ["Pick a page. Landing page is the home page of meetonsite.com.", "Open a section, change its words, and switch Show on the site on or off.", "On inner pages, use the arrows to reorder, the bin to remove, or Add a section. The landing page's sections are fixed.", "Press Save, then Send to staging, then Publish."],
+    tips: ["Old terms the December 2026 guide does not cover (deposit, refunds, cancellation, old forms) arrive held, with the reason. Confirm them before switching them on.", "Held sections are never shown to visitors.", "On the landing page, put *asterisks* around words to highlight them. Ticket prices are set in the site code, not here.", "Nothing here appears on thetechfestival.com."],
+  },
   "content/videos": {
     what: "TTFC's YouTube and Vimeo videos on the website. Only the link is saved, so they cost nothing to host.",
     steps: ["Upload the video to TTFC's YouTube channel or Vimeo.", "Press Add a video and paste its link: the title and picture fill in.", "Pick where it shows: home page, Media page, event pages, speakers.", "Save, then send it to staging and publish from Website changes."],

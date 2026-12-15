@@ -43,6 +43,7 @@ const DiscussionDetail = lazy(() => import("./screens/DiscussionDetail"));
 const Profile = lazy(() => import("./screens/Profile"));
 const EditProfile = lazy(() => import("./screens/EditProfile"));
 const Availability = lazy(() => import("./screens/Availability"));
+const Meetings = lazy(() => import("./screens/Meetings"));
 const NotificationSettings = lazy(() => import("./screens/NotificationSettings"));
 const Help = lazy(() => import("./screens/Help"));
 const StaffSos = lazy(() => import("./screens/StaffSos"));
@@ -170,6 +171,7 @@ function Shell() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/profile/edit" element={<EditProfile />} />
           <Route path="/profile/availability" element={<Availability />} />
+          <Route path="/meetings" element={<Meetings />} />
           <Route path="/profile/notifications" element={<NotificationSettings />} />
           <Route path="/help" element={<Help />} />
           <Route path="/staff/sos" element={<StaffSos />} />

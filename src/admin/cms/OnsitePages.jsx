@@ -46,7 +46,8 @@ const bodyOf = (s) => ({
 const plain = (p) => ({ title: p?.title || "", sections: (p?.sections || []).map(formOf) });
 const newId = (slug, sections) => { let n = sections.length + 1; while (sections.some((s) => s.id === `${slug}-${n}`)) n += 1; return `${slug}-${n}`; };
 
-export default function OnsitePages() {
+/* `editor`: opened by an ON:SITE editor (brand/BrandPanel.jsx), who can't see TTFC's waiting changes. */
+export default function OnsitePages({ editor = false }) {
   const toast = useToast();
   const { configured } = useCmsStatus();
   const readOnly = configured === false;
@@ -124,7 +125,9 @@ export default function OnsitePages() {
             onStage={() => setConfirm("stage")} onPublish={() => setConfirm("publish")} />
         )}
       />
-      <CmsBanners configured={configured} />
+      {editor
+        ? readOnly && <p role="status" className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">Editing is switched off for now. You can still read everything below.</p>
+        : <CmsBanners configured={configured} />}
 
       <div className="max-w-3xl space-y-5">
         <Card>

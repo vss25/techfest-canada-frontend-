@@ -91,6 +91,9 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
     priceAfter: type?.priceAfterCents != null ? String(type.priceAfterCents / 100) : "",
     appAccess: type?.appAccess === "view" ? "view" : "full",
     appReach: reachOf(type),
+    // Dec 10 2026: meetings by ticket type. "" = the default number of requests (10 unless changed in Meetings).
+    meetingRequests: type?.meetingRequests != null ? String(type.meetingRequests) : "",
+    prematchedMeetings: type?.prematchedMeetings ? String(type.prematchedMeetings) : "0",
     inclusions: type?.inclusions?.length ? [...type.inclusions] : [""],
     exclusions: type?.exclusions?.length ? [...type.exclusions] : [""],
     salesStart: toInputDate(type?.salesStart), salesEnd: toInputDate(type?.salesEnd),
@@ -115,12 +118,18 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
     const after = f.priceAfter === "" ? null : Number(f.priceAfter);
     if (after !== null && (!Number.isFinite(after) || after <= price)) { toast.error("The price after the early bird must be more than the price"); return; }
     if (pass && f.covers.filter((k) => k !== pass.mainKey).length < 1) { toast.error("Tick at least one city"); return; }
+    const requests = f.meetingRequests === "" ? null : Number(f.meetingRequests);
+    if (requests !== null && (!Number.isInteger(requests) || requests < 0 || requests > 500)) { toast.error("Meeting requests must be a whole number from 0 to 500, or empty for the default"); return; }
+    const prematched = f.prematchedMeetings === "" ? 0 : Number(f.prematchedMeetings);
+    if (!Number.isInteger(prematched) || prematched < 0 || prematched > 50) { toast.error("Pre-matched meetings must be a whole number from 0 to 50"); return; }
     const body = {
       name: f.name.trim(), description: f.description.trim(), priceCents: Math.round(price * 100),
       capacity: f.capacity === "" ? null : Number(f.capacity),
       priceAfterCents: after === null ? null : Math.round(after * 100),
       appAccess: f.appAccess === "view" ? "view" : "full",
       appReach: f.appReach === "all" ? "all" : "event",
+      // A view only pass never sends requests (the server forces 0 too).
+      meetingRequests: f.appAccess === "view" ? 0 : requests, prematchedMeetings: prematched,
       inclusions: finishList(f.inclusions), exclusions: finishList(f.exclusions),
       salesStart: f.salesStart || null, salesEnd: f.salesEnd || null, active: !!f.active,
       ...(pass ? { covers: [...new Set([...f.covers, pass.mainKey])] } : {}),
@@ -179,6 +188,21 @@ function TicketForm({ type, eventKey, canEdit, onClose, onSaved, pass = null }) 
               </Select>
             )}
           </Field>
+          {/* Dec 10 2026 (the owner): "match making and meeting setup is the number one USP for us ... Ensure all those who
+              are paying for it and asking for it have the access depending on the ticket type." A server from before
+              this ignores both and answers no value (shown as the default and 0). */}
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Meeting requests they can send"
+              hint={f.appAccess === "view"
+                ? "A view only pass can't send meeting requests. It can still receive and answer them."
+                : "Per event. Empty: the default (10). 0: can't send, can still receive. Declined and expired requests come back."}>
+              {(id) => <Input id={id} type="number" inputMode="numeric" min="0" max="500" step="1" placeholder="Default"
+                value={f.appAccess === "view" ? "0" : f.meetingRequests} onChange={set("meetingRequests")} disabled={off || f.appAccess === "view"} />}
+            </Field>
+            <Field label="Pre-matched meetings included" hint="Meetings the team arranges for them in Events › Meetings. 0: none. An Apex pass would be 2.">
+              {(id) => <Input id={id} type="number" inputMode="numeric" min="0" max="50" step="1" value={f.prematchedMeetings} onChange={set("prematchedMeetings")} disabled={off} />}
+            </Field>
+          </div>
           <Switch label="On sale" description="Off hides it from the website without deleting it." checked={!!f.active} onChange={(v) => update((x) => ({ ...x, active: v }))} disabled={off} />
         </FormSection>
         <FormSection title="What's included" hint="One point per line; each shows as a ✓ bullet on the website. Enter adds the next point, and pasting a list adds one point per line.">

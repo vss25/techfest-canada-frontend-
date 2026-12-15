@@ -14,8 +14,21 @@ import { maskName, maskText } from "./people/volunteerMask.js";
      enforces it (403 volunteer_forbidden everywhere else, and a safe
      projection of each person); this file only keeps the panel from
      showing or asking for anything else.
+   - A sister site's editor (role "brand", brand "onsite", Dec 15
+     2026: "I want to limit access of the ON:SITE person to TTFC
+     admin. They shouldn't be able to see anything."): that site's
+     pages and nothing else, in its own bare panel
+     (brand/BrandPanel.jsx): no menu, search, events or alerts. The
+     server enforces it (403 brand_forbidden on every staff route).
    Anyone else (an app account) gets "This account isn't staff".
 ========================================================= */
+
+export const BRAND = "brand";
+/** The sister sites an editor can belong to, and where their one screen is. */
+export const BRAND_LABELS = { onsite: "ON:SITE" };
+export const BRAND_HOME = "/admin/content/onsite";
+/** "ON:SITE" for an ON:SITE editor; "" for anyone else or a site this panel doesn't know. */
+export const brandLabel = (me) => (String(me?.role || "") === BRAND ? BRAND_LABELS[String(me?.brand || "")] || "" : "");
 
 export const VOLUNTEER = "volunteer";
 /** The server's `code` on a 403 for a volunteer account outside People. */
@@ -23,11 +36,12 @@ export const VOLUNTEER_FORBIDDEN = "volunteer_forbidden";
 export const VOLUNTEER_FORBIDDEN_TEXT = "Volunteer accounts can only look up people.";
 export const NOT_FOR_VOLUNTEERS = "Not available for volunteer accounts";
 
-/** The account kind from GET /auth/me: "staff" (role admin), "volunteer", or "none". */
+/** The account kind from GET /auth/me: "staff" (role admin), "volunteer", "brand" (a sister site's editor), or "none". */
 export function accountKind(me) {
   const role = String(me?.role || "");
   if (role === "admin") return "staff";
   if (role === VOLUNTEER) return VOLUNTEER;
+  if (brandLabel(me)) return BRAND; // role "brand" with a site this panel has a screen for
   return "none";
 }
 

@@ -9,7 +9,10 @@ import { ago, initials } from "../format";
 const TYPES = [
   { value: "admin", label: "Staff" },
   { value: "volunteer", label: "Volunteer" },
+  { value: "brand", label: "ON:SITE editor" },
 ];
+/* A sister site's editor (Dec 15 2026): not staff. In this panel they get the ON:SITE pages and nothing else. */
+const BRAND_HINT = "For someone from ON:SITE. They sign in here with this password and see one screen: the ON:SITE website's pages, which they can edit and publish. Nothing of TTFC's: no people, tickets, money, content or settings. TTFC staff can still edit the ON:SITE pages.";
 const VOLUNTEER_HINT = "Volunteers can use the app's staff sign-in and the TTFC Check-in desk app (Event day › Check-in has its link) for door check-in. They can't open this admin panel.";
 
 const LEVELS = [
@@ -27,6 +30,7 @@ function AddStaff({ onAdded }) {
   const blank = { email: "", name: "", password: "", role: "admin", staffRole: "staff" };
   const [f, setF] = useState(blank);
   const volunteer = f.role === "volunteer";
+  const editor = f.role === "brand";
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -41,10 +45,13 @@ function AddStaff({ onAdded }) {
     setBusy(true);
     try {
       const body = { email: f.email.trim().toLowerCase(), name: f.name.trim(), role: f.role };
-      if (!volunteer) body.staffRole = f.staffRole;
+      if (editor) body.brand = "onsite";
+      else if (!volunteer) body.staffRole = f.staffRole;
       if (f.password) body.password = f.password;
       const r = await api.post("/console/staff", body);
-      if (volunteer) {
+      if (editor) {
+        toast.success(r.created ? `${r.email} can now sign in and edit the ON:SITE pages (nothing else)` : `${r.email} is now an ON:SITE editor (ON:SITE pages only)`);
+      } else if (volunteer) {
         toast.success(r.created ? `${r.email} can now look people up here and use the app's staff sign-in as a volunteer` : `${r.email} is now a volunteer`);
       } else {
         // Someone who was already staff keeps their level (the server's answer says which); only their password changes.
@@ -62,14 +69,14 @@ function AddStaff({ onAdded }) {
   return (
     <Card as="form" onSubmit={submit} className="space-y-4" noValidate>
       <div>
-        <h2 className="flex items-center gap-2 text-base font-semibold"><UserPlus className="h-4 w-4 text-ttfc-pink" aria-hidden="true" /> Add staff or a volunteer</h2>
+        <h2 className="flex items-center gap-2 text-base font-semibold"><UserPlus className="h-4 w-4 text-ttfc-pink" aria-hidden="true" /> Add staff, a volunteer or an ON:SITE editor</h2>
         <p className="mt-1 text-xs leading-relaxed text-ttfc-muted">
           New people need a password (8+ characters) — share it with them privately. If the email already has an account, they're promoted and the password is optional. To reset a staff member's password, add them again with a new one: their access level stays as it is (change it in the list below).
         </p>
       </div>
       <fieldset>
         <legend className="mb-1.5 text-[13px] font-semibold text-ttfc-text/90">Type</legend>
-        <div role="radiogroup" className="grid grid-cols-2 gap-2">
+        <div role="radiogroup" className="grid grid-cols-3 gap-2">
           {TYPES.map((t) => (
             <button key={t.value} type="button" role="radio" aria-checked={f.role === t.value} onClick={() => setF((x) => ({ ...x, role: t.value }))}
               className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${f.role === t.value ? "border-ttfc-pink bg-ttfc-pink/15 text-ttfc-contrast" : "border-ttfc-line text-ttfc-muted hover:text-ttfc-text"} ${focusRing}`}>
@@ -78,6 +85,7 @@ function AddStaff({ onAdded }) {
           ))}
         </div>
         {volunteer && <p className="mt-1.5 text-xs text-ttfc-dim">{volunteerHint()}</p>}
+        {editor && <p className="mt-1.5 text-xs text-ttfc-dim">{BRAND_HINT}</p>}
       </fieldset>
       <Field label="Email" required error={errors.email}>
         {(id) => <Input id={id} type="email" autoComplete="off" value={f.email} onChange={set("email")} placeholder="name@company.com" />}
@@ -86,7 +94,7 @@ function AddStaff({ onAdded }) {
       <Field label="Password" error={errors.password} hint="Required for brand-new accounts.">
         {(id) => <PasswordInput id={id} value={f.password} onChange={set("password")} />}
       </Field>
-      {!volunteer && <fieldset>
+      {!volunteer && !editor && <fieldset>
         <legend className="mb-1.5 text-[13px] font-semibold text-ttfc-text/90">Access level</legend>
         <div role="radiogroup" className="grid grid-cols-2 gap-2">
           {LEVELS.map((l) => (
@@ -99,7 +107,7 @@ function AddStaff({ onAdded }) {
         <p className="mt-1.5 text-xs text-ttfc-dim">{LEVELS.find((l) => l.value === f.staffRole)?.help}</p>
       </fieldset>}
       {errors.form && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{errors.form}</p>}
-      <Button variant="primary" type="submit" icon={UserPlus} loading={busy} className="w-full">{volunteer ? "Add volunteer" : "Give staff access"}</Button>
+      <Button variant="primary" type="submit" icon={UserPlus} loading={busy} className="w-full">{editor ? "Add ON:SITE editor" : volunteer ? "Add volunteer" : "Give staff access"}</Button>
     </Card>
   );
 }
@@ -159,7 +167,7 @@ export default function StaffAccounts() {
 
   return (
     <>
-      <PageHeader eyebrow="More › Settings" title="Staff accounts" description="People who can sign in to this panel. Management sees everything; staff can't see sales, revenue, promo codes or staff settings. Volunteers can sign in here to look people up (People only, read only: no contact details, money or codes) and use the app's staff sign-in for door check-in." />
+      <PageHeader eyebrow="More › Settings" title="Staff accounts" description="People who can sign in to this panel. Management sees everything; staff can't see sales, revenue, promo codes or staff settings. Volunteers can sign in here to look people up (People only, read only: no contact details, money or codes) and use the app's staff sign-in for door check-in. An ON:SITE editor sees the ON:SITE website's pages and nothing else." />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0">
           {loading ? <LoadingState /> : error && !data ? <ErrorState error={error} onRetry={reload} /> : !data?.length ? (
@@ -180,7 +188,12 @@ export default function StaffAccounts() {
                       </div>
                     </td>
                     <td>
-                      {s.role === "volunteer" ? (
+                      {s.role === "brand" ? (
+                        <div className="flex flex-col items-start gap-1.5">
+                          <Badge tone="pink">{s.brandLabel || "Site"} editor</Badge>
+                          <span className="text-xs text-ttfc-dim">{s.brandLabel || "Their site"}'s pages only</span>
+                        </div>
+                      ) : s.role === "volunteer" ? (
                         <div className="flex flex-col items-start gap-1.5">
                           <Badge tone="purple">Volunteer</Badge>
                           <span className="text-xs text-ttfc-dim">People look-up + app check-in</span>
@@ -222,15 +235,17 @@ export default function StaffAccounts() {
       <ConfirmDialog
         open={!!removing}
         onClose={() => setRemoving(null)}
-        title={`Remove ${removing?.name || "this person"}'s ${removing?.role === "volunteer" ? "volunteer" : "staff"} access?`}
-        body={removing?.role === "volunteer"
+        title={`Remove ${removing?.name || "this person"}'s ${removing?.role === "brand" ? "editor" : removing?.role === "volunteer" ? "volunteer" : "staff"} access?`}
+        body={removing?.role === "brand"
+          ? "Their account stays, but they can no longer sign in here or edit the ON:SITE pages. You can add them back any time."
+          : removing?.role === "volunteer"
           ? "Their account stays, but they can no longer look people up in this panel, use the app's staff sign-in or check people in. You can add them back any time."
           : "Their account stays, but they can no longer sign in to the staff panel. You can add them back any time."}
         confirmLabel="Remove access"
         onConfirm={async () => {
           await api.del(`/console/staff/${removing.id}`);
           setData((xs) => (xs || []).filter((x) => x.id !== removing.id));
-          toast.success(`${removing.name} is no longer ${removing.role === "volunteer" ? "a volunteer" : "staff"}`);
+          toast.success(`${removing.name} is no longer ${removing.role === "brand" ? "an editor" : removing.role === "volunteer" ? "a volunteer" : "staff"}`);
         }}
       />
     </>

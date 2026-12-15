@@ -94,6 +94,7 @@ import RsvpReminders from "../admin/marketing/RsvpReminders";
 import PeopleDirectory from "../admin/people/PeopleDirectory";
 import PersonProfile from "../admin/people/PersonProfile";
 import { NotForVolunteers, VolunteerDirectory, VolunteerProfile } from "../admin/people/VolunteerPeople";
+import BrandPanel from "../admin/brand/BrandPanel";
 
 // Existing admin features — wrapped and restyled, logic unchanged.
 import CheckIn from "../components/CheckIn";
@@ -253,6 +254,16 @@ function AdminPanel() {
           <Button className="mt-6" variant="primary" icon={LogOut} onClick={handleSignOut}>Sign in with another account</Button>
         </div>
       </FullScreen>
+    );
+  }
+
+  // A sister site's editor (role "brand"): that site's pages only, in a bare panel. None of the staff shell
+  // (menu, search, events, alerts) is mounted, so nothing else is shown or asked of the server.
+  if (kind === "brand") {
+    return (
+      <Toaster>
+        <BrandPanel me={me} onSignOut={handleSignOut} />
+      </Toaster>
     );
   }
 

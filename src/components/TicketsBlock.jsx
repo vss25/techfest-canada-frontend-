@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import AnnouncedSoon from "./AnnouncedSoon";
 import { lifecycleOf } from "../lib/events";
 import { fetchTicketTypes, money, multiCheckout, quoteTickets } from "../lib/ticketsApi";
+import { cartDone, cartIdForCheckout, saveCart } from "../lib/cartSaver";
 
 /* =========================================================
    Contextual tickets (Phase 4 + §9 + §10): this block only
@@ -79,6 +80,26 @@ export default function TicketsBlock({ ev }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosen.map((c) => `${c.type.id}:${c.quantity}`).join(","), promoCode, ev?.eventKey]);
 
+  // The abandoned-cart save (Dec 16 2026, lib/cartSaver.js): the form's answers so far, after a pause in typing
+  // and at once when a field loses focus (the form's onBlur). Prices are never sent.
+  const saveNow = (now) => saveCart(() => {
+    if (placed || !ev?.eventKey || !types?.length) return null;
+    const people = [];
+    for (const c of chosen) {
+      for (let i = 0; i < c.quantity; i++) {
+        const a = attendees[`${c.type.id}:${i}`] || {};
+        people.push({ first: a.firstName, last: a.lastName, email: a.email, company: a.company, title: a.title });
+      }
+    }
+    const started = people.some((p) => p.first || p.last || p.email) || booker.name || booker.email;
+    return {
+      eventKey: ev.eventKey, types: chosen.map((c) => c.type), q: chosen.map((c) => c.quantity),
+      draft: { forMe: false, buyer: { first: booker.name, last: "", email: booker.email }, people },
+      coupon: promoCode, step: started ? 2 : 1,
+    };
+  }, now === true);
+  useEffect(() => { saveNow(); }, [qty, promoCode, booker, attendees]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!ev) return null;
 
   if (lifecycle === "past") {
@@ -139,7 +160,9 @@ export default function TicketsBlock({ ev }) {
     }
     setPlacing(true);
     try {
+      const cartId = cartIdForCheckout();
       const res = await multiCheckout({
+        cartId,
         eventKey: ev.eventKey,
         booker: { name: booker.name, email: booker.email },
         items: chosen.map((c) => ({ ticketTypeId: c.type.id, quantity: c.quantity })),
@@ -147,6 +170,7 @@ export default function TicketsBlock({ ev }) {
         promoCode: promoCode.trim() || undefined,
       });
       if (res?.url) { window.location.assign(res.url); return; }
+      cartDone();
       setPlaced(res || { orderId: true });
     } catch (err) {
       setOrderError(err.message || "Something went wrong placing this order.");
@@ -156,7 +180,7 @@ export default function TicketsBlock({ ev }) {
   };
 
   return (
-    <form onSubmit={submit} style={{ display: "grid", gap: 22 }}>
+    <form onSubmit={submit} onBlur={() => saveNow(true)} style={{ display: "grid", gap: 22 }}>
       <div style={{ display: "grid", gap: 14 }}>
         {types.map((t) => (
           <div key={t.id} style={{ border: "1px solid rgba(127,90,240,0.22)", borderRadius: 18, padding: "18px 20px", background: "rgba(127,90,240,0.05)" }}>

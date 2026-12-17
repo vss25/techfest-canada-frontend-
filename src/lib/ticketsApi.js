@@ -71,11 +71,13 @@ export async function quoteTickets({ eventKey, ticketTypeId, quantity, promoCode
 }
 
 /** One booker, N named attendees. Resolves { url } (Stripe) or { orderId } ($0 order). */
-export async function multiCheckout({ eventKey, booker, items, attendees, promoCode }) {
+export async function multiCheckout({ eventKey, booker, items, attendees, promoCode, cartId }) {
   const res = await fetch(`${base()}/orders/multi-checkout`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ eventKey, booker, items, attendees, ...(promoCode ? { promoCode } : {}) }),
+    // cartId (Dec 16 2026, lib/cartSaver.js): the saved cart this order comes from, so paying takes it off the
+    // team's abandoned-carts list.
+    body: JSON.stringify({ eventKey, booker, items, attendees, ...(promoCode ? { promoCode } : {}), ...(cartId ? { cartId } : {}) }),
   });
   return json(res);
 }

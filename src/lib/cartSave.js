@@ -73,31 +73,52 @@ export function cartBody({ eventKey, types = [], q = [], draft = null, coupon = 
  * The saver. deps:
  *   send(body, { beacon }) → Promise<{ done? } | void>   posts one save (beacon: the page is going away)
  *   getId() / resetId()                                   the cart id kept by the browser
- *   delay, setTimer, clearTimer                           for tests
+ *   delay, setTimer, clearTimer, clock                    for tests
  * update(body)        save after a pause (the same answers are never sent twice)
  * update(body, true)  save now (a field lost focus)
  * flush({ beacon })   send what is waiting (the page is hidden / the buyer pressed Pay)
+ *
+ * One save at a time (Dec 17 2026): a buyer moving quickly from field to field used to start a save per field, the
+ * saves overlapped, and when an older one reached the server last the cart kept only the first field. Now a save
+ * waits for the one before it to finish, and only the newest answers wait (each save carries every answer, so the
+ * ones in between aren't needed). The save when the page goes away can't wait, so every save also carries `seq`,
+ * a number that only goes up: the server ignores a save older than the one it has.
  */
-export function makeCartSaver({ send, getId, resetId, delay = SAVE_DELAY_MS, setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function makeCartSaver({ send, getId, resetId, delay = SAVE_DELAY_MS, setTimer = setTimeout, clearTimer = clearTimeout, clock = Date.now }) {
   let pending = null;   // the body waiting to go
-  let sentSig = "";     // what the server already has
+  let sentSig = "";     // what the server already has (or is being sent)
   let timer = null;
+  let flying = null;    // the save on its way, if any
+  let lastSeq = 0;
+  let run = 0;          // changes on reset(), so a save from before it settles quietly
+
+  const nextSeq = () => { lastSeq = Math.max(Math.floor(Number(clock()) || 0), lastSeq + 1); return lastSeq; };
 
   const go = (opts = {}) => {
     if (timer) { clearTimer(timer); timer = null; }
     if (!pending) return null;
+    // Wait for the save on its way; what is pending goes the moment it settles. A closing page can't wait.
+    if (flying && !opts.beacon) return flying;
     const body = pending;
     pending = null;
     const sig = JSON.stringify(body);
     if (sig === sentSig) return null;
     sentSig = sig;
     let out;
-    try { out = send({ cartId: getId(), ...body }, { beacon: !!opts.beacon }); } catch { return null; }
-    return Promise.resolve(out).then((r) => {
+    try { out = send({ cartId: getId(), ...body, seq: nextSeq() }, { beacon: !!opts.beacon }); } catch { sentSig = ""; return null; }
+    const mine = run;
+    const p = Promise.resolve(out).then((r) => {
       // This cart already bought: the next save starts a new one.
-      if (r && r.done) { resetId(); sentSig = ""; }
+      if (mine === run && r && r.done) { resetId(); sentSig = ""; }
       return r;
-    }).catch(() => { if (sentSig === sig) sentSig = ""; return null; });
+    }).catch(() => { if (mine === run && sentSig === sig) sentSig = ""; return null; })
+      .then((r) => {
+        if (flying === p) flying = null;
+        if (mine === run && pending && !timer && !flying) go();
+        return r;
+      });
+    if (!opts.beacon) flying = p;
+    return p;
   };
 
   return {
@@ -111,6 +132,6 @@ export function makeCartSaver({ send, getId, resetId, delay = SAVE_DELAY_MS, set
     },
     flush(opts) { return go(opts); },
     /** After a finished order: the next cart is a new one. */
-    reset() { if (timer) { clearTimer(timer); timer = null; } pending = null; sentSig = ""; resetId(); },
+    reset() { if (timer) { clearTimer(timer); timer = null; } pending = null; sentSig = ""; flying = null; run += 1; resetId(); },
   };
 }

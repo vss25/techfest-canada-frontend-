@@ -46,7 +46,8 @@ test("buying for others: the buyer's own details are the booker", () => {
   assert.equal(b.attendees[0].email, "ann@x.ca");
 });
 
-function rig({ answer = () => ({ ok: true }) } = {}) {
+const settle = () => new Promise((r) => setTimeout(r, 0));
+function rig({ answer = () => ({ ok: true }), clock = Date.now } = {}) {
   const sent = [];
   const timers = [];
   let id = 1;
@@ -57,6 +58,7 @@ function rig({ answer = () => ({ ok: true }) } = {}) {
     delay: 1500,
     setTimer: (fn, ms) => { const t = { fn, ms, on: true }; timers.push(t); return t; },
     clearTimer: (t) => { t.on = false; },
+    clock,
   });
   const tick = () => { for (const t of timers.splice(0)) if (t.on) t.fn(); };
   return { saver, sent, timers, tick };
@@ -86,6 +88,7 @@ test("the same answers are never sent twice; a field losing focus saves at once"
   saver.update(body("ann@x.ca"));
   tick();
   assert.equal(sent.length, 1);
+  await settle();
   saver.update(body("ann@x.com"), true);
   assert.equal(sent.length, 2);
   saver.update(null, true);
@@ -131,4 +134,68 @@ test("after a finished order the cart starts again", () => {
   saver.update(body("ann@x.ca"), true);
   assert.equal(sent.length, 2);
   assert.equal(sent[1].body.cartId, "cart-2");
+});
+
+test("moving quickly from field to field: one save at a time, then the newest answers, never an older one after", async () => {
+  // Each save takes a while (the server answers when we let it).
+  const waiting = [];
+  const { saver, sent } = rig({ answer: () => new Promise((ok) => waiting.push(ok)) });
+  const typed = (first, last, email) => ({ eventKey: "ev", items: [], attendees: [], booker: { name: [first, last].filter(Boolean).join(" "), email, company: "" }, step: "details" });
+  saver.update(typed("Staging", "", ""), true);                      // left the first-name field
+  saver.update(typed("Staging", "Tester", ""), true);                // left the last-name field
+  saver.update(typed("Staging", "Tester", "s.tester@x.ca"), true);   // left the email field
+  assert.equal(sent.length, 1, "only the first save is on its way");
+  assert.equal(sent[0].body.booker.name, "Staging");
+  waiting.shift()({ ok: true });
+  await settle();
+  assert.equal(sent.length, 2, "the newest answers go next; the one in between is skipped");
+  assert.equal(sent[1].body.booker.email, "s.tester@x.ca");
+  assert.equal(sent[1].body.booker.name, "Staging Tester");
+  waiting.shift()({ ok: true });
+  await settle();
+  assert.equal(sent.length, 2);
+  // Nothing new typed: nothing more to send.
+  saver.update(typed("Staging", "Tester", "s.tester@x.ca"), true);
+  assert.equal(sent.length, 2);
+});
+
+test("every save carries a number that only goes up, even if the clock stands still or goes back", async () => {
+  let now = 5000;
+  const { saver, sent } = rig({ clock: () => now });
+  saver.update(body("a@x.ca"), true);
+  await settle();
+  saver.update(body("b@x.ca"), true);
+  await settle();
+  now = 100;
+  saver.update(body("c@x.ca"), true);
+  await settle();
+  now = 9000;
+  saver.update(body("d@x.ca"), true);
+  assert.deepEqual(sent.map((x) => x.body.seq), [5000, 5001, 5002, 9000]);
+});
+
+test("the page going away doesn't wait for a save on its way, and its number is the newest", async () => {
+  const waiting = [];
+  const { saver, sent } = rig({ answer: () => new Promise((ok) => waiting.push(ok)) });
+  saver.update(body("ann@x"), true);
+  saver.update(body("ann@x.ca"));
+  saver.flush({ beacon: true });
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1].opts.beacon, true);
+  assert.equal(sent[1].body.booker.email, "ann@x.ca");
+  assert.ok(sent[1].body.seq > sent[0].body.seq);
+  waiting.forEach((ok) => ok({ ok: true }));
+  await settle();
+  assert.equal(sent.length, 2);
+});
+
+test("a save that fails doesn't hold up the answers typed while it was on its way", async () => {
+  const waiting = [];
+  const { saver, sent } = rig({ answer: () => new Promise((ok, no) => waiting.push({ ok, no })) });
+  saver.update(body("a@x.ca"), true);
+  saver.update(body("ann@x.ca"), true);
+  waiting.shift().no(new Error("offline"));
+  await settle();
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1].body.booker.email, "ann@x.ca");
 });

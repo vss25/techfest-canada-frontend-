@@ -22,6 +22,7 @@ import { applyNewLook } from "./newLookVals";
 import AttendeeForm from "./AttendeeForm";
 import CouponBox from "./CouponBox";
 import { orderFrom } from "./attendeeOrder";
+import { cartDone, cartIdForCheckout, saveCart } from "../../lib/cartSaver";
 import useNewLookEffects from "./useNewLookEffects";
 import useFrench from "../../i18n/useFrench";
 import useExhibitSection from "../../lib/useExhibitSection";
@@ -153,7 +154,9 @@ class LiveSite extends ApprovedSite {
       else if (n.nodeValue === "Also spoke at Toronto 2026") n.parentElement.style.display = "none";
     }
   }
-  componentDidUpdate(prev) {
+  componentDidUpdate(prev, prevState) {
+    // The cart is saved as tickets are picked and the step changes (Dec 16 2026, lib/cartSaver.js).
+    if (prevState && (prevState.q !== this.state.q || prevState.step !== this.state.step)) this.saveCart();
     this.fixSpeakerDrawer();
     hideFloorPlan(this.rootEl);
     fixReportCard(this.rootEl);
@@ -203,6 +206,18 @@ class LiveSite extends ApprovedSite {
 
   form(name, f, extra) { return sendForm(name, f, extra); }
 
+  /* The abandoned-cart save (Dec 16 2026, the owner: "I want the abandoned cart session saved especially when
+     someone adds their email or contact details"): the panel's answers so far, after a pause in typing, at once
+     when a field loses focus (now), and when the page is hidden (lib/cartSaver.js). Never in the buyer's way. */
+  saveCart(now) {
+    saveCart(() => {
+      const s = this.state;
+      const types = this.props.data?.types;
+      if (!types || !this.props.eventKey || this.props.ticketsSoon || s.done) return null;
+      return { eventKey: this.props.eventKey, types, q: s.q || [], draft: this.attDraft, coupon: this.coupon || "", step: s.step === 2 ? 2 : 1 };
+    }, now === true);
+  }
+
   checkout() {
     const types = this.props.data?.types;
     const evKey = this.props.eventKey;
@@ -213,9 +228,11 @@ class LiveSite extends ApprovedSite {
     const order = orderFrom(this.attDraft, list);
     if (order.error) { this.setState({ attTry: (this.state.attTry || 0) + 1 }); this.toast(order.error); return; }
     const items = types.map((t, i) => ({ ticketTypeId: t.id, quantity: this.state.q[i] || 0 })).filter((x) => x.quantity > 0);
+    const cartId = cartIdForCheckout();
     this.run("Securing your tickets", async () => {
-      const res = await multiCheckout({ eventKey: evKey, booker: order.booker, items, attendees: order.attendees, promoCode: this.coupon || undefined });
+      const res = await multiCheckout({ eventKey: evKey, booker: order.booker, items, attendees: order.attendees, promoCode: this.coupon || undefined, cartId });
       if (res && res.url) { window.location.assign(res.url); return; }
+      cartDone();
       this.setState({ done: true });
     });
   }
@@ -429,8 +446,8 @@ class LiveSite extends ApprovedSite {
       const lines = this.props.data.types.map((t, i) => ({ id: t.id, quantity: s.q[i] || 0 })).filter((x) => x.quantity > 0);
       v.attendeeForm = (
         <>
-          <AttendeeForm key={names.join("|")} names={names} draft={this.attDraft} attempt={s.attTry || 0} onChange={(d) => { this.attDraft = d; }} />
-          <CouponBox eventKey={this.props.eventKey} lines={lines} value={this.coupon || ""} onChange={(code, total) => { this.coupon = code; const t = total == null ? null : total; if (t !== (this.state.cpnTotal ?? null)) this.setState({ cpnTotal: t }); }} />
+          <AttendeeForm key={names.join("|")} names={names} draft={this.attDraft} attempt={s.attTry || 0} onChange={(d) => { this.attDraft = d; this.saveCart(); }} onLeaveField={() => this.saveCart(true)} />
+          <CouponBox eventKey={this.props.eventKey} lines={lines} value={this.coupon || ""} onChange={(code, total) => { this.coupon = code; this.saveCart(); const t = total == null ? null : total; if (t !== (this.state.cpnTotal ?? null)) this.setState({ cpnTotal: t }); }} />
         </>
       );
       // With a code applied the panel's total is the discounted one (before tax, like the rest of the panel).

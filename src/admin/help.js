@@ -44,6 +44,11 @@ export const HELP = {
     steps: ["Pick the event at the top (for example Vancouver Briefing 2027).", "Choose Day 1 or Day 2, then click Add session and fill it in. New sessions are tied to the event you picked.", "Use Edit or Duplicate on a session to change or copy it.", "Save, then send it to staging and publish from Website › Publish changes."],
     tips: [FLOW, "The clock button (Running late) moves times on the live agenda straight away: it's for event day.", "Delete takes a session off the live website at once.", "Import Toronto 2026 agenda only appears under All events and is only for the 2026 sessions."],
   },
+  "abandoned-carts": {
+    what: "People who started buying tickets for this event on the website and stopped before paying, with what they typed and what was in their cart.",
+    steps: ["Look at New first: these have an email or a phone number and nobody has followed up.", "Reach out yourself by email or phone. Nothing is sent automatically.", "Set Follow-up to Contacted once you have, and Closed when there is nothing more to do."],
+    tips: ["A cart leaves the list by itself as soon as it is paid for.", "Value is the list price of the tickets, before discounts and tax.", "Carts with no email or phone are hidden until you tick the box.", "Downloading as CSV is for management."],
+  },
   "past-participants": {
     what: "People and organisations who took part in an earlier event and aren't part of the event chosen at the top yet. Nothing here is a sale for this event: it's who to invite back.",
     steps: ["Choose the event at the top.", "Filter by what they were: sponsor, partner, exhibitor, speaker, media or delegate.", "Email them, then click “I've reached out”. Your name is recorded and a follow-up task is added to My work.", "Change where it stands: We reached out, Interested in this event, or Not this time."],

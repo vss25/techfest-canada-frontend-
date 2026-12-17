@@ -5,7 +5,7 @@ import { MapPinned,
 } from "lucide-react";
 import { Boxes, LayoutTemplate, PenLine, CalendarRange, Clapperboard, FileSignature, Flame, History, Percent } from "lucide-react";
 import { Globe, Newspaper, Timer, Type } from "lucide-react";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, ShoppingCart } from "lucide-react";
 import { CircleHelp, ClipboardList, ListTodo, Gavel, Gift, GitPullRequestArrow, LifeBuoy, ListChecks, ListPlus, Medal, MessageSquareText, Network, Trophy } from "lucide-react";
 
 /* =========================================================
@@ -133,6 +133,8 @@ export const WORKSPACES = [
     { title: "Exhibitors & outreach", items: [
       { to: "exhibitor-passes", label: "Exhibitor passes", icon: Store },
       // Nov 20 2026: who took part in an earlier event and isn't part of the chosen one yet (to invite back).
+      // Dec 16 2026: people who started buying tickets on the website and stopped before paying (to follow up).
+      { to: "abandoned-carts", label: "Abandoned carts", icon: ShoppingCart },
       { to: "past-participants", label: "Past participants", icon: History },
       // Nov 20 2026: only TTFC 2026 had an India Pavilion (onlyEvent: shown in the menu for that event alone).
       { to: "india-pavilion", label: "India Pavilion", icon: Landmark, onlyEvent: "ttfc-2026-main" },

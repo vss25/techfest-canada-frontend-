@@ -53,6 +53,7 @@ const KEYWORDS = {
   "app/activity": ["live", "feed", "events", "posts"],
   "app/moderation": ["reports", "held posts", "flagged", "review queue", "remove post", "hidden people", "hidden from app", "hide from app",
     "shadow ban", "unhide", "show in app again", "harassment", "troublemaker", "block someone"],
+  "abandoned-carts": ["abandoned", "cart", "carts", "checkout", "unpaid", "didn't pay", "follow up", "leads", "tickets"],
   "waitlist-2027": ["stay updated", "2027", "waitlist", "journey", "briefings", "map", "cities", "tour", "pillar", "sector", "focus"],
   "app/text": ["app copy", "feature switches", "switches", "flags", "texts", "wording"],
   "app/pwa": ["web app", "installs", "install prompt", "home screen"],

@@ -11,7 +11,8 @@ import { EMAIL_RE } from "./liveShared";
    This one holds every answer itself: every ticket's card is open with its own fields, the buyer can untick "This
    ticket is for me" and give their own details for the receipt, and a missing field is marked where it is.
    draft = { forMe, buyer: { first, last, email }, people: [{ first, last, email, company, title }] }; the
-   wrapper (LiveSite.jsx / LivePhone.jsx) keeps it on the instance and checks out with orderFrom(). Styles:
+   wrapper (LiveSite.jsx / LivePhone.jsx) keeps it on the instance and checks out with orderFrom(); it also saves
+   the cart as the buyer types (onChange) and when a field loses focus (onLeaveField), lib/cartSaver.js. Styles:
    newLook.css (.nx-att*). Both layouts. */
 
 import { padded, personMissing } from "./attendeeOrder";
@@ -26,7 +27,7 @@ function Field({ label, value, onChange, type = "text", auto, err, optional, wid
   );
 }
 
-export default function AttendeeForm({ names, draft, onChange, attempt = 0 }) {
+export default function AttendeeForm({ names, draft, onChange, onLeaveField, attempt = 0 }) {
   const [d, setD] = useState(() => padded(draft, names.length));
   const [closed, setClosed] = useState({});
   const box = useRef(null);
@@ -50,7 +51,8 @@ export default function AttendeeForm({ names, draft, onChange, attempt = 0 }) {
   } : {});
 
   return (
-    <div className="nx-att" ref={box}>
+    // onLeaveField (Dec 16 2026): a field lost focus, so the wrapper saves the cart at once (lib/cartSaver.js).
+    <div className="nx-att" ref={box} onBlur={onLeaveField ? () => onLeaveField() : undefined}>
       {view.people.map((p, i) => {
         const e = errs(p);
         const done = !personMissing(p);

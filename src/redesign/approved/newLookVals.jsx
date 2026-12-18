@@ -6,6 +6,7 @@ import { AboutTeam, AppQr, ExhibitSoon, InvitedSection, Newsroom, AgendaPage, Ca
 import { CITY_EVENT, EMAIL_RE, EVENT_PAGES, PAGE_PATH, cityPath, post, countdownTarget, eventPagePath, fieldsNear, scrollToSection, sendForm } from "./liveShared";
 import { speakerSlug } from "../../seo/slug";
 import { sessionCardMedia } from "../../lib/sessionMedia";
+import { eventOver } from "../../lib/sessionApply";
 import { urlFor } from "../../utils/sanity";
 import HeroBackgroundVideo from "../../components/HeroBackgroundVideo";
 import HighlightVideo from "./HighlightVideo";
@@ -162,6 +163,9 @@ export function applyNewLook(v, self, opts) {
   v.cardMedia = (r) => <CardMedia media={mediaOf(r)} title={r && r.title} />;
   const rows = ((p.data && p.data.sessionsData) || v.sessions || []).map((r) => ({ ...r, media: mediaOf(r) }));
   const hasAgenda = rows.some((r) => r && r.time);
+  // Roundtables and case studies take applications until the event is over (Dec 18 2026); SessionApply.jsx.
+  const applyFor = (c) => (c && !eventOver(c.startDate, c.endDate)
+    ? { eventId: (rows.find((r) => r && r.eventId) || {}).eventId || "", eventName: [c.title || c.name, c.date].filter(Boolean).join(" · ") } : null);
   const withOpen = (list) => list.map((x) => ({ ...x, open: go(speakerPath(x.name)) }));
 
   // Speakers and partners: the event's own, else the stand-ins (another event's, labelled).
@@ -431,7 +435,7 @@ export function applyNewLook(v, self, opts) {
     // so this strip shows it once, as text with the weekday, beside the same kind of icon as the other facts.
     if (c.startDate) { const wd = weekdayOf(c.startDate), wd2 = c.endDate && c.endDate > c.startDate ? weekdayOf(c.endDate) : ""; const days = wd2 && wd2 !== wd ? `${wd}–${wd2}` : wd; if (days && c.date && !String(c.date).startsWith(wd)) v.c = { ...v.c, date: `${days}, ${c.date}` }; }
     // One page per event (the owner, Nov 27 2026): the whole agenda and every speaker of this event are here.
-    if (hasAgenda) v.dayGlance = <DayGlance alt full sessions={rows} id={phone ? "m-agenda" : "ev-agenda"} head={agendaHead(city, c)} />;
+    if (hasAgenda) v.dayGlance = <DayGlance alt full sessions={rows} id={phone ? "m-agenda" : "ev-agenda"} head={agendaHead(city, c)} apply={applyFor(c)} />;
     // Up to eight of the event's own speakers on its page; with more, "See all speakers" opens its whole list
     // (…/speakers). Partners likewise past twelve (…/partners). The owner, Nov 27 2026: "only open and show the CTA
     // when there are enough partners/speakers".
@@ -487,7 +491,7 @@ export function applyNewLook(v, self, opts) {
     );
   } else if (v.isAgenda) {
     v.agendaPage = (
-      <AgendaPage rail={v.seasonRail} sessions={rows} onTickets={onSale ? openTix : null} tz={agendaHead(city, c).tz}
+      <AgendaPage rail={v.seasonRail} sessions={rows} onTickets={onSale ? openTix : null} tz={agendaHead(city, c).tz} apply={applyFor(c)}
         hero={{ img: c.img, label: [c.name, c.date].filter(Boolean).join(" · "), title: "Agenda", line: c.blurb, back: c.title, onBack: goEvent }} />
     );
   }

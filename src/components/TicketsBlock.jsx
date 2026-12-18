@@ -301,6 +301,9 @@ export default function TicketsBlock({ ev }) {
           <p style={{ margin: 0, fontSize: "0.85rem", opacity: 0.7 }}>
             Prices are confirmed by the server before payment. Each attendee is emailed their own ticket; the invoice goes to the booker only.
           </p>
+          <p style={{ margin: 0, fontSize: "0.85rem", opacity: 0.7 }}>
+            We save your details as you type so we can help if you don't finish your order. <a href="/privacy" target="_blank" rel="noopener" style={{ color: "inherit", textDecoration: "underline" }}>Privacy Policy</a>
+          </p>
         </>
       )}
     </form>

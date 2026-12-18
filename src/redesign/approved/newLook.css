@@ -1313,6 +1313,8 @@ html[lang^="fr"] .ap-root .nl-top-group { display: none; }
 .ap-root .nx-att-f.is-err input { border-color: #FF8A8A; }
 .ap-root .nx-att-f em { font-style: normal; font-weight: 500; font-size: 12.5px; color: #FFB4B4; }
 .ap-root .nx-att-note { margin: 0; font-size: 13px; color: #A9A3C4; }
+.ap-root .nx-att-saved a { color: #F0A8D2; text-decoration: underline; text-underline-offset: 3px; }
+.ap-root .nx-att-saved a:hover, .ap-root .nx-att-saved a:focus-visible { color: #FFFFFF; }
 .ap-phone .ap-root .nx-att-grid { grid-template-columns: 1fr; }
 /* The coupon code box under the attendee cards (CouponBox.jsx, Dec 3 2026). */
 .ap-root .nx-cpn-open { align-self: flex-start; margin-top: 12px; padding: 6px 0; border: 0; background: transparent; color: #F0A8D2; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

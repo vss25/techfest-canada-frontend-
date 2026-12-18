@@ -104,6 +104,8 @@ export default function AttendeeForm({ names, draft, onChange, onLeaveField, att
           </div>
         );
       })() : null}
+      {/* Dec 18 2026: the cart is saved as the buyer types (lib/cartSaver.js), so the form says so. */}
+      <p className="nx-att-note nx-att-saved">We save your details as you type so we can help if you don't finish your order. <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></p>
     </div>
   );
 }

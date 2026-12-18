@@ -34,16 +34,17 @@ export function useFormGuard(open = true) {
   }, [open]);
   return {
     honeypotProps: {
-      type: "text",
-      // Dec 18 2026: this was name="website", and browser autofill (a contact card's website) filled it, so real
-      // people were saved as bots and never emailed. A name autofill and password managers don't recognise.
+      // Dec 18 2026: a tick box, not a text box. As a text box (first "website", then an unrecognisable name) Chrome's
+      // autofill on a Mac still filled it, so real applicants were saved as bots and never emailed. Autofill and
+      // password managers never tick a box; a bot that fills in everything does.
+      type: "checkbox",
       name: "ttfc_hp_x7",
       tabIndex: -1,
       autoComplete: "off",
       "data-lpignore": "true", "data-1p-ignore": "true", "data-bwignore": "true", "data-form-type": "other",
       "aria-hidden": "true",
-      defaultValue: "",
-      onChange: (e) => { hp.current = e.target.value; },
+      defaultChecked: false,
+      onChange: (e) => { hp.current = e.target.checked ? "ticked" : ""; },
       style: { position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0, pointerEvents: "none" },
     },
     meta: () => ({ _hp: hp.current, elapsedMs: Date.now() - startedAt.current }),

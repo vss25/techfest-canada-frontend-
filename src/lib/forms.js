@@ -35,9 +35,12 @@ export function useFormGuard(open = true) {
   return {
     honeypotProps: {
       type: "text",
-      name: "website",
+      // Dec 18 2026: this was name="website", and browser autofill (a contact card's website) filled it, so real
+      // people were saved as bots and never emailed. A name autofill and password managers don't recognise.
+      name: "ttfc_hp_x7",
       tabIndex: -1,
       autoComplete: "off",
+      "data-lpignore": "true", "data-1p-ignore": "true", "data-bwignore": "true", "data-form-type": "other",
       "aria-hidden": "true",
       defaultValue: "",
       onChange: (e) => { hp.current = e.target.value; },

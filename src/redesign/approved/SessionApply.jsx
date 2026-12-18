@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { submitForm, useFormGuard } from "../../lib/forms";
-import { APPLY_INTERESTS, applyPayload, applyProblem } from "../../lib/sessionApply";
+import { APPLY_INTERESTS, applyPayload, applyProblems } from "../../lib/sessionApply";
 import "./sessionApply.css";
 
 /* Apply to a roundtable or a case study (Dec 18 2026, the owner: an Apply button on those sessions, a light form:
@@ -15,7 +15,10 @@ const CONTACT = "enquire@thetechfestival.com";
 
 export default function SessionApply({ session, apply, onClose }) {
   const [f, setF] = useState(EMPTY);
-  const [bad, setBad] = useState(null);       // { field, error }
+  // Dec 18 2026 (the owner: "ensure validation of required fields before apply to attend is enabled"): the button
+  // stays off until every check passes; a field's message shows once the person has left that field.
+  const [touched, setTouched] = useState({});
+  const [formErr, setFormErr] = useState("");  // what the server said
   const [state, setState] = useState("form"); // form | sending | sent
   const guard = useFormGuard(true);
   const box = useRef(null);
@@ -38,29 +41,32 @@ export default function SessionApply({ session, apply, onClose }) {
     };
   }, [onClose]);
 
-  const set = (k) => (e) => { setF((x) => ({ ...x, [k]: e.target.value })); if (bad && bad.field === k) setBad(null); };
+  const problems = applyProblems(f);
+  const ready = problems.length === 0;
+  const problemOf = (k) => (touched[k] ? problems.find((x) => x.field === k) : null);
+  const touch = (k) => () => setTouched((t) => (t[k] ? t : { ...t, [k]: true }));
+  const set = (k) => (e) => { setF((x) => ({ ...x, [k]: e.target.value })); if (formErr) setFormErr(""); };
   const toggle = (k) => setF((x) => ({ ...x, interests: x.interests.includes(k) ? x.interests.filter((i) => i !== k) : [...x.interests, k] }));
-  const err = (k) => (bad && bad.field === k ? <span className="sa-err" role="alert">{bad.error}</span> : null);
-  const inv = (k) => (bad && bad.field === k ? { "aria-invalid": "true" } : {});
+  const err = (k) => { const x = problemOf(k); return x ? <span className="sa-err" role="alert">{x.error}</span> : null; };
+  const inv = (k) => (problemOf(k) ? { "aria-invalid": "true" } : {});
 
   async function send(e) {
     e.preventDefault();
     if (state === "sending") return;
-    const problem = applyProblem(f);
-    if (problem) {
-      setBad(problem);
-      const el = box.current && box.current.querySelector(`[name="${problem.field}"]`);
+    if (!ready) {   // Enter in a field while the button is off: show what is missing
+      setTouched({ name: true, email: true, message: true, linkedin: true, consent: true });
+      const el = box.current && box.current.querySelector(`[name="${problems[0].field}"]`);
       if (el) el.focus();
       return;
     }
-    setBad(null);
+    setFormErr("");
     setState("sending");
     try {
       await submitForm("session", applyPayload(f, session, apply), guard.meta());
       setState("sent");
     } catch (ex) {
       setState("form");
-      setBad({ field: "form", error: ex && ex.status && ex.status < 500 && ex.message ? ex.message : `We couldn't send your application. Please try again, or email ${CONTACT}.` });
+      setFormErr(ex && ex.status && ex.status < 500 && ex.message ? ex.message : `We couldn't send your application. Please try again, or email ${CONTACT}.`);
     }
   }
 
@@ -83,17 +89,17 @@ export default function SessionApply({ session, apply, onClose }) {
           <form onSubmit={send} noValidate>
             <input {...guard.honeypotProps} />
             <div className="sa-two">
-              <label>Name<input name="name" type="text" autoComplete="name" maxLength={160} value={f.name} onChange={set("name")} {...inv("name")} />{err("name")}</label>
-              <label>Email<input name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} value={f.email} onChange={set("email")} {...inv("email")} />{err("email")}</label>
+              <label>Name<input name="name" type="text" autoComplete="name" maxLength={160} value={f.name} onChange={set("name")} onBlur={touch("name")} aria-required="true" {...inv("name")} />{err("name")}</label>
+              <label>Email<input name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} value={f.email} onChange={set("email")} onBlur={touch("email")} aria-required="true" {...inv("email")} />{err("email")}</label>
             </div>
             <label>Why are you a fit for this session?
-              <textarea name="message" rows={3} maxLength={2000} value={f.message} onChange={set("message")} {...inv("message")} />
+              <textarea name="message" rows={3} maxLength={2000} value={f.message} onChange={set("message")} onBlur={touch("message")} aria-required="true" {...inv("message")} />
               <span className="sa-hint">Two or three sentences. Only the TTFC team reads this.</span>
               {err("message")}
             </label>
             <div className="sa-two">
               <label><span>Phone <em>(optional)</em></span><input name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={40} value={f.phone} onChange={set("phone")} /></label>
-              <label><span>LinkedIn <em>(optional)</em></span><input name="linkedin" type="url" autoComplete="url" inputMode="url" maxLength={200} placeholder="linkedin.com/in/…" value={f.linkedin} onChange={set("linkedin")} {...inv("linkedin")} />{err("linkedin")}</label>
+              <label><span>LinkedIn <em>(optional)</em></span><input name="linkedin" type="url" autoComplete="url" inputMode="url" maxLength={200} placeholder="linkedin.com/in/…" value={f.linkedin} onChange={set("linkedin")} onBlur={touch("linkedin")} aria-required="false" {...inv("linkedin")} />{err("linkedin")}</label>
             </div>
             <fieldset>
               <legend>Also interested in <em>(optional)</em></legend>
@@ -105,14 +111,15 @@ export default function SessionApply({ session, apply, onClose }) {
               </div>
             </fieldset>
             <label className="sa-consent">
-              <input name="consent" type="checkbox" checked={f.consent} onChange={(e) => { setF((x) => ({ ...x, consent: e.target.checked })); if (bad && bad.field === "consent") setBad(null); }} {...inv("consent")} />
+              <input name="consent" type="checkbox" checked={f.consent} onChange={(e) => { setF((x) => ({ ...x, consent: e.target.checked })); setTouched((t) => ({ ...t, consent: true })); }} aria-required="true" {...inv("consent")} />
               <span>I agree that The Tech Festival Canada may contact me about this application and the interests I chose. <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span>
             </label>
             {err("consent")}
-            {err("form")}
+            {formErr ? <span className="sa-err" role="alert">{formErr}</span> : null}
+            {ready ? null : <p className="sa-need" id="sa-need">Fill in your name, email and why you are a fit, and tick the box, to apply.</p>}
             <div className="sa-foot">
               <button type="button" className="sa-cancel" onClick={onClose}>Cancel</button>
-              <button type="submit" className="sa-go" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Apply to attend"}</button>
+              <button type="submit" className="sa-go" disabled={!ready || state === "sending"} aria-describedby={ready ? undefined : "sa-need"}>{state === "sending" ? "Sending…" : "Apply to attend"}</button>
             </div>
           </form>
         )}

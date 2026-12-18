@@ -26,6 +26,7 @@ const FORMS = {
   sponsor: { label: "Sponsor", tone: "pink" },
   partnership: { label: "Partnership", tone: "warn" },
   inquiry: { label: "General enquiry", tone: "neutral" },
+  session: { label: "Session application", tone: "purple" },
 };
 const FORM_KEYS = Object.keys(FORMS);
 

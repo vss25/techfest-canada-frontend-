@@ -2,11 +2,14 @@ import { priceAfterLine } from "../../lib/priceAfter";
 import { POWER_PASS_PATH, splitPowerPass } from "../../lib/powerPassLink";
 import { HERO_ENDED } from "../../components/HeroBackgroundVideo";
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import "./sessionApply.css";
 import { QRCodeSVG } from "qrcode.react";
 import { linkFor, onLinks } from "../../lib/siteCopy";
 
 // The production home page's rotating globe with the pillars and sectors: loaded only when Next up is shown.
 const PillarGlobe = lazy(() => import("./PillarGlobe"));
+// The Apply form for roundtables and case studies: loaded when someone first presses Apply.
+const SessionApply = lazy(() => import("./SessionApply"));
 
 /* The new look's sections and pages (Nov 25 2026, the owner approved the preview and asked for "all of them"):
    the home page's Next up / Who's on stage / Last year in numbers / Partners, the hero buttons, the event page's
@@ -405,10 +408,14 @@ export function AgendaHighlights({ events, initial, onAll }) {
 /* The agenda table (Dec 2 2026, the designer's agenda.jpg in the owner's Website folder): Time | Session type |
    Session details and the sessions marked Featured in Admin › Agenda on the magenta band. Every screen stacks
    each row (Dec 6 2026), and the type icons are gone (Dec 6 2026, the owner: "Remove the icons from agenda"). */
-export function AgendaTable({ sessions, tz }) {
+/* Dec 18 2026: roundtables and case studies get an Apply button (apply = { eventId, eventName }, given only for
+   an event that isn't over; rows say canApply). It opens SessionApply over the page. */
+export function AgendaTable({ sessions, tz, apply }) {
   const rows = sessions || [];
+  const [applyTo, setApplyTo] = useState(null);
   return (
     <div className="nx-agt" role="table" aria-label="Agenda">
+      {applyTo ? <Suspense fallback={null}><SessionApply session={applyTo} apply={apply} onClose={() => setApplyTo(null)} /></Suspense> : null}
       <div className="nx-agt-head" role="row">
         <span role="columnheader">Time{tz ? ` (${tz})` : ""}</span><span role="columnheader">Session type</span><span role="columnheader">Session details</span>
       </div>
@@ -427,6 +434,7 @@ export function AgendaTable({ sessions, tz }) {
                 <h3>{s.title}</h3>
                 {s.desc ? <p className="nx-muted">{s.desc}</p> : null}
                 {s.who ? <p className="nx-who">{s.who}</p> : null}
+                {apply && s.canApply ? <button type="button" className="nx-agt-apply" aria-label={`Apply to attend: ${s.title}`} onClick={() => setApplyTo(s)}>Apply to attend <Arrow /></button> : null}
               </div>
             </div>
           </React.Fragment>
@@ -437,7 +445,7 @@ export function AgendaTable({ sessions, tz }) {
 }
 
 /** Event page: the agenda. head = { eyebrow: "Vancouver 2027", date: "March 29, 2027", tz: "PT" }. */
-export function DayGlance({ sessions, onFull, id = "ev-agenda", alt, full, head }) {
+export function DayGlance({ sessions, onFull, id = "ev-agenda", alt, full, head, apply }) {
   // full: the event page is the event's one page, so every session is here and there is no link to another page.
   const rows = full ? (sessions || []) : (sessions || []).slice(0, 4);
   const h = head || {};
@@ -451,7 +459,7 @@ export function DayGlance({ sessions, onFull, id = "ev-agenda", alt, full, head 
         {h.date ? <span className="nx-agt-date">{h.date}</span> : null}
         {!full && onFull ? <More onClick={onFull}>See the full agenda</More> : null}
       </div>
-      <AgendaTable sessions={rows} tz={h.tz} />
+      <AgendaTable sessions={rows} tz={h.tz} apply={apply} />
     </div></section>
   );
 }
@@ -515,7 +523,7 @@ export function PageHero({ img, label, title, line, back, onBack }) {
 }
 
 /** The Agenda page: filters by session type, the whole day, Get tickets. */
-export function AgendaPage({ hero, rail, sessions, onTickets, ticketsLabel = "Get tickets", tz }) {
+export function AgendaPage({ hero, rail, sessions, onTickets, ticketsLabel = "Get tickets", tz, apply }) {
   const [f, setF] = useState("All");
   const kinds = useMemo(() => ["All", ...new Set((sessions || []).map((s) => s.kind).filter(Boolean))], [sessions]);
   const rows = (sessions || []).filter((s) => f === "All" || s.kind === f);
@@ -530,7 +538,7 @@ export function AgendaPage({ hero, rail, sessions, onTickets, ticketsLabel = "Ge
           </div>
           {onTickets ? <a href="#" className="nx-btn nx-buy nx-sm nx-hide-phone" onClick={act(onTickets)}>{ticketsLabel}</a> : null}
         </div>
-        <AgendaTable sessions={rows} tz={tz} />
+        <AgendaTable sessions={rows} tz={tz} apply={apply} />
       </div></section>
     </main>
   );

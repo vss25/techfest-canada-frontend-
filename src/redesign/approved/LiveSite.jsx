@@ -781,9 +781,9 @@ export default function ApprovedRoute({ fallback = null }) {
   const content = useEventContent(ev || van);
   const sessionsData = useMemo(() => {
     if (content.loading) return undefined;   // the design's own rows until the first answer (no flash of "soon")
-    const rows = toDesignSessions(content.sessions);
+    const rows = toDesignSessions(content.sessions, ((ev || van) && (ev || van)._id) || "");
     return rows.length ? rows : AGENDA_SOON;
-  }, [content]);
+  }, [content, ev, van]);
 
   // The Toronto 2026 page holds that event's agenda too (the owner, Nov 27 2026: agenda, speakers and partners
   // belong to an event; /agenda, the old 2026 agenda page, forwards here).

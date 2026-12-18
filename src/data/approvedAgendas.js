@@ -2,6 +2,8 @@
    Admin › Agenda can copy one into the CMS as saved changes for that event, so staff
    edit them there instead of the design's sample text. Times are 24-hour. */
 
+import { takesApplications } from "../lib/sessionApply.js";
+
 export const APPROVED_AGENDAS = {
   vancouver: [
     { type: "Keynote", format: "keynote", time: "09:00", endTime: "09:30", title: "Opening: Five Pillars, One Sector, Canada Builds in BC",
@@ -67,7 +69,7 @@ export function pillarWord(key) {
   return PILLAR_WORDS[k.toLowerCase()] || (k && !/^[a-z-]+$/.test(k) ? k : "");
 }
 
-export function toDesignSessions(sessions = []) {
+export function toDesignSessions(sessions = [], eventId = "") {
   return [...sessions]
     .filter((s) => s && s.title && s.time)
     .sort((a, b) => (Number(a.day) || 1) - (Number(b.day) || 1) || String(a.time).localeCompare(String(b.time)))
@@ -76,6 +78,8 @@ export function toDesignSessions(sessions = []) {
       const mod = s.moderator?.name;
       const multiDay = sessions.some((x) => Number(x.day) > 1);
       return {
+        // The Apply button (Dec 18 2026): the session's id and the page's event, on roundtables and case studies.
+        id: s._id || "", eventId, canApply: !!s._id && !s.isBreak && takesApplications(s.type, s.title),
         kind: s.type || FORMAT_WORDS[s.format] || "Session",
         pillar: s.isBreak ? "" : pillarWord(s.pillar),
         time: (multiDay ? `Day ${Number(s.day) || 1} · ` : "") + shortTime(s.time),

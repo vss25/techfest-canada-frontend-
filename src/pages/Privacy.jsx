@@ -14,6 +14,7 @@ var SECTIONS_PRIVACY = [
       "Contact and profile information such as your name, email address, phone number, organization, title, and location",
       "Registration and participation details such as attendee type, session selections, dietary or accessibility requests you choose to provide, and on-site check-in data",
       "Business information for sponsors, exhibitors, speakers, and partners such as company details, proposals, biographies, headshots, and program submissions",
+      "Checkout information you enter before completing a purchase, such as your name, email address, organization and the tickets you selected. We save this as you type, even if you do not finish paying",
       "Transaction information such as order details, invoice details, and payment status. Payment card data is typically handled by our payment processor, not stored by us",
       "Communications and feedback such as messages, support requests, survey responses, and preferences",
       "Technical information such as IP address, device and browser details, and website usage data collected through cookies or similar technologies",
@@ -25,6 +26,7 @@ var SECTIONS_PRIVACY = [
     list: [
       "To provide and administer the Services including registrations, ticketing, check-in, credentials, and event communications",
       "To process payments, issue receipts and invoices, and prevent fraud or misuse",
+      "To follow up on a ticket order you started but did not complete",
       "To manage speakers, sponsors, exhibitors, partners, and volunteers and to deliver related program logistics",
       "To respond to inquiries and provide customer support",
       "To analyze and improve the website and event experience including performance, analytics, and troubleshooting",

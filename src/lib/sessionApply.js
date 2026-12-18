@@ -26,16 +26,20 @@ export const APPLY_INTERESTS = [
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** The first thing wrong with the form, as { field, error }, or null. Same rules as the backend. */
-export function applyProblem(f) {
-  if (!String(f.name || "").trim()) return { field: "name", error: "Enter your name." };
-  if (!EMAIL_RE.test(String(f.email || "").trim())) return { field: "email", error: "Enter a valid email address." };
-  if (!String(f.message || "").trim()) return { field: "message", error: "Tell us in a sentence or two why you are a fit." };
+/** Everything wrong with the form, in the form's order, as [{ field, error }]. Same rules as the backend. */
+export function applyProblems(f) {
+  const out = [];
+  if (!String(f.name || "").trim()) out.push({ field: "name", error: "Enter your name." });
+  if (!EMAIL_RE.test(String(f.email || "").trim())) out.push({ field: "email", error: "Enter a valid email address." });
+  if (!String(f.message || "").trim()) out.push({ field: "message", error: "Tell us in a sentence or two why you are a fit." });
   const li = String(f.linkedin || "").trim();
-  if (li && !/^(https?:\/\/)?([a-z0-9-]+\.)*linkedin\.com\/.+/i.test(li)) return { field: "linkedin", error: "Enter your LinkedIn profile link, or leave it empty." };
-  if (!f.consent) return { field: "consent", error: "Please tick the box so we can contact you about your application." };
-  return null;
+  if (li && !/^(https?:\/\/)?([a-z0-9-]+\.)*linkedin\.com\/.+/i.test(li)) out.push({ field: "linkedin", error: "Enter your LinkedIn profile link, or leave it empty." });
+  if (!f.consent) out.push({ field: "consent", error: "Please tick the box so we can contact you about your application." });
+  return out;
 }
+
+/** The first thing wrong with the form, as { field, error }, or null. */
+export const applyProblem = (f) => applyProblems(f)[0] || null;
 
 /** What POST /api/forms/session gets. s = the agenda row, apply = { eventId, eventName }. */
 export function applyPayload(f, s, apply = {}) {

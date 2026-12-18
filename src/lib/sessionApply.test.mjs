@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { takesApplications, eventOver, applyProblem, applyPayload, APPLY_INTERESTS } from "./sessionApply.js";
+import { takesApplications, eventOver, applyProblem, applyProblems, applyPayload, APPLY_INTERESTS } from "./sessionApply.js";
 
 const OK = { name: "Priya Raman", email: "priya@example.com", message: "I run automation at a utility.", consent: true };
 
@@ -37,4 +37,12 @@ test("what is sent: the session's id, the page's event, known interests only", (
     sessionTitle: "Structuring the Deal", sessionType: "Roundtable", sessionTime: "2:20 – 3:15 PM", eventName: "Vancouver · March 30, 2027",
   });
   assert.equal(APPLY_INTERESTS.length, 4);
+});
+
+test("every problem is listed, so the Apply button stays off until none is left", () => {
+  assert.deepEqual(applyProblems({}).map((p) => p.field), ["name", "email", "message", "consent"]);
+  assert.deepEqual(applyProblems({ ...OK, linkedin: "nope" }).map((p) => p.field), ["linkedin"]);
+  assert.deepEqual(applyProblems({ ...OK, consent: false }).map((p) => p.field), ["consent"]);
+  assert.deepEqual(applyProblems(OK), []);
+  assert.deepEqual(applyProblems({ ...OK, phone: "", linkedin: "" }), []);
 });

@@ -445,7 +445,7 @@ export function AgendaTable({ sessions, tz, apply }) {
 }
 
 /** Event page: the agenda. head = { eyebrow: "Vancouver 2027", date: "March 29, 2027", tz: "PT" }. */
-export function DayGlance({ sessions, onFull, id = "ev-agenda", alt, full, head, apply }) {
+export function DayGlance({ sessions, onFull, id = "ev-agenda", alt, full, head, apply, plan }) {
   // full: the event page is the event's one page, so every session is here and there is no link to another page.
   const rows = full ? (sessions || []) : (sessions || []).slice(0, 4);
   const h = head || {};
@@ -459,6 +459,7 @@ export function DayGlance({ sessions, onFull, id = "ev-agenda", alt, full, head,
         {h.date ? <span className="nx-agt-date">{h.date}</span> : null}
         {!full && onFull ? <More onClick={onFull}>See the full agenda</More> : null}
       </div>
+      {plan || null}
       <AgendaTable sessions={rows} tz={h.tz} apply={apply} />
     </div></section>
   );
@@ -471,12 +472,14 @@ const money = (cents) => {
 const perks = (note) => String(note || "").split(/\n|•|;|·/).map((x) => x.replace(/^[-*\s]+/, "").trim()).filter(Boolean).slice(0, 5);
 
 /** Event page: "Choose your pass", one ticket-shaped card per ticket type. Only while tickets are on sale. */
-export function Passes({ types, onBuy, onPower, id = "ev-passes" }) {
+export function Passes({ types, onBuy, onPower, id = "ev-passes", extra = null }) {
   if (!types || !types.length) return null;
   return (
     // Nov 26 2026 (the design review): the designer's gradient behind the passes, and no giant "pass" word.
     <section className="nx-s nx-stage nx-passbg" id={id}><div className="nx-wrap">
       <Head ghost={false} title="Choose your pass" lead="All prices in CAD + applicable taxes." />
+      {/* Dec 22 2026: the small line into "Plan my day" and the ROI calculator, right by the passes. */}
+      {extra}
       <div className={`nx-passes n${Math.min(types.length, 4)}`}>
         {types.map((t) => (
           <div key={t.id || t.name} className="nx-pass">
@@ -523,7 +526,7 @@ export function PageHero({ img, label, title, line, back, onBack }) {
 }
 
 /** The Agenda page: filters by session type, the whole day, Get tickets. */
-export function AgendaPage({ hero, rail, sessions, onTickets, ticketsLabel = "Get tickets", tz, apply }) {
+export function AgendaPage({ hero, rail, sessions, onTickets, ticketsLabel = "Get tickets", tz, apply, plan }) {
   const [f, setF] = useState("All");
   const kinds = useMemo(() => ["All", ...new Set((sessions || []).map((s) => s.kind).filter(Boolean))], [sessions]);
   const rows = (sessions || []).filter((s) => f === "All" || s.kind === f);
@@ -532,6 +535,7 @@ export function AgendaPage({ hero, rail, sessions, onTickets, ticketsLabel = "Ge
       <PageHero {...hero} />
       {rail}
       <section className="nx-s"><div className="nx-wrap">
+        {plan || null}
         <div className="nx-head">
           <div className="nx-tabs" role="group" aria-label="Filter by session type">
             {kinds.length > 2 ? kinds.map((k) => <button key={k} type="button" aria-pressed={f === k} className={f === k ? "on" : ""} onClick={() => setF(k)}>{k}</button>) : null}

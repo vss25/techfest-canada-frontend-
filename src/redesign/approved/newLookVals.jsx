@@ -16,6 +16,7 @@ import { homeEyebrow } from "../../lib/homeLayout";
 import { SPK_MIN } from "./speakerGrid";
 import { heroStillOnly } from "../../lib/siteFiles";
 import { EventBar, PartnerForm, TopBar } from "./SiteBars";
+import ItineraryBar, { ITINERARY_PATH, ROI_PATH, ToolsBand } from "./ItineraryBar";
 import { INVITED_NOTE, VANCOUVER_2027_INVITED } from "../../data/invitedVancouver2027";
 import { MONTREAL_INVITED_NOTE, MONTREAL_2027_INVITED } from "../../data/invitedMontreal2027";
 import { PRESS } from "../../data/press";
@@ -287,7 +288,9 @@ export function applyNewLook(v, self, opts) {
   }
   const pages = v.openPage || {};
   // Website review (Nov 30 2026): no "Past events" here (redundant: the post-show report does that job).
-  const ttfc = [["About us", pages.about], ["Newsroom", pages.news], ["Contact", pages.contact], ["Get the app", pages.app]].filter((x) => x[1]).map(([label, go]) => ({ label, go }));
+  // Dec 22 2026: the site's two tools lead the menu ("plan my day" and the ROI calculator, ToolPages.jsx).
+  const toTool = (path) => () => { p.navigate(path); if (typeof window !== "undefined") window.scrollTo(0, 0); };
+  const ttfc = [["Plan my day", toTool(ITINERARY_PATH)], ["ROI calculator", toTool(ROI_PATH)], ["About us", pages.about], ["Newsroom", pages.news], ["Contact", pages.contact], ["Get the app", pages.app]].filter((x) => x[1]).map(([label, go]) => ({ label, go }));
   // Vancouver's partners section (Website review, Nov 30 2026): until it has partners of its own, "Who's invited"
   // with the organizations from its prospectus, labelled Vancouver 2027 (not Toronto 2026's logos).
   // Dec 1 2026: the list is edited in Admin › Event pages (Who's invited); Vancouver's built-in one until it's saved there.
@@ -361,7 +364,8 @@ export function applyNewLook(v, self, opts) {
     // The tagline is the page's heading now that the banner has no other text.
     // Dec 6 2026, the owner: the TTFC logo appears above it once the hero video ends (desktop and large screens).
     v.heroTag = <><HeroEndLogo /><h1 className="nx-tagline" aria-label="Meet, Build, Scale"><span>Meet</span><i aria-hidden="true" /><span>Build</span><i aria-hidden="true" /><span>Scale</span></h1></>;
-    v.homeNext = <Pillars />;
+    // Dec 22 2026: "plan my day" sits under the five pillars (its matcher works by pillar, src/lib/itinerary.js).
+    v.homeNext = <><Pillars /><section className="nx-s nx-plan-sec"><div className="nx-wrap"><ItineraryBar /></div></section></>;
     // Past speakers: last year's (Toronto 2026). Website review (Nov 30 2026): smaller and more of them,
     // ten in two rows of five (phones: two across), so the featured names such as Evan Solomon all show.
     // Nov 30 2026, the owner: a third row with David Merriby, Kulbir "Colin" Singh Dhillon, Lisa Lambert, Thiru
@@ -435,7 +439,7 @@ export function applyNewLook(v, self, opts) {
     // so this strip shows it once, as text with the weekday, beside the same kind of icon as the other facts.
     if (c.startDate) { const wd = weekdayOf(c.startDate), wd2 = c.endDate && c.endDate > c.startDate ? weekdayOf(c.endDate) : ""; const days = wd2 && wd2 !== wd ? `${wd}–${wd2}` : wd; if (days && c.date && !String(c.date).startsWith(wd)) v.c = { ...v.c, date: `${days}, ${c.date}` }; }
     // One page per event (the owner, Nov 27 2026): the whole agenda and every speaker of this event are here.
-    if (hasAgenda) v.dayGlance = <DayGlance alt full sessions={rows} id={phone ? "m-agenda" : "ev-agenda"} head={agendaHead(city, c)} apply={applyFor(c)} />;
+    if (hasAgenda) v.dayGlance = <DayGlance alt full sessions={rows} id={phone ? "m-agenda" : "ev-agenda"} head={agendaHead(city, c)} apply={applyFor(c)} plan={<ItineraryBar city={city} />} />;
     // Up to eight of the event's own speakers on its page; with more, "See all speakers" opens its whole list
     // (…/speakers). Partners likewise past twelve (…/partners). The owner, Nov 27 2026: "only open and show the CTA
     // when there are enough partners/speakers".
@@ -444,7 +448,7 @@ export function applyNewLook(v, self, opts) {
     if (own) v.evOnStage = <OnStage three={spkShown.length > 4} speakers={withOpen(spkShown)} id={phone ? "m-speakers" : "ev-speakers"}
       onAll={!fullList && own.length > 8 ? go(`${cityPath(city)}/speakers`) : undefined} />;
     v.ptAll = !fullList && (p.evPartnerCount || 0) > 12 ? go(`${cityPath(city)}/partners`) : null;
-    if (onSale) v.passes = <Passes types={types} onBuy={openTix} onPower={toPower} />;
+    if (onSale) v.passes = <Passes types={types} onBuy={openTix} onPower={toPower} extra={<ToolsBand kind="buy" city={s.city || ""} mini />} />;
     // A coming-soon event has no agenda, speakers or partners sections yet, so header 2's links had nowhere to
     // land (found on Montreal, Nov 27 2026). Each gets a short "coming soon" section with the same address.
     if (v.isEventSoon) {
@@ -456,10 +460,11 @@ export function applyNewLook(v, self, opts) {
   // Nov 27 2026 (the owner: "Remove sponsorship packages completely. We want to capture the lead. So, we will
   // send it after the person has provided the details"). The packages comparison is gone from the Sponsor page,
   // the Partners page and every event page; the Sponsor page asks for the visitor's details instead.
-  if (v.pg && v.pg.partner) v.sponsorCompare = <PartnerForm onSend={sendPartner("sponsor page")} />;
+  // Dec 22 2026 (the owner: the two tools are shown "when I click on tickets, sponsorship etc."): over the form.
+  if (v.pg && v.pg.partner) v.sponsorCompare = <><div className="nx-wrap nx-tools-at"><ToolsBand kind="sell" city={s.city || ""} /></div><PartnerForm onSend={sendPartner("sponsor page")} /></>;
   // Every event's Exhibit page is "coming soon" until exhibiting is finalised (Dec 1 2026, the owner).
   // Dec 1 2026: until the event's "Exhibit page is ready" switch is on (Admin › Event pages).
-  if (v.pg && v.pg.exhibit && !c.exhibitOpen) v.exhibitSoon = <ExhibitSoon city={c.name || "this event"} />;
+  if (v.pg && v.pg.exhibit && !c.exhibitOpen) v.exhibitSoon = <><ExhibitSoon city={c.name || "this event"} /><div className="nx-wrap nx-tools-at"><ToolsBand kind="sell" city={s.city || ""} /></div></>;
   // An event's Exhibitors page asks would-be exhibitors to get in touch (the owner, Nov 27 2026: "provide contact
   // us form for exhibitor page. The exhibitor page should be linked to an event"). The enquiry names the event.
   if (v.pg && v.pg.exhibitors && s.city) {
@@ -491,7 +496,7 @@ export function applyNewLook(v, self, opts) {
     );
   } else if (v.isAgenda) {
     v.agendaPage = (
-      <AgendaPage rail={v.seasonRail} sessions={rows} onTickets={onSale ? openTix : null} tz={agendaHead(city, c).tz} apply={applyFor(c)}
+      <AgendaPage rail={v.seasonRail} sessions={rows} onTickets={onSale ? openTix : null} tz={agendaHead(city, c).tz} apply={applyFor(c)} plan={hasAgenda ? <ItineraryBar city={city} /> : null}
         hero={{ img: c.img, label: [c.name, c.date].filter(Boolean).join(" · "), title: "Agenda", line: c.blurb, back: c.title, onBack: goEvent }} />
     );
   }
@@ -556,7 +561,7 @@ export function applyNewLook(v, self, opts) {
   // in the Ticket Purchase Experience. Fix this for mobile and desktop"). The list staff write in Admin › Tickets
   // sits under the ticket's line, on the computer drawer and the phone sheet alike. ----
   if (Array.isArray(v.tickets)) {
-    v.tickets = v.tickets.map((tk) => {
+    v.tickets = v.tickets.map((tk, tkAt) => {
       const clean = (a) => (Array.isArray(a) ? a : []).map((x) => String(x || "").trim()).filter(Boolean);
       const list = clean(tk.inclusions);
       // Dec 6 2026 (the owner): what the ticket does NOT include (Admin › Tickets › Not included), under the list.
@@ -570,6 +575,9 @@ export function applyNewLook(v, self, opts) {
           {after ? <p className="nl-after">{after}</p> : null}
           {list.length ? <ul className="nl-incl" aria-label={`${tk.name} includes`}>{list.map((x) => <li key={x}>{withPower(x, tk.pass)}</li>)}</ul> : null}
           {out.length ? <ul className="nl-incl nl-excl" aria-label={`${tk.name} doesn't include`}>{out.map((x) => <li key={x}><span className="nl-sr">Not included: </span>{x}</li>)}</ul> : null}
+          {/* Dec 22 2026 (the owner: "clearly visible when seeing the tickets. Currently, I have to scroll to the
+              end"): one small line over the first pass (CSS order: -1 lifts it above the pass's name). */}
+          {tkAt === 0 ? <ToolsBand kind="buy" city={s.city || ""} slim mini /> : null}
         </>
       ) };
     });

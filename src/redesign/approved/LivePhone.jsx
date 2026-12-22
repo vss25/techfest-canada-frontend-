@@ -156,7 +156,7 @@ export default class LivePhone extends ApprovedPhone {
     const tt = this.props.data && this.props.data.types;
     if (this.props.ticketsSoon) { v.tickets = []; v.hint = "Tickets for this event aren't on sale yet. Leave your email on this page and we'll tell you the moment they open."; v.fromPrice = "Tickets on sale soon"; }
     else if (tt && tt.length) v.fromPrice = "From $" + Math.round(Math.min(...tt.map((t) => Number(t.cents) || 0)) / 100);
-    if (v.c && v.c.mapsUrl) { v.mapsUrl = v.c.mapsUrl; v.mapNote = <VenueMap query={v.c.mapQuery || v.c.venueLine} title={`Map: ${v.c.venueLine}`} radius={12} />; }
+    if (v.c && v.c.mapsUrl) { v.mapsUrl = v.c.mapsUrl; v.venueHead = v.c.venue; v.venueSub = v.c.venueArea && v.c.venueArea !== v.c.venue ? v.c.venueArea : v.c.venueLine; v.mapNote = <VenueMap query={v.c.mapQuery || v.c.venueLine} title={`Map: ${v.c.venueLine}`} radius={12} />; }
     const spk = this.props.evSpeakers;
     // Same rule as the desktop site (LiveSite.jsx): "coming soon" until SPK_MIN, then two rows of two at most.
     const grid = speakerGrid(spk, 4, (e) => v.goSpeakers(e));

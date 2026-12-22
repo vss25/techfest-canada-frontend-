@@ -3,8 +3,8 @@ import { AgendaTable } from "./NewLook";
 import { ITINERARY_PATH, ROI_PATH } from "./ItineraryBar";
 import { cityPath, eventPagePath } from "./liveShared";
 import { PILLARS, PILLAR_LABEL } from "../../lib/itinerary";
-import { WAYS, audienceNote, hasAudience, matchScore, prospectsFor, suppliersFor } from "../../lib/prospects";
-import { BUDGET, GOALS, SELLER_DEFAULTS, calcSeller, recommend, tidy } from "../../lib/sellerRoi";
+import { WAYS, audienceNote, hasAudience, matchScore, meetingProspects, prospectsFor, suppliersFor } from "../../lib/prospects";
+import { GOALS, SELLER_DEFAULTS, budgetFor, calcSeller, recommend, tidy } from "../../lib/sellerRoi";
 import { count, dollars, times } from "../../lib/roi";
 import { shortTime } from "../../data/approvedAgendas";
 import { currentLang } from "../../i18n/lang";
@@ -226,17 +226,23 @@ export function SellerRoi({ stops, start, go }) {
 
   const found = useMemo(() => (cur ? prospectsFor(cur.id, pillars) : { groups: [], total: 0, people: [] }), [cur, pillars]);
   const fit = found.total ? found.groups.length / found.total : 0.6;
-  const r = useMemo(() => calcSeller(v, fit), [v, fit]);
+  // The Flagship Event's meetings come from the sponsorship sheet; a City Briefing's from the room (sellerRoi.js).
+  const kind = cur && cur.id === "tor" ? "flagship" : "city";
+  const flagship = kind === "flagship";
+  const range = budgetFor(kind);
+  const r = useMemo(() => calcSeller(v, fit, kind), [v, fit, kind]);
   const best = WAYS.find((w) => w.id === recommend(goals));
   const ask = cur ? eventPagePath(cur.id, "partner") : "/sponsor";
   // Whole people, so the three parts add up to the total the page shows.
-  const total = Math.round(r.conversations), table = Math.round(r.table), booked = Math.min(total - table, Math.round(r.booked)), reached = total - table - booked;
-  const t = tidy(v);
+  const total = Math.round(r.conversations), table = Math.round(r.table), booked = Math.min(total - table, Math.round(r.booked)), reached = total - table - booked - r.arranged;
+  const t = tidy(v, kind);
+  // Who those meetings could be with: as many names as meetings, between three and eight (prospects.js).
+  const meet = useMemo(() => (cur ? meetingProspects(cur.id, pillars, Math.max(3, Math.min(8, booked + r.arranged))) : []), [cur, pillars, booked, r.arranged]);
 
   const copy = () => {
     const lines = [
       `${cur ? cur.name : "The City Briefing"} (${cur ? cur.when : ""})`,
-      `Way of taking part: ${best.name}`,
+      ...(flagship ? [] : [`Way of taking part: ${best.name}`]),
       `Budget: ${dollars(r.budget)}`,
       `Buyer conversations: about ${total}`,
       `Estimated pipeline: ${dollars(r.pipeline)}`,
@@ -293,9 +299,11 @@ export function SellerRoi({ stops, start, go }) {
       </div>
 
       <div className="nx-card nx-calc-out" aria-live="polite">
-        <p className="nx-calc-best"><span>Best fit for your goals:</span> <b>{best.name}</b></p>
-        <Field label="Your budget" hint="A bigger budget puts you in front of more of the room.">
-          <Slide k="budget" v={v} on={on} min={BUDGET.min} max={BUDGET.max} step={BUDGET.step} show={dollars} />
+        {flagship
+          ? <p className="nx-calc-best"><b>Sponsoring the Flagship Event</b></p>
+          : <p className="nx-calc-best"><span>Best fit for your goals:</span> <b>{best.name}</b></p>}
+        <Field label="Your budget" hint={flagship ? "A bigger budget brings more one-to-one meetings arranged for you." : "A bigger budget puts you in front of more of the room."}>
+          <Slide k="budget" v={v} on={on} min={range.min} max={range.max} step={range.step} show={dollars} />
         </Field>
         <div className="nx-wiz-nums">
           <div><b translate="no">{total}</b><span>Buyer conversations</span></div>
@@ -305,15 +313,22 @@ export function SellerRoi({ stops, start, go }) {
         </div>
         <h3>How we worked it out</h3>
         <ol className="nx-calc-how">
-          <How n={table}>Buyers at your roundtable</How>
+          {flagship ? <How n={r.arranged}>One-to-one meetings arranged for you</How> : <How n={table}>Buyers at your roundtable</How>}
           <How n={`+ ${booked}`}>One-to-one meetings your team books</How>
-          <How n={`+ ${reached}`}>More buyers your budget puts you in front of</How>
+          {flagship ? null : <How n={`+ ${reached}`}>More buyers your budget puts you in front of</How>}
           <How sum n={total}>Buyer conversations</How>
           <How n={shown(r.opportunities)}><span translate="no">{whole(t.toOpp)}%</span> <span>become real opportunities</span></How>
           <How sum n={dollars(r.pipeline)}><span>Pipeline, each worth</span> <span translate="no">{dollars(t.dealValue)}</span></How>
           <How sum n={dollars(r.revenue)}><span>Revenue, when you win</span> <span translate="no">{whole(t.toWin)}%</span></How>
           <How n={times(r.ratio)}><span>Divided by your budget of</span> <span translate="no">{dollars(r.budget)}</span></How>
         </ol>
+        {meet.length ? (
+          <>
+            <h3>Who you could meet</h3>
+            <ul className="nx-calc-meet" translate="no">{meet.map((m) => <li key={m.name} title={m.group}>{m.name}</li>)}</ul>
+            <p className="nx-tool-note">{audienceNote(cur.id)}</p>
+          </>
+        ) : null}
         <p className="nx-tool-note">An estimate from your numbers and the size of the room, not a promise. Nothing you enter is sent to us or saved.</p>
         <div className="nx-tool-ctas">
           <a href={ask} className="nx-btn nx-solid" onClick={go(ask)}>Get the package details</a>

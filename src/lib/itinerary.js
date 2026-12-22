@@ -119,7 +119,7 @@ export const MAX_PICKS = 5;
 /** An event's sessions → one person's day.
     Where several sessions run at the same time and one fits the profile better, only that one is kept;
     when none stands out, all of them stay (the visitor chooses). The best few are marked as picks.
-    → { sessions: [session + { pick, reason }], picks, dropped, matched } */
+    → { sessions: [session + { pick, reason, fit (0..1 against the best session) }], picks, dropped, matched } */
 export function buildItinerary(sessions, profile) {
   const list = (sessions || []).filter((s) => s && s.title && s.time).slice().sort(byTime);
   const scored = list.map((s) => ({ s, ...scoreSession(s, profile) }));
@@ -141,7 +141,7 @@ export function buildItinerary(sessions, profile) {
   const top = new Set(kept.filter((x) => x.score > 0 && (chosen.has(x) || x.score >= best * 0.6))
     .sort((a, b) => (chosen.has(b) ? 1 : 0) - (chosen.has(a) ? 1 : 0) || b.score - a.score).slice(0, MAX_PICKS));
   return {
-    sessions: kept.map((x) => ({ ...x.s, pick: top.has(x), reason: top.has(x) ? x.reason : "" })),
+    sessions: kept.map((x) => ({ ...x.s, pick: top.has(x), reason: top.has(x) ? x.reason : "", fit: best > 0 ? x.score / best : 0 })),
     picks: top.size,
     dropped: drop.size,
     matched: !!(profile && profile.matched) && top.size > 0,

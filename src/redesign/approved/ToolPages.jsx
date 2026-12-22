@@ -5,9 +5,9 @@ import "./siteDark.css";
 import "./newLook.css";
 import "./toolPages.css";
 import { TopBar } from "./SiteBars";
-import { AgendaTable, PageHero } from "./NewLook";
+import { PageHero } from "./NewLook";
 import { CompanyInput, ITINERARY_PATH, ROI_PATH } from "./ItineraryBar";
-import { CITY_EVENT, PAGE_PATH, cityPath, eventPagePath } from "./liveShared";
+import { CITY_EVENT, PAGE_PATH, cityPath } from "./liveShared";
 import { findEvent, useEvents } from "../../lib/events";
 import { seasonStops } from "../../lib/seasonRail";
 import { toDesignSessions } from "../../data/approvedAgendas";
@@ -17,8 +17,10 @@ import useSeo from "../../hooks/useSeo";
 import useFrench from "../../i18n/useFrench";
 import { currentLang } from "../../i18n/lang";
 import { fetchTicketTypes } from "../../lib/ticketsApi";
-import { PILLARS, PILLAR_LABEL, buildItinerary, loadAsk, profileOf, saveAsk } from "../../lib/itinerary";
-import { KINDS, ROI_DEFAULTS, calcRoi, count, dollars, startingPass, times } from "../../lib/roi";
+import { buildItinerary, loadAsk, profileOf, saveAsk } from "../../lib/itinerary";
+import { ROI_DEFAULTS, calcRoi, count, dollars, startingPass, times } from "../../lib/roi";
+import { placeOf, sellingRole } from "../../lib/prospects";
+import { Report, SellerRoi } from "./SellerTools";
 
 /* =========================================================
    The site's two tools (Dec 22 2026, the owner, after the team meeting):
@@ -114,6 +116,7 @@ export function ItineraryPage() {
   const [f, setF] = useState({ company: handed.company || "", role: handed.role || "" });
   const [city, setCity] = useState(handed.city || "");
   const [focus, setFocus] = useState([]);
+  const [side, setSide] = useState("");   // "" = our guess, until the visitor chooses
   const [asked, setAsked] = useState(() => (handed.role || handed.company ? { company: handed.company || "", role: handed.role || "" } : null));
 
   const [all, setAll] = useState(null);
@@ -135,11 +138,13 @@ export function ItineraryPage() {
   const plan = useMemo(() => {
     if (!ev || !asked) return null;
     const own = (all || []).filter((s) => (s.eventIds || []).includes(ev._id));
-    const made = buildItinerary(own, profileOf(asked.company, asked.role, focus));
+    const at = placeOf(asked.company, cur.id);
+    const mine = focus.length || !at || !at.pillar ? focus : [at.pillar];
+    const made = buildItinerary(own, profileOf(asked.company, asked.role, mine));
     const rows = toDesignSessions(made.sessions.map((s) => ({ ...s, featured: s.pick, description: s.pick ? s.reason : "" })), ev._id)
       .map((r) => ({ ...r, canApply: false, who: r.who === "Speakers to be announced" ? "" : r.who }));
     return { ...made, rows };
-  }, [ev, asked, all, focus]);
+  }, [ev, cur, asked, all, focus]);
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const submit = (e) => {
@@ -148,11 +153,19 @@ export function ItineraryPage() {
     try { saveAsk(window.sessionStorage, { ...f, city: cur ? cur.id : "" }); } catch { /* storage off */ }
   };
   const toggle = (k) => setFocus(focus.includes(k) ? focus.filter((x) => x !== k) : [...focus, k]);
-  const go = (to) => act(() => { navigate(to); window.scrollTo(0, 0); });
+  const go = (to, state) => act(() => { navigate(to, state ? { state } : undefined); window.scrollTo(0, 0); });
   const busy = loading || all === null;
 
+  // Selling to the room or buying from it: the company's place in the brochure's lists decides when it is
+  // known, a selling job title next; the visitor can always switch. Sellers are who this page is mainly for.
+  const place = cur && asked ? placeOf(asked.company, cur.id) : null;
+  const guess = place && place.side === "buyer" && !sellingRole(asked && asked.role) ? "buyer" : "seller";
+  const who = side || guess;
+  // A technology company from the brochure brings its own field until the visitor chooses one.
+  const pillars = focus.length || !place || !place.pillar || who !== "seller" ? focus : [place.pillar];
+
   return (
-    <Shell stops={stops} label="Plan my day" title="Your day, built around your role" line="Tell us where you work and what you do. We mark the sessions that fit and choose between the ones that run at the same time.">
+    <Shell stops={stops} label="Plan my day" title="See who is in the room for you" line="Tell us where you work and what you do. We show the people worth meeting, the sessions to be in and the ways to take part.">
       <section className="nx-s"><div className="nx-wrap">
         <form className="nx-plan nx-plan-page" onSubmit={submit} aria-label="Plan my day">
           <label><span>I work at</span><CompanyInput value={f.company} onChange={set("company")} city={cur ? cur.id : ""} /></label>
@@ -162,46 +175,22 @@ export function ItineraryPage() {
               {ready.length ? ready.map((x) => <option key={x.id} value={x.id}>{`${x.name} · ${x.when}`}</option>) : <option value="">{busy ? "Loading" : "No agenda published yet"}</option>}
             </select>
           </label>
-          <button type="submit" className="nx-btn nx-plan-go" disabled={!ready.length}>Build my day</button>
+          <button type="submit" className="nx-btn nx-plan-go" disabled={!ready.length}>Show my report</button>
         </form>
+        <div className="nx-tool-side">
+          <span>I am coming to</span>
+          <div className="nx-tabs" role="group" aria-label="Why you are coming">
+            <button type="button" className={who === "seller" ? "on" : ""} aria-pressed={who === "seller"} onClick={() => setSide("seller")}>Meet buyers</button>
+            <button type="button" className={who === "buyer" ? "on" : ""} aria-pressed={who === "buyer"} onClick={() => setSide("buyer")}>Find solutions</button>
+          </div>
+        </div>
         <p className="nx-tool-note">Worked out on this page. What you type is not sent to us or saved.</p>
 
         {busy ? <div className="nx-tool-wait" aria-busy="true" /> : null}
 
-        {!busy && plan ? (
-          <div className="nx-tool-out">
-            <div className="nx-agt-top">
-              <div>
-                <span className="nx-agt-eyebrow">{cur.name}</span>
-                <h2 className="nx-agt-title">Your day</h2>
-              </div>
-              <span className="nx-agt-date">{cur.when}</span>
-            </div>
-            {asked.role || asked.company ? (
-              <p className="nx-tool-for">
-                <span>Planned for</span> <b translate="no">{[asked.role, asked.company].filter(Boolean).join(" · ")}</b>
-              </p>
-            ) : null}
-            <div className="nx-tool-focus">
-              <span>Add the topics you care about most</span>
-              <div className="nx-pform-pick" role="group" aria-label="Topics">
-                {PILLARS.map((k) => <button key={k} type="button" className={focus.includes(k) ? "on" : ""} aria-pressed={focus.includes(k)} onClick={() => toggle(k)}>{PILLAR_LABEL[k]}</button>)}
-              </div>
-            </div>
-            {plan.matched
-              ? <p className="nx-tool-key"><i aria-hidden="true" />Highlighted sessions are the ones picked for you.</p>
-              : <p className="nx-tool-key nx-tool-miss">We could not place that role yet, so this is the whole day. Choose the topics you care about above and we will mark the sessions for you.</p>}
-            <AgendaTable sessions={plan.rows} />
-            {plan.dropped ? <p className="nx-tool-note">Where sessions run at the same time, we kept the one closest to you. The full agenda has all of them.</p> : null}
-            <div className="nx-tool-ctas">
-              <a href={`${cityPath(cur.id)}/tickets`} className="nx-btn nx-buy" onClick={go(`${cityPath(cur.id)}/tickets`)}>Get tickets</a>
-              <a href={`${cityPath(cur.id)}/agenda`} className="nx-btn nx-ghost" onClick={go(`${cityPath(cur.id)}/agenda`)}>See the full agenda</a>
-              <a href={ROI_PATH} className="nx-btn nx-ghost" onClick={go(ROI_PATH)}>Work out your return</a>
-            </div>
-          </div>
-        ) : null}
+        {!busy && plan ? <Report cur={cur} asked={asked} side={who} pillars={pillars} togglePillar={toggle} plan={plan} go={go} /> : null}
 
-        {!busy && !plan && ready.length ? <p className="nx-tool-empty">Add your company and job title above to see your day.</p> : null}
+        {!busy && !plan && ready.length ? <p className="nx-tool-empty">Add your company and job title above to see your report.</p> : null}
 
         {!busy && waiting.length ? (
           <div className="nx-card nx-tool-soon">
@@ -222,8 +211,6 @@ export function ItineraryPage() {
 
 /* A count that may be a fraction, with the decimal comma in French ("3,2"). */
 const shown = (n) => (currentLang() === "fr" ? count(n).replace(".", ",") : count(n));
-const KIND_LABEL = { attend: "Attending", exhibit: "Exhibiting", sponsor: "Sponsoring" };
-
 function Num({ label, hint, k, v, on, prefix, suffix, step = 1 }) {
   return (
     <label className="nx-roi-f">
@@ -241,7 +228,25 @@ function Num({ label, hint, k, v, on, prefix, suffix, step = 1 }) {
 export function RoiPage() {
   const { byCity, stops } = useSeason();
   const navigate = useNavigate();
-  useSeo("ROI calculator · The Tech Festival Canada", "Put your own numbers in and see what attending, exhibiting or sponsoring could cost and bring back.");
+  const location = useLocation();
+  useSeo("ROI calculator · The Tech Festival Canada", "See what a roundtable seat or a sponsorship at a City Briefing could bring your company, from your own numbers.");
+  const [mode, setMode] = useState("sell");
+  const go = (to, state) => act(() => { navigate(to, state ? { state } : undefined); window.scrollTo(0, 0); });
+  return (
+    <Shell stops={stops} label="ROI calculator" title="Work out your return" line="Choose your goals, put a value on a new customer and see what a day in the room could bring your company.">
+      <section className="nx-s"><div className="nx-wrap">
+        <div className="nx-tabs nx-roi-mode" role="group" aria-label="How you are taking part">
+          <button type="button" className={mode === "sell" ? "on" : ""} aria-pressed={mode === "sell"} onClick={() => setMode("sell")}>Taking a seat or sponsoring</button>
+          <button type="button" className={mode === "attend" ? "on" : ""} aria-pressed={mode === "attend"} onClick={() => setMode("attend")}>Attending</button>
+        </div>
+        {mode === "sell" ? <SellerRoi stops={stops} start={location.state} go={go} /> : <AttendRoi byCity={byCity} stops={stops} go={go} />}
+      </div></section>
+    </Shell>
+  );
+}
+
+/** The delegate's calculator: a pass, travel and what the day could bring. Pass prices are the event's own. */
+function AttendRoi({ byCity, stops, go }) {
   const [raw, setV] = useState({ ...ROI_DEFAULTS });
   const [city, setCity] = useState("");
   const [typesFor, setTypesFor] = useState({ key: "", list: null });
@@ -261,19 +266,11 @@ export function RoiPage() {
 
   const on = (k, val) => { if (k === "passPrice") setPassTouched(true); setV((old) => ({ ...old, [k]: val })); };
   const r = useMemo(() => calcRoi(v), [v]);
-  const go = (to) => act(() => { navigate(to); window.scrollTo(0, 0); });
-  const next = v.kind === "attend" ? { to: cur ? `${cityPath(cur.id)}/tickets` : "/tickets", label: "Get tickets", cls: "nx-buy" }
-    : v.kind === "exhibit" ? { to: cur ? eventPagePath(cur.id, "exhibit") : PAGE_PATH.exhibit, label: "Ask about exhibiting", cls: "nx-solid" }
-    : { to: cur ? eventPagePath(cur.id, "partner") : PAGE_PATH.partner, label: "Ask about sponsoring", cls: "nx-solid" };
+  const next = { to: cur ? `${cityPath(cur.id)}/tickets` : "/tickets", label: "Get tickets", cls: "nx-buy" };
 
   return (
-    <Shell stops={stops} label="ROI calculator" title="Work out your return" line="Put in your own numbers and see what coming could cost and what it could bring back.">
-      <section className="nx-s"><div className="nx-wrap nx-roi">
+      <div className="nx-roi">
         <div className="nx-roi-form">
-          <div className="nx-tabs" role="group" aria-label="How you are taking part">
-            {KINDS.map((k) => <button key={k} type="button" aria-pressed={v.kind === k} className={v.kind === k ? "on" : ""} onClick={() => on("kind", k)}>{KIND_LABEL[k]}</button>)}
-          </div>
-
           <fieldset>
             <legend>Your team</legend>
             <label className="nx-roi-f"><span>Event</span>
@@ -297,7 +294,6 @@ export function RoiPage() {
                 ))}
               </div>
             ) : null}
-            {v.kind !== "attend" ? <Num label="Booth or sponsorship package" hint="The price our team quoted you." k="packagePrice" v={v} on={on} prefix="$" step={100} /> : null}
             <Num label="Flights, per person" k="flights" v={v} on={on} prefix="$" step={10} />
             <Num label="Hotel, per night" k="hotelNight" v={v} on={on} prefix="$" step={10} />
             <Num label="Nights" k="nights" v={v} on={on} />
@@ -337,7 +333,6 @@ export function RoiPage() {
             <a href={ITINERARY_PATH} className="nx-btn nx-ghost" onClick={go(ITINERARY_PATH)}>Plan my day</a>
           </div>
         </aside>
-      </div></section>
-    </Shell>
+      </div>
   );
 }

@@ -98,6 +98,21 @@ export function prospectsFor(city, pillars) {
   return { groups: groups.map(({ title, orgs, fit, rank }) => ({ title, orgs, fit, share: rank / top })), total: buyers.length, people: people.slice(0, 8) };
 }
 
+/* Potential meetings (Dec 22 2026, the owner: "show potential meeting prospects"): up to `n` organisations
+   from the audience groups that fit, best group first, one from each in turn so the list is not all one
+   sector. From the event's published list only; [] for an event without one. */
+export function meetingProspects(city, pillars, n = 6) {
+  const { groups } = prospectsFor(city, pillars);
+  const out = [];
+  for (let i = 0; out.length < n && groups.some((g) => g.orgs.length > i); i += 1) {
+    for (const g of groups) {
+      if (out.length >= n) break;
+      if (g.orgs[i]) out.push({ name: g.orgs[i], group: g.title });
+    }
+  }
+  return out;
+}
+
 /* The technology companies a buyer would want to meet for these pillars (all five when none is chosen). */
 export function suppliersFor(city, pillars) {
   const list = LISTS[city];

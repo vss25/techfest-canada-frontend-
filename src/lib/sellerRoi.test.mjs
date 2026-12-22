@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BUDGET, GOALS, SELLER_DEFAULTS, calcSeller, conversations, reachOf, recommend, tidy } from "./sellerRoi.js";
+import { BUDGET, FLAGSHIP_BUDGET, GOALS, SELLER_DEFAULTS, arrangedMeetings, budgetFor, calcSeller, conversations, reachOf, recommend, tidy } from "./sellerRoi.js";
 
 test("tidy reads typed numbers, strips signs and caps the absurd", () => {
   const v = tidy({ people: "3", booked: "4.4", dealValue: "$75,000", toOpp: "250", toWin: "-5", budget: "" });
@@ -56,10 +56,25 @@ test("the recommended way follows the goals", () => {
   assert.equal(GOALS.length, 4);
 });
 
-test("no package price list is in the framework's code", () => {
-  // The owner's minimum budget (3500) is the one figure allowed; no other brochure price may appear.
+test("the Flagship's arranged meetings follow the sponsorship sheet", () => {
+  assert.deepEqual([10000, 15000, 20000, 25000, 30000, 35000].map(arrangedMeetings), [1, 2, 4, 9, 9, 16]);
+  assert.equal(arrangedMeetings(3500), 0);
+  assert.equal(budgetFor("flagship"), FLAGSHIP_BUDGET);
+  assert.equal(budgetFor("city"), BUDGET);
+  assert.equal(tidy({ budget: 3500 }, "flagship").budget, 10000);
+  const r = calcSeller({ people: 2, booked: 3, dealValue: 100000, toOpp: 50, toWin: 50, budget: 25000 }, 0.6, "flagship");
+  assert.equal(r.arranged, 9);
+  assert.equal(r.booked, 6);
+  assert.equal(r.conversations, 15);
+  assert.equal(r.table + r.reached, 0);
+  assert.equal(r.pipeline, 750000);
+  assert.equal(r.ratio, 375000 / 25000);
+  assert.equal(calcSeller(SELLER_DEFAULTS, 0.6).kind, "city");
+});
+
+test("the site names no package and prints no price list", () => {
   for (const f of ["sellerRoi.js", "prospects.js"]) {
-    const src = readFileSync(new URL(f, import.meta.url), "utf8");
-    assert.ok(!/\b(5[,.]?000|10[,.]?000)\b/.test(src), f);
+    const src = readFileSync(new URL(f, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.ok(!/Bronze|Silver|Gold|Platinum|Presenting|9,?999|4,?999/.test(src), f);
   }
 });

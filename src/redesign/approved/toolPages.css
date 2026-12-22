@@ -190,6 +190,8 @@
 .ap-root .nx-calc-how li.sum { border-top: 1px solid var(--nl-line); color: var(--nl-text); }
 .ap-root .nx-calc-how li.sum b { font-weight: 700; }
 .ap-root .nx-calc .nx-tool-note { margin: 0; font-size: 11px; }
+.ap-root .nx-calc-meet { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.ap-root .nx-calc-meet li { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--nl-line); background: rgba(255, 255, 255, 0.04); font-size: 11px; line-height: 1.4; color: var(--nl-text); }
 .ap-root .nx-calc .nx-tool-ctas { margin-top: 0; gap: 8px; }
 .ap-root .nx-calc .nx-tool-ctas .nx-btn { flex: 1 1 auto; height: 40px; font-size: 13px; }
 .ap-root .nx-calc-links { margin: 0; display: flex; gap: 16px; font-size: 12px; }

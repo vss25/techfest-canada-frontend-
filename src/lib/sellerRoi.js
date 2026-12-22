@@ -9,8 +9,8 @@
    the room, roundtables under the Chatham House Rule, the share of buyers at a table). They are STARTER
    figures by Claude for the sales team to correct, and the page never prints them, only what they lead to.
 
-   No package price is in this file or anywhere in the site's code. The visitor sets their own budget
-   (BUDGET, from the owner's minimum up). Pure; tests: sellerRoi.test.mjs.
+   The visitor sets their own budget (BUDGET, from the owner's minimum up). The Flagship's meetings follow
+   the sponsorship sheet (ARRANGED); no package is named and no price list is printed. Pure; tests: sellerRoi.test.mjs.
 ========================================================= */
 
 /* Inside the framework, never printed. */
@@ -23,6 +23,17 @@ const ROOM = { delegates: 110, buyerShare: 0.55, tableSeats: 15 };
    the budget is the visitor's own number, and the page never says what a budget buys. */
 export const BUDGET = { min: 3500, max: 15000, step: 500 };
 const REACH = { min: 0.1, max: 0.4 };
+/* The Flagship Event (Dec 22 2026, the owner: "use the spreadsheet for sponsorship to offer the number of
+   meetings"; chosen: add the Flagship, its meetings follow the sheet exactly). Source: "Sponsorships and
+   Entitlements TTFC.xlsx", sheet "2027 Main Event", rows "1:1 Meetings - Main Event" plus "1:1 Meetings -
+   City Briefings", by package price rounded up to the slider's step: 1, 2, 2+2, 4+5 and 6+10 meetings.
+   The page shows the meetings a budget brings, never a package name or a price list. When the sheet
+   changes, change ARRANGED here. */
+export const FLAGSHIP_BUDGET = { min: 10000, max: 35000, step: 5000 };
+const ARRANGED = [[35000, 16], [25000, 9], [20000, 4], [15000, 2], [10000, 1]];
+export const arrangedMeetings = (budget) => (ARRANGED.find(([from]) => (Number(budget) || 0) >= from) || [0, 0])[1];
+export const budgetFor = (kind) => (kind === "flagship" ? FLAGSHIP_BUDGET : BUDGET);
+
 export function reachOf(budget) {
   const b = Math.max(BUDGET.min, Math.min(BUDGET.max, Number(budget) || 0));
   return REACH.min + (REACH.max - REACH.min) * Math.sqrt((b - BUDGET.min) / (BUDGET.max - BUDGET.min));
@@ -39,7 +50,7 @@ export const GOALS = [
 export const SELLER_DEFAULTS = { people: 2, booked: 4, dealValue: 50000, toOpp: 20, toWin: 20, budget: BUDGET.min };
 const LIMIT = { people: 20, booked: 15, dealValue: 100000000, toOpp: 100, toWin: 100, budget: 100000000 };
 
-export function tidy(input = {}) {
+export function tidy(input = {}, kind = "city") {
   const out = {};
   for (const k of Object.keys(SELLER_DEFAULTS)) {
     const raw = input[k];
@@ -47,7 +58,8 @@ export function tidy(input = {}) {
     out[k] = Number.isFinite(n) && n > 0 ? Math.min(n, LIMIT[k]) : 0;
   }
   out.people = Math.round(out.people); out.booked = Math.round(out.booked);
-  out.budget = Math.max(BUDGET.min, Math.min(BUDGET.max, out.budget));
+  const range = budgetFor(kind);
+  out.budget = Math.max(range.min, Math.min(range.max, out.budget));
   return out;
 }
 
@@ -73,15 +85,24 @@ export function conversations(v, fit = 0.6) {
   return { table, booked, reached, total: table + booked + reached };
 }
 
-/* → { table, booked, reached, conversations, opportunities, customers, pipeline, revenue, budget, ratio } */
-export function calcSeller(input, fit = 0.6) {
-  const v = tidy(input);
-  const c = conversations(v, fit);
+/* The Flagship's conversations: the one-to-one meetings the sheet arranges for that budget, plus the ones the
+   team books itself. No roundtable or room share: the Flagship has no published audience list to count. */
+export function flagshipConversations(v) {
+  const arranged = arrangedMeetings(v.budget);
+  const booked = Math.max(1, v.people) * v.booked;
+  return { arranged, booked, total: arranged + booked };
+}
+
+/* kind "city" → { table, booked, reached, … }; kind "flagship" → { arranged, booked, … }; both then
+   { conversations, opportunities, customers, pipeline, revenue, budget, ratio }. */
+export function calcSeller(input, fit = 0.6, kind = "city") {
+  const v = tidy(input, kind);
+  const c = kind === "flagship" ? flagshipConversations(v) : conversations(v, fit);
   const opportunities = c.total * (v.toOpp / 100);
   const customers = opportunities * (v.toWin / 100);
   const revenue = customers * v.dealValue;
   return {
-    table: c.table, booked: c.booked, reached: c.reached, conversations: c.total,
+    kind, table: c.table || 0, booked: c.booked, reached: c.reached || 0, arranged: c.arranged || 0, conversations: c.total,
     opportunities, customers, pipeline: opportunities * v.dealValue, revenue,
     budget: v.budget, ratio: revenue / v.budget,
   };

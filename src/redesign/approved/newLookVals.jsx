@@ -16,7 +16,7 @@ import { homeEyebrow } from "../../lib/homeLayout";
 import { SPK_MIN } from "./speakerGrid";
 import { heroStillOnly } from "../../lib/siteFiles";
 import { EventBar, PartnerForm, TopBar } from "./SiteBars";
-import ItineraryBar, { ITINERARY_PATH, ROI_PATH } from "./ItineraryBar";
+import ItineraryBar, { ITINERARY_PATH, ROI_PATH, ToolsBand } from "./ItineraryBar";
 import { INVITED_NOTE, VANCOUVER_2027_INVITED } from "../../data/invitedVancouver2027";
 import { MONTREAL_INVITED_NOTE, MONTREAL_2027_INVITED } from "../../data/invitedMontreal2027";
 import { PRESS } from "../../data/press";
@@ -460,10 +460,11 @@ export function applyNewLook(v, self, opts) {
   // Nov 27 2026 (the owner: "Remove sponsorship packages completely. We want to capture the lead. So, we will
   // send it after the person has provided the details"). The packages comparison is gone from the Sponsor page,
   // the Partners page and every event page; the Sponsor page asks for the visitor's details instead.
-  if (v.pg && v.pg.partner) v.sponsorCompare = <PartnerForm onSend={sendPartner("sponsor page")} />;
+  // Dec 22 2026 (the owner: the two tools are shown "when I click on tickets, sponsorship etc."): over the form.
+  if (v.pg && v.pg.partner) v.sponsorCompare = <><div className="nx-wrap nx-tools-at"><ToolsBand kind="sell" city={s.city || ""} /></div><PartnerForm onSend={sendPartner("sponsor page")} /></>;
   // Every event's Exhibit page is "coming soon" until exhibiting is finalised (Dec 1 2026, the owner).
   // Dec 1 2026: until the event's "Exhibit page is ready" switch is on (Admin › Event pages).
-  if (v.pg && v.pg.exhibit && !c.exhibitOpen) v.exhibitSoon = <ExhibitSoon city={c.name || "this event"} />;
+  if (v.pg && v.pg.exhibit && !c.exhibitOpen) v.exhibitSoon = <><ExhibitSoon city={c.name || "this event"} /><div className="nx-wrap nx-tools-at"><ToolsBand kind="sell" city={s.city || ""} /></div></>;
   // An event's Exhibitors page asks would-be exhibitors to get in touch (the owner, Nov 27 2026: "provide contact
   // us form for exhibitor page. The exhibitor page should be linked to an event"). The enquiry names the event.
   if (v.pg && v.pg.exhibitors && s.city) {
@@ -560,7 +561,7 @@ export function applyNewLook(v, self, opts) {
   // in the Ticket Purchase Experience. Fix this for mobile and desktop"). The list staff write in Admin › Tickets
   // sits under the ticket's line, on the computer drawer and the phone sheet alike. ----
   if (Array.isArray(v.tickets)) {
-    v.tickets = v.tickets.map((tk) => {
+    v.tickets = v.tickets.map((tk, tkAt, tkAll) => {
       const clean = (a) => (Array.isArray(a) ? a : []).map((x) => String(x || "").trim()).filter(Boolean);
       const list = clean(tk.inclusions);
       // Dec 6 2026 (the owner): what the ticket does NOT include (Admin › Tickets › Not included), under the list.
@@ -574,6 +575,8 @@ export function applyNewLook(v, self, opts) {
           {after ? <p className="nl-after">{after}</p> : null}
           {list.length ? <ul className="nl-incl" aria-label={`${tk.name} includes`}>{list.map((x) => <li key={x}>{withPower(x, tk.pass)}</li>)}</ul> : null}
           {out.length ? <ul className="nl-incl nl-excl" aria-label={`${tk.name} doesn't include`}>{out.map((x) => <li key={x}><span className="nl-sr">Not included: </span>{x}</li>)}</ul> : null}
+          {/* Dec 22 2026: under the last pass, the way into the two tools. */}
+          {tkAt === tkAll.length - 1 ? <ToolsBand kind="buy" city={s.city || ""} slim /> : null}
         </>
       ) };
     });

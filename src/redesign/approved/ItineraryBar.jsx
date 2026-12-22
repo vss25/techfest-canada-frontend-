@@ -41,3 +41,32 @@ export default function ItineraryBar({ city = "" }) {
     </form>
   );
 }
+
+/* The way into the two tools from the pages where someone decides to come (Dec 22 2026, the owner: "put the UX
+   such that this is shown when I click on tickets, sponsorship etc.").
+   kind "sell": the Sponsor and Exhibit pages; kind "buy": under the passes in the Tickets panel (slim). */
+export function ToolsBand({ kind = "sell", city = "", slim = false }) {
+  const navigate = useNavigate();
+  const go = (to) => (e) => {
+    e.preventDefault();
+    if (to === ITINERARY_PATH && city) { try { saveAsk(window.sessionStorage, { company: "", role: "", city }); } catch { /* storage off */ } }
+    navigate(to, { state: city ? { city } : undefined });
+    window.scrollTo(0, 0);
+  };
+  const sell = kind === "sell";
+  return (
+    <aside className={`nx-card nx-tools-band${slim ? " nx-tools-slim" : ""}`} data-dark="1" aria-label={sell ? "Is it worth it for your company?" : "Not sure yet?"}>
+      <div>
+        <span className="nx-agt-eyebrow">{sell ? "Before you decide" : "Not sure yet?"}</span>
+        <h3>{sell ? "See who you would meet, and what it could bring" : "See your day and what it could bring"}</h3>
+        <p>{sell
+          ? "Tell us what you sell. We show the buyers in the room for you and an estimate of the pipeline a seat or a sponsorship could open."
+          : "Tell us where you work and what you do. We pick the sessions for you and estimate what the day could return."}</p>
+      </div>
+      <div className="nx-tool-ctas">
+        <a href={ITINERARY_PATH} className="nx-btn nx-solid" onClick={go(ITINERARY_PATH)}>{sell ? "See who is in the room" : "Plan my day"}</a>
+        <a href={ROI_PATH} className="nx-btn nx-ghost" onClick={go(ROI_PATH)}>Work out your return</a>
+      </div>
+    </aside>
+  );
+}

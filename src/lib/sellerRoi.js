@@ -6,18 +6,27 @@
    The framework: a way of taking part (prospects.js WAYS) puts a company in front of a number of buyers; the
    visitor's own numbers (what a customer is worth, how often a conversation becomes one) turn that into
    pipeline and revenue. ROOM and REACH are the framework's inside: they are read from the brochures (size of
-   the room, roundtables under the Chatham House Rule, the share of buyers at a table) and from what each
-   package puts in front of the room. They are STARTER figures by Claude for the sales team to correct, and
-   the page never prints them, only what they lead to.
+   the room, roundtables under the Chatham House Rule, the share of buyers at a table). They are STARTER
+   figures by Claude for the sales team to correct, and the page never prints them, only what they lead to.
 
-   No package price is in this file or anywhere in the site's code. A visitor who wants a return multiple
-   types their own budget. Pure; tests: sellerRoi.test.mjs.
+   No package price is in this file or anywhere in the site's code. The visitor sets their own budget
+   (BUDGET, from the owner's minimum up). Pure; tests: sellerRoi.test.mjs.
 ========================================================= */
 
 /* Inside the framework, never printed. */
 const ROOM = { delegates: 110, buyerShare: 0.55, tableSeats: 15 };
-/* Beyond the roundtable seat every way includes: the share of the room's other buyers a package brings to you. */
-const REACH = { seat: 0, pillar: 0.1, reception: 0.22, host: 0.38 };
+
+/* The budget the visitor sets (Dec 22 2026, the owner: "minimum budget at 3500, and the number of meetings
+   scale as the budget increases"). Beyond the roundtable and the meetings a team books, a budget puts a
+   company in front of a share of the room's other buyers: REACH.min of them at the smallest budget, rising
+   to REACH.max at the largest, quickly at first and then more slowly. No package price is in this file:
+   the budget is the visitor's own number, and the page never says what a budget buys. */
+export const BUDGET = { min: 3500, max: 15000, step: 500 };
+const REACH = { min: 0.1, max: 0.4 };
+export function reachOf(budget) {
+  const b = Math.max(BUDGET.min, Math.min(BUDGET.max, Number(budget) || 0));
+  return REACH.min + (REACH.max - REACH.min) * Math.sqrt((b - BUDGET.min) / (BUDGET.max - BUDGET.min));
+}
 
 export const WAY_IDS = ["seat", "pillar", "reception", "host"];
 export const GOALS = [
@@ -27,7 +36,7 @@ export const GOALS = [
   { id: "room", label: "Be in front of the whole room", ways: { host: 3, reception: 1 } },
 ];
 
-export const SELLER_DEFAULTS = { people: 2, booked: 4, dealValue: 50000, toOpp: 20, toWin: 20, budget: "" };
+export const SELLER_DEFAULTS = { people: 2, booked: 4, dealValue: 50000, toOpp: 20, toWin: 20, budget: BUDGET.min };
 const LIMIT = { people: 20, booked: 15, dealValue: 100000000, toOpp: 100, toWin: 100, budget: 100000000 };
 
 export function tidy(input = {}) {
@@ -38,6 +47,7 @@ export function tidy(input = {}) {
     out[k] = Number.isFinite(n) && n > 0 ? Math.min(n, LIMIT[k]) : 0;
   }
   out.people = Math.round(out.people); out.booked = Math.round(out.booked);
+  out.budget = Math.max(BUDGET.min, Math.min(BUDGET.max, out.budget));
   return out;
 }
 
@@ -48,35 +58,31 @@ export function recommend(goalIds) {
   return WAY_IDS.reduce((best, w) => (votes[w] > votes[best] ? w : best), "seat");
 }
 
-/* Buyer conversations one way brings. fit = the share of the room that buys what this company sells (0..1,
-   prospects.js); booked = one-to-one meetings each person books in the app. */
-export function conversations(way, v, fit = 0.6) {
+/* The buyer conversations a day brings, in the three parts the page explains:
+     table    the buyers at the company's roundtable
+     booked   the one-to-one meetings its people book in the event app
+     reached  the other buyers its budget puts it in front of, of those who buy what it sells
+   fit = the share of the room that buys what this company sells (0..1, prospects.js). Never more than the
+   buyers the room holds. */
+export function conversations(v, fit = 0.6) {
   const buyers = ROOM.delegates * ROOM.buyerShare;
   const table = (ROOM.tableSeats - 1) * ROOM.buyerShare;
   const share = Math.max(0, Math.min(1, fit));
-  const inbound = (buyers - table) * (REACH[way] || 0) * share;
-  const booked = Math.max(1, v.people) * v.booked;
-  return Math.min(buyers, table + inbound + booked);
+  const booked = Math.min(buyers - table, Math.max(1, v.people) * v.booked);
+  const reached = Math.min(buyers - table - booked, (buyers - table) * reachOf(v.budget) * share);
+  return { table, booked, reached, total: table + booked + reached };
 }
 
-/* → { way, conversations, opportunities, pipeline, customers, revenue, ratio, breakEven, ways: [{ id, pipeline, share }] } */
-export function calcSeller(input, way = "seat", fit = 0.6) {
+/* → { table, booked, reached, conversations, opportunities, customers, pipeline, revenue, budget, ratio } */
+export function calcSeller(input, fit = 0.6) {
   const v = tidy(input);
-  const one = (w) => {
-    const c = conversations(w, v, fit);
-    const opportunities = c * (v.toOpp / 100);
-    const customers = opportunities * (v.toWin / 100);
-    return { conversations: c, opportunities, customers, pipeline: opportunities * v.dealValue, revenue: customers * v.dealValue };
-  };
-  const all = WAY_IDS.map((id) => ({ id, ...one(id) }));
-  const top = Math.max(...all.map((x) => x.pipeline), 1);
-  const mine = all.find((x) => x.id === way) || all[0];
+  const c = conversations(v, fit);
+  const opportunities = c.total * (v.toOpp / 100);
+  const customers = opportunities * (v.toWin / 100);
+  const revenue = customers * v.dealValue;
   return {
-    way: mine.id, conversations: mine.conversations, opportunities: mine.opportunities, customers: mine.customers,
-    pipeline: mine.pipeline, revenue: mine.revenue,
-    // Only with the visitor's own budget: no package price is known here.
-    ratio: v.budget > 0 ? mine.revenue / v.budget : null,
-    breakEven: v.budget > 0 && v.dealValue > 0 ? v.budget / v.dealValue : null,
-    ways: all.map((x) => ({ id: x.id, pipeline: x.pipeline, conversations: x.conversations, share: x.pipeline / top })),
+    table: c.table, booked: c.booked, reached: c.reached, conversations: c.total,
+    opportunities, customers, pipeline: opportunities * v.dealValue, revenue,
+    budget: v.budget, ratio: revenue / v.budget,
   };
 }

@@ -30,6 +30,10 @@ import BrandHome from "./redesign/BrandHome";
 const ApprovedSite = lazy(() => import("./redesign/approved/ApprovedSite"));
 // The approved design, live: every screen of board 12 at its own address (redesign step 2).
 const ApprovedRoute = lazy(() => import("./redesign/approved/LiveSite"));
+// The site's two tools (Dec 22 2026): "plan my day" and the ROI calculator (src/redesign/approved/ToolPages.jsx).
+const ItineraryPage = lazy(() => import("./redesign/approved/ToolPages").then((m) => ({ default: m.ItineraryPage })));
+const RoiPage = lazy(() => import("./redesign/approved/ToolPages").then((m) => ({ default: m.RoiPage })));
+const tool = (el) => <Suspense fallback={<div style={{ minHeight: "100vh", background: "#0C091F" }} aria-busy="true" />}>{el}</Suspense>;
 const live = (fallback) => <Suspense fallback={<div style={{ minHeight: "100vh", background: "#151035" }} aria-busy="true" />}><ApprovedRoute fallback={fallback} /></Suspense>;
 import "./redesign/skin.css";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -200,6 +204,8 @@ function App() {
         <Route path="/exhibit/india-pavilion" element={<IndiaPavilion />} />
         <Route path="/exhibit/india-pavilion/pay" element={<PavilionPayment />} />
         <Route path="/brochures" element={<Brochures />} />
+        <Route path="/my-itinerary" element={tool(<ItineraryPage />)} />
+        <Route path="/roi-calculator" element={tool(<RoiPage />)} />
         <Route path="/venue" element={live(null)} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/awards" element={live(null)} />

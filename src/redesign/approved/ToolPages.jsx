@@ -17,7 +17,8 @@ import useSeo from "../../hooks/useSeo";
 import useFrench from "../../i18n/useFrench";
 import { currentLang } from "../../i18n/lang";
 import { fetchTicketTypes } from "../../lib/ticketsApi";
-import { buildItinerary, loadAsk, profileOf, saveAsk } from "../../lib/itinerary";
+import { PILLAR_LABEL, buildItinerary, loadAsk, profileOf, saveAsk } from "../../lib/itinerary";
+import { lookupCompany } from "../../lib/companyLookup";
 import { ROI_DEFAULTS, calcRoi, count, dollars, startingPass, times } from "../../lib/roi";
 import { placeOf, sellingRole } from "../../lib/prospects";
 import { Report, SellerRoi } from "./SellerTools";
@@ -135,16 +136,32 @@ export function ItineraryPage() {
   const cur = ready.find((x) => x.id === city) || ready[0] || null;
   const ev = cur ? byCity[cur.id] : null;
 
+  // Where the company sits in the brochure's lists; a company that is not there is looked up in the public
+  // directory (src/lib/companyLookup.js), which also says what sectors it works in.
+  const place = cur && asked ? placeOf(asked.company, cur.id) : null;
+  const [look, setLook] = useState({ q: "", list: [], at: 0 });
+  const curId = cur ? cur.id : "";
+  const askedCo = asked ? asked.company : "";
+  useEffect(() => {
+    if (!askedCo || !curId || placeOf(askedCo, curId)) return undefined;
+    let live = true;
+    lookupCompany(askedCo, { lang: currentLang() }).then((list) => { if (live) setLook({ q: askedCo, list, at: 0 }); });
+    return () => { live = false; };
+  }, [askedCo, curId]);
+  const looked = !!asked && !place && look.q === asked.company;
+  const found = looked ? look.list[look.at] || null : null;
+  // The field the report starts from, until the visitor chooses one: the brochure's, else the lookup's.
+  const own = useMemo(() => (place && place.pillar ? [place.pillar] : found ? found.pillars : []), [place, found]);
+
   const plan = useMemo(() => {
     if (!ev || !asked) return null;
-    const own = (all || []).filter((s) => (s.eventIds || []).includes(ev._id));
-    const at = placeOf(asked.company, cur.id);
-    const mine = focus.length || !at || !at.pillar ? focus : [at.pillar];
-    const made = buildItinerary(own, profileOf(asked.company, asked.role, mine));
+    const mine0 = (all || []).filter((s) => (s.eventIds || []).includes(ev._id));
+    const mine = focus.length ? focus : own;
+    const made = buildItinerary(mine0, profileOf(asked.company, asked.role, mine));
     const rows = toDesignSessions(made.sessions.map((s) => ({ ...s, featured: s.pick, description: s.pick ? s.reason : "" })), ev._id)
       .map((r) => ({ ...r, canApply: false, who: r.who === "Speakers to be announced" ? "" : r.who }));
     return { ...made, rows };
-  }, [ev, cur, asked, all, focus]);
+  }, [ev, asked, all, focus, own]);
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const submit = (e) => {
@@ -158,11 +175,10 @@ export function ItineraryPage() {
 
   // Selling to the room or buying from it: the company's place in the brochure's lists decides when it is
   // known, a selling job title next; the visitor can always switch. Sellers are who this page is mainly for.
-  const place = cur && asked ? placeOf(asked.company, cur.id) : null;
   const guess = place && place.side === "buyer" && !sellingRole(asked && asked.role) ? "buyer" : "seller";
   const who = side || guess;
   // A technology company from the brochure brings its own field until the visitor chooses one.
-  const pillars = focus.length || !place || !place.pillar || who !== "seller" ? focus : [place.pillar];
+  const pillars = focus.length || who !== "seller" ? focus : own;
 
   return (
     <Shell stops={stops} label="Plan my day" title="See who is in the room for you" line="Tell us where you work and what you do. We show the people worth meeting, the sessions to be in and the ways to take part.">
@@ -184,7 +200,27 @@ export function ItineraryPage() {
             <button type="button" className={who === "buyer" ? "on" : ""} aria-pressed={who === "buyer"} onClick={() => setSide("buyer")}>Find solutions</button>
           </div>
         </div>
-        <p className="nx-tool-note">Worked out on this page. What you type is not sent to us or saved.</p>
+        <p className="nx-tool-note">Worked out on this page. A company we do not know is looked up by name in Wikidata, a public directory. Nothing you type is saved.</p>
+
+        {found ? (
+          <div className="nx-found" aria-live="polite">
+            <p><span>We found</span> <b translate="no">{found.name}</b>{found.about ? <span translate="no">{` · ${found.about}`}</span> : null}</p>
+            {found.sectors.length || found.pillars.length ? (
+              <ul aria-label="Sectors">
+                <li className="t">Sectors</li>
+                {found.sectors.map((x) => <li key={x} translate="no">{x}</li>)}
+                {found.pillars.map((k) => <li key={k}>{PILLAR_LABEL[k]}</li>)}
+              </ul>
+            ) : null}
+            {look.list.length > 1 ? (
+              <div className="nx-found-alt">
+                <span>Not the right company?</span>
+                {look.list.map((c, i) => (i === look.at ? null : <button key={c.id} type="button" translate="no" onClick={() => { setLook({ ...look, at: i }); setFocus([]); }}>{c.about ? `${c.name} (${c.about})` : c.name}</button>))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+        {looked && !found && !busy ? <p className="nx-tool-note">We could not find that company in the public directory. Choose your field below to shape the report.</p> : null}
 
         {busy ? <div className="nx-tool-wait" aria-busy="true" /> : null}
 

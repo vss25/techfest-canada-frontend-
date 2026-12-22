@@ -82,6 +82,8 @@
   .ap-root.ap-root .nx-plan-go { width: 100%; }
   .ap-root.ap-root .nx-roi-form fieldset { grid-template-columns: minmax(0, 1fr); }
   .ap-root.ap-root .nx-tool-ctas .nx-btn { flex: 1 1 100%; }
+  /* A long label (French) takes two lines instead of running off the card. */
+  .ap-root.ap-root .nx-tool-ctas .nx-btn { box-sizing: border-box; max-width: 100%; height: auto; min-height: 46px; padding-top: 10px; padding-bottom: 10px; white-space: normal; text-align: center; line-height: 1.25; }
 }
 
 /* ---- The report and the seller's calculator (Dec 22 2026; SellerTools.jsx) ---- */
@@ -92,7 +94,7 @@
 .ap-root.ap-root .nx-rep-ring { --p: 0; flex: 0 0 auto; width: 132px; height: 132px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   background: radial-gradient(closest-side, var(--nl-card) 84%, transparent 85% 100%), conic-gradient(#C5408A calc(var(--p) * 1%), rgba(255, 255, 255, 0.12) 0); }
 .ap-root.ap-root .nx-rep-ring b { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; color: var(--nl-text); line-height: 1; }
-.ap-root.ap-root .nx-rep-ring small { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--nl-muted); }
+.ap-root.ap-root .nx-rep-ring small { max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--nl-muted); }
 .ap-root.ap-root .nx-rep-lead { min-width: 0; }
 .ap-root.ap-root .nx-rep-lead h2 { margin: 6px 0 2px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -0.02em; color: var(--nl-text); }
 .ap-root.ap-root .nx-rep-when { margin: 0 0 14px; font-size: 14px; color: var(--nl-muted); }
@@ -246,6 +248,8 @@
 @media (max-width: 900px) {
   .ap-root.ap-root .nx-rep { gap: 44px; }
   .ap-root.ap-root .nx-rep-top { flex-direction: column; align-items: flex-start; padding: 22px; gap: 20px; }
+  /* Stacked, the text takes the card's width: left to its own width it ran off the right edge on phones. */
+  .ap-root.ap-root .nx-rep-lead { align-self: stretch; max-width: 100%; }
   .ap-root.ap-root .nx-rep-ring { width: 108px; height: 108px; }
   .ap-root.ap-root .nx-rep-ring b { font-size: 28px; }
   .ap-root.ap-root .nx-rep-why, .ap-root.ap-root .nx-rep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

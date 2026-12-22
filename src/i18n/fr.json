@@ -1744,7 +1744,7 @@
 "Meet buyers": "Rencontrer des acheteurs",
 "Find solutions": "Trouver des solutions",
 "Add your company and job title above to see your report.": "Ajoutez votre entreprise et votre titre ci-dessus pour voir votre rapport.",
-"Match": "Correspondance",
+"Match": "Affinité",
 "match": "de correspondance",
 "more": "de plus",
 "As": "En tant que",
@@ -1863,5 +1863,7 @@
 "Sponsoring the Flagship Event": "Commanditer l’événement phare",
 "A bigger budget brings more one-to-one meetings arranged for you.": "Un budget plus élevé donne droit à davantage de rencontres individuelles organisées pour vous.",
 "One-to-one meetings arranged for you": "Rencontres individuelles organisées pour vous",
-"Who you could meet": "Qui vous pourriez rencontrer"
+"Who you could meet": "Qui vous pourriez rencontrer",
+"Searching…": "Recherche…",
+"Not found. Keep the name you typed.": "Introuvable. Gardez le nom saisi."
 }

@@ -56,3 +56,16 @@ test("the match is a number from 62 to 98 that grows with fit, and the ways to t
   assert.deepEqual(WAYS.map((w) => w.id), ["seat", "pillar", "reception", "host"]);
   assert.ok(!/[$\d]/.test(JSON.stringify(WAYS)));
 });
+
+test("potential meetings come from the groups that fit, spread across them", async () => {
+  const { meetingProspects, prospectsFor } = await import("./prospects.js");
+  const six = meetingProspects("van", ["cybersecurity"], 6);
+  assert.equal(six.length, 6);
+  const groups = prospectsFor("van", ["cybersecurity"]).groups.map((g) => g.title);
+  assert.equal(six[0].group, groups[0]);
+  assert.ok(new Set(six.map((x) => x.group)).size > 1);
+  assert.equal(new Set(six.map((x) => x.name)).size, 6);
+  assert.equal(meetingProspects("van", [], 3).length, 3);
+  assert.deepEqual(meetingProspects("cgy", ["ai"], 6), []);
+  assert.deepEqual(meetingProspects("tor", ["ai"], 6), []);
+});

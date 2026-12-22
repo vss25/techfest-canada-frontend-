@@ -161,9 +161,26 @@
 .ap-root .nx-tools-band .nx-tool-ctas { margin-top: 0; }
 
 .ap-root .nx-tools-at { padding-top: 8px; }
-.ap-root .nx-tools-slim { order: 99; margin: 18px 0 0; padding: 16px; flex-direction: column; align-items: stretch; }
-.ap-root .nx-tools-slim h3 { font-size: 16px; }
-.ap-root .nx-tools-slim .nx-btn { flex: 1 1 auto; height: 40px; font-size: 13px; }
+/* The small line by the tickets (ToolsBand mini): over the passes on the event page, and (slim) over the first
+   pass in the Tickets panel, where order: -1 lifts it above the pass's name. */
+.ap-root .nx-tools-mini { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; box-sizing: border-box; margin: 0 0 22px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(197, 64, 138, 0.45); background: rgba(130, 89, 237, 0.12); font-size: 12px; line-height: 1.4; }
+.ap-root .nx-tools-mini p { margin: 0; font-size: 12px; color: var(--nl-muted, #C9C5DD); }
+.ap-root .nx-tools-mini p b { margin-right: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #E984B4; }
+.ap-root .nx-tools-mini div { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.ap-root .nx-tools-mini a { font-size: 12px; font-weight: 600; color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, 0.45); white-space: nowrap; }
+.ap-root .nx-tools-mini a:hover { text-decoration-color: #E984B4; }
+.ap-root .nx-tools-mini a::after { content: " \2192"; }
+.ap-root .nx-tools-slim { order: -1; margin: 0 0 12px; padding: 8px 12px; }
+
+/* The company the lookup found, under the form on /my-itinerary. */
+.ap-root .nx-found { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--nl-line2); background: rgba(255, 255, 255, 0.04); font-size: 13px; line-height: 1.5; color: var(--nl-muted); }
+.ap-root .nx-found p { margin: 0; }
+.ap-root .nx-found b { color: var(--nl-text); font-weight: 600; }
+.ap-root .nx-found ul { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0; padding: 0; }
+.ap-root .nx-found li { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--nl-line2); font-size: 12px; color: var(--nl-text); }
+.ap-root .nx-found li.t { padding: 0; border: 0; color: var(--nl-dim); }
+.ap-root .nx-found-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 12px; }
+.ap-root .nx-found-alt button { padding: 0; border: 0; background: none; font: inherit; color: var(--nl-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 @media (max-width: 900px) {
   .ap-root .nx-rep { gap: 44px; }

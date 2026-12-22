@@ -1,17 +1,34 @@
-import React, { useId, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { saveAsk } from "../../lib/itinerary";
-import { namesFor, suggest } from "../../lib/orgSuggest";
+import { fold, namesFor, suggest } from "../../lib/orgSuggest";
+import { lookupCompany } from "../../lib/companyLookup";
+import { currentLang } from "../../i18n/lang";
 import "./toolPages.css";
 
 export const ITINERARY_PATH = "/my-itinerary";
 export const ROI_PATH = "/roi-calculator";
 
 /* The company box. As the visitor types it offers up to eight names from the event's published "Who's invited"
-   list (src/lib/orgSuggest.js); any other company can still be typed. city = "van", "mtl", …; none = every list. */
+   list (src/lib/orgSuggest.js). When that list has nothing for what was typed (three letters or more), the
+   names come from the public company lookup instead (src/lib/companyLookup.js, Dec 22 2026); any other
+   company can still be typed. city = "van", "mtl", …; none = every list. */
 export function CompanyInput({ value, onChange, city = "" }) {
   const id = useId();
-  const names = useMemo(() => suggest(namesFor(city), value), [city, value]);
+  const own = useMemo(() => suggest(namesFor(city), value), [city, value]);
+  const known = useMemo(() => namesFor(city).some((n) => fold(n) === fold(value)), [city, value]);
+  const [far, setFar] = useState({ q: "", names: [] });
+  useEffect(() => {
+    const q = String(value || "").trim();
+    if (q.length < 3 || own.length || known) return undefined;
+    const stop = new AbortController();
+    // A short pause, so a name is looked up once the visitor stops typing, not on every letter.
+    const t = setTimeout(() => {
+      lookupCompany(q, { lang: currentLang(), signal: stop.signal }).then((l) => { if (!stop.signal.aborted) setFar({ q: fold(q), names: l.map((c) => c.name) }); });
+    }, 450);
+    return () => { clearTimeout(t); stop.abort(); };
+  }, [value, own.length, known]);
+  const names = own.length || known ? own : (far.q === fold(value) ? [...new Set(far.names)].filter((n) => fold(n) !== fold(value)) : []);
   return (
     <>
       <input type="text" name="organization" autoComplete="off" list={id} maxLength={120} placeholder="Company or organisation" value={value} onChange={onChange} translate="no" />
@@ -44,8 +61,11 @@ export default function ItineraryBar({ city = "" }) {
 
 /* The way into the two tools from the pages where someone decides to come (Dec 22 2026, the owner: "put the UX
    such that this is shown when I click on tickets, sponsorship etc.").
-   kind "sell": the Sponsor and Exhibit pages; kind "buy": under the passes in the Tickets panel (slim). */
-export function ToolsBand({ kind = "sell", city = "", slim = false }) {
+   kind "sell": the Sponsor and Exhibit pages; kind "buy": by the tickets.
+   mini (Dec 22 2026, the owner: "clearly visible when seeing the tickets … use small fonts to make it less
+   cluttered"): one small line with the two links, over the first pass in the Tickets panel (slim) and over
+   the passes on the event page. */
+export function ToolsBand({ kind = "sell", city = "", slim = false, mini = false }) {
   const navigate = useNavigate();
   const go = (to) => (e) => {
     e.preventDefault();
@@ -54,17 +74,31 @@ export function ToolsBand({ kind = "sell", city = "", slim = false }) {
     window.scrollTo(0, 0);
   };
   const sell = kind === "sell";
+  const lead = sell ? "Before you decide" : "Not sure yet?";
+  const title = sell ? "See who you would meet, and what it could bring" : "See your day and what it could bring";
+  const first = sell ? "See who is in the room" : "Plan my day";
+  if (mini) {
+    return (
+      <aside className={`nx-tools-mini${slim ? " nx-tools-slim" : ""}`} data-dark="1" aria-label={lead}>
+        <p><b>{lead}</b> <span>{title}</span></p>
+        <div>
+          <a href={ITINERARY_PATH} onClick={go(ITINERARY_PATH)}>{first}</a>
+          <a href={ROI_PATH} onClick={go(ROI_PATH)}>Work out your return</a>
+        </div>
+      </aside>
+    );
+  }
   return (
     <aside className={`nx-card nx-tools-band${slim ? " nx-tools-slim" : ""}`} data-dark="1" aria-label={sell ? "Is it worth it for your company?" : "Not sure yet?"}>
       <div>
-        <span className="nx-agt-eyebrow">{sell ? "Before you decide" : "Not sure yet?"}</span>
-        <h3>{sell ? "See who you would meet, and what it could bring" : "See your day and what it could bring"}</h3>
+        <span className="nx-agt-eyebrow">{lead}</span>
+        <h3>{title}</h3>
         <p>{sell
           ? "Tell us what you sell. We show the buyers in the room for you and an estimate of the pipeline a seat or a sponsorship could open."
           : "Tell us where you work and what you do. We pick the sessions for you and estimate what the day could return."}</p>
       </div>
       <div className="nx-tool-ctas">
-        <a href={ITINERARY_PATH} className="nx-btn nx-solid" onClick={go(ITINERARY_PATH)}>{sell ? "See who is in the room" : "Plan my day"}</a>
+        <a href={ITINERARY_PATH} className="nx-btn nx-solid" onClick={go(ITINERARY_PATH)}>{first}</a>
         <a href={ROI_PATH} className="nx-btn nx-ghost" onClick={go(ROI_PATH)}>Work out your return</a>
       </div>
     </aside>

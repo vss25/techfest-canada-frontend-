@@ -448,7 +448,7 @@ export function applyNewLook(v, self, opts) {
     if (own) v.evOnStage = <OnStage three={spkShown.length > 4} speakers={withOpen(spkShown)} id={phone ? "m-speakers" : "ev-speakers"}
       onAll={!fullList && own.length > 8 ? go(`${cityPath(city)}/speakers`) : undefined} />;
     v.ptAll = !fullList && (p.evPartnerCount || 0) > 12 ? go(`${cityPath(city)}/partners`) : null;
-    if (onSale) v.passes = <Passes types={types} onBuy={openTix} onPower={toPower} />;
+    if (onSale) v.passes = <Passes types={types} onBuy={openTix} onPower={toPower} extra={<ToolsBand kind="buy" city={s.city || ""} mini />} />;
     // A coming-soon event has no agenda, speakers or partners sections yet, so header 2's links had nowhere to
     // land (found on Montreal, Nov 27 2026). Each gets a short "coming soon" section with the same address.
     if (v.isEventSoon) {
@@ -561,7 +561,7 @@ export function applyNewLook(v, self, opts) {
   // in the Ticket Purchase Experience. Fix this for mobile and desktop"). The list staff write in Admin › Tickets
   // sits under the ticket's line, on the computer drawer and the phone sheet alike. ----
   if (Array.isArray(v.tickets)) {
-    v.tickets = v.tickets.map((tk, tkAt, tkAll) => {
+    v.tickets = v.tickets.map((tk, tkAt) => {
       const clean = (a) => (Array.isArray(a) ? a : []).map((x) => String(x || "").trim()).filter(Boolean);
       const list = clean(tk.inclusions);
       // Dec 6 2026 (the owner): what the ticket does NOT include (Admin › Tickets › Not included), under the list.
@@ -575,8 +575,9 @@ export function applyNewLook(v, self, opts) {
           {after ? <p className="nl-after">{after}</p> : null}
           {list.length ? <ul className="nl-incl" aria-label={`${tk.name} includes`}>{list.map((x) => <li key={x}>{withPower(x, tk.pass)}</li>)}</ul> : null}
           {out.length ? <ul className="nl-incl nl-excl" aria-label={`${tk.name} doesn't include`}>{out.map((x) => <li key={x}><span className="nl-sr">Not included: </span>{x}</li>)}</ul> : null}
-          {/* Dec 22 2026: under the last pass, the way into the two tools. */}
-          {tkAt === tkAll.length - 1 ? <ToolsBand kind="buy" city={s.city || ""} slim /> : null}
+          {/* Dec 22 2026 (the owner: "clearly visible when seeing the tickets. Currently, I have to scroll to the
+              end"): one small line over the first pass (CSS order: -1 lifts it above the pass's name). */}
+          {tkAt === 0 ? <ToolsBand kind="buy" city={s.city || ""} slim mini /> : null}
         </>
       ) };
     });

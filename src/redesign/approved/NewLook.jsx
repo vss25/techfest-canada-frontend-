@@ -472,12 +472,14 @@ const money = (cents) => {
 const perks = (note) => String(note || "").split(/\n|•|;|·/).map((x) => x.replace(/^[-*\s]+/, "").trim()).filter(Boolean).slice(0, 5);
 
 /** Event page: "Choose your pass", one ticket-shaped card per ticket type. Only while tickets are on sale. */
-export function Passes({ types, onBuy, onPower, id = "ev-passes" }) {
+export function Passes({ types, onBuy, onPower, id = "ev-passes", extra = null }) {
   if (!types || !types.length) return null;
   return (
     // Nov 26 2026 (the design review): the designer's gradient behind the passes, and no giant "pass" word.
     <section className="nx-s nx-stage nx-passbg" id={id}><div className="nx-wrap">
       <Head ghost={false} title="Choose your pass" lead="All prices in CAD + applicable taxes." />
+      {/* Dec 22 2026: the small line into "Plan my day" and the ROI calculator, right by the passes. */}
+      {extra}
       <div className={`nx-passes n${Math.min(types.length, 4)}`}>
         {types.map((t) => (
           <div key={t.id || t.name} className="nx-pass">

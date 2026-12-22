@@ -163,7 +163,7 @@ export function StayForm({ copy, heading = "h2", home = true }) {
   );
 }
 
-/** "Stay updated for TTFC 2027" with the hero's place and month ("Toronto", "November 2027"). */
+/** "Stay updated for TTFC 2027" with the hero's place and month ("Toronto", "October 21–22, 2027"). */
 function StayTitle({ copy, id, icon = false }) {
   const hero = heroParts(copy["stay.hero_title"]);
   return (

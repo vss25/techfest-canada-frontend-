@@ -251,7 +251,7 @@ class LiveSite extends ApprovedSite {
       v.tickets = [];
       v.discountHint = "Tickets for this event aren't on sale yet. Leave your email on this page and we'll tell you the moment they open.";
     }
-    if (v.c && v.c.mapsUrl) { v.mapsUrl = v.c.mapsUrl; v.mapNote = <VenueMap query={v.c.mapQuery} title={`Map: ${v.c.venueLine}`} radius={16} />; }
+    if (v.c && v.c.mapsUrl) { v.mapsUrl = v.c.mapsUrl; v.venueHead = v.c.venue; v.mapNote = <VenueMap query={v.c.mapQuery} title={`Map: ${v.c.venueLine}`} radius={16} />; }
     v.spkSearch = (e) => this.setState({ spkQ: e.target.value });
     const spk = this.props.evSpeakers;
     const goSpk = this.go("speakers", { spkF: "All" }, "Loading speakers");

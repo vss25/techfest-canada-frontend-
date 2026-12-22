@@ -23,6 +23,14 @@ const label = (d, withDay) => {
   const mon = MONTHS[Number(m) - 1] || "";
   return withDay && day ? `${mon} ${Number(day)}` : `${mon} ${y}`;
 };
+/** A fixed date in full (Dec 22 2026, the owner: "the dates here should be updated too"): "Apr 14", and for more
+    than one day "Oct 21–22" (or "Jun 30 – Jul 1" across months). Without a fixed day, the month: "Jun 2027". */
+const when = (start, end, exact) => {
+  if (!exact) return label(start, false);
+  const a = label(start, true);
+  if (!end || end.length !== 10 || end <= start) return a;
+  return start.slice(0, 7) === end.slice(0, 7) ? `${a}–${Number(end.slice(8))}` : `${a} – ${label(end, true)}`;
+};
 
 /** byCity = { van: event, … } (startDate / endDate "YYYY-MM-DD"); today = "YYYY-MM-DD".
     → [{ id, name, when, state: "done" | "next" | "" }], Toronto 2026 ("past") first. */
@@ -33,15 +41,15 @@ export function seasonStops(byCity, today) {
     const start = ymd(ev.startDate) || noteMonth(ev.statusNote) || FALLBACK[id];
     const end = ymd(ev.endDate) || ymd(ev.startDate);
     const exact = ymd(ev.startDate).length === 10;
-    return { id, name: NAMES[id], start, exact, done: !!(end && end.length === 10 && end < t), main: id === "tor" };
+    return { id, name: NAMES[id], start, end, exact, done: !!(end && end.length === 10 && end < t), main: id === "tor" };
   });
   let nextSet = false;
   const out = [{ id: "past", name: "Toronto 2026", when: "Recap", state: "done" }];
   for (const s of stops) {
     let state = s.done ? "done" : "";
     if (!state && !nextSet) { state = "next"; nextSet = true; }
-    const when = state === "next" ? `${label(s.start, s.exact)} · Next` : (s.main ? "Toronto · " : "") + label(s.start, false);
-    out.push({ id: s.id, name: s.name, when, state });
+    const date = when(s.start, s.end, s.exact);
+    out.push({ id: s.id, name: s.name, when: state === "next" ? `${date} · Next` : (s.main ? "Toronto · " : "") + date, state });
   }
   return out;
 }

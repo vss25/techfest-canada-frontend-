@@ -11,7 +11,7 @@ test("the organiser's journey: five one-day briefings, then the festival in Toro
   assert.equal(JOURNEY_KEY, "stay.journey");
   assert.deepEqual(DEFAULT_JOURNEY.map((s) => `${s.month} ${s.city} ${s.kind}`), [
     "March 2027 Vancouver briefing", "April 2027 Montreal briefing", "June 2027 Calgary briefing",
-    "June 2027 Toronto briefing", "September 2027 Ottawa briefing", "November 2027 Toronto festival",
+    "June 2027 Toronto briefing", "September 2027 Ottawa briefing", "October 2027 Toronto festival",
   ]);
   assert.ok(DEFAULT_JOURNEY.every((s) => !s.pillar && !s.sector && !s.date && !s.venue && !s.note));
   assert.equal(DEFAULT_JOURNEY_JSON, JSON.stringify(DEFAULT_JOURNEY));
@@ -58,7 +58,7 @@ test("the words for a stop: type, focus, the map's month, the map's text descrip
   assert.equal(focusText({ ...blankStop(), pillar: "Quantum Computing", sector: "Healthcare & Life Sciences" }), "Quantum Computing × Healthcare & Life Sciences");
   assert.equal(focusText({ ...blankStop(), pillar: "Quantum Computing" }), "Quantum Computing × sector to be announced");
   assert.equal(focusText({ ...blankStop(), sector: "Energy & Critical Infrastructure" }), "Pillar to be announced × Energy & Critical Infrastructure");
-  assert.equal(focusText(blankStop("Toronto", "November 2027", "festival")), "", "the festival has no focus line unless staff set one");
+  assert.equal(focusText(blankStop("Toronto", "October 2027", "festival")), "", "the festival has no focus line unless staff set one");
   assert.equal(mapMonth("February 2027"), "February");
   assert.equal(mapMonth("February 2027", { short: true }), "Feb");
   assert.equal(mapMonth("Sept 2027", { short: true }), "Sep");
@@ -66,7 +66,7 @@ test("the words for a stop: type, focus, the map's month, the map's text descrip
   assert.equal(mapMonth("Spring 2027"), "Spring");
   assert.equal(mapMonth("Late summer, after the long weekend"), "Late summer, …");
   assert.equal(stopSentence(DEFAULT_JOURNEY[0], 0), "1. March 2027, Vancouver: one-day briefing.");
-  assert.equal(stopSentence(DEFAULT_JOURNEY[5], 5), "6. November 2027, Toronto: The Tech Festival Canada, two days.");
+  assert.equal(stopSentence(DEFAULT_JOURNEY[5], 5), "6. October 2027, Toronto: The Tech Festival Canada, two days.");
   assert.equal(stopSentence({ ...blankStop("Ottawa", ""), pillar: "Cybersecurity & Digital Trust", sector: "Public Sector, National Defence & Security" }, 4),
     "5. To be announced, Ottawa: one-day briefing, focus Cybersecurity & Digital Trust × Public Sector, National Defence & Security.");
 });

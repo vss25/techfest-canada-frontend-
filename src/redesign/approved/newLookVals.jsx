@@ -38,7 +38,7 @@ const PHOTOS = [
 const AWARD_DATES = [
   { t: "Nominations open", d: "Spring 2027 · Next", now: true },
   { t: "Jury review", d: "After nominations close" },
-  { t: "Awards Night", d: "Nov 2027 · Toronto" },
+  { t: "Awards Night", d: "Oct 21–22, 2027 · Toronto" },
 ];
 
 /* A see-through 1×1 picture: the banner's <img> with nothing to show yet. */

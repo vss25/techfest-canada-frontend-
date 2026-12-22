@@ -96,7 +96,7 @@ for (const width of [299, 319, 343, 375, 560, 736, 1000]) {
     const toronto = L.groups.find((g) => g.city === "Toronto");
     assert.deepEqual(toronto.stops.map((s) => [s.n, s.festival]), [[4, false], [6, true]], "Toronto shows both its stops, the festival marked");
     assert.equal(toronto.festival, true);
-    assert.equal(toronto.months, "Jun · Nov", "two stops: short months");
+    assert.equal(toronto.months, "Jun · Oct", "two stops: short months");
     assert.equal(L.groups.find((g) => g.city === "Vancouver").months, width < 520 ? "Mar" : "March");
     const boxes = L.groups.map((g) => L.boxes.get(g.key));
     for (const [i, b] of boxes.entries()) {

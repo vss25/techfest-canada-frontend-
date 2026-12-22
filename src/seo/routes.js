@@ -63,9 +63,9 @@ export const PAGES = [
     path: "/stay-updated", name: "Stay updated for 2027",
     title: "Stay Updated for TTFC 2027 | The Tech Festival Canada",
     // = src/lib/stayUpdated.js STAY_DEFAULTS (its title is 61 characters, so a shorter one here).
-    description: "TTFC 2027 across Canada: one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then two days in Toronto in November 2027. Join the waitlist.",
-    h1: "TTFC 2027 · Toronto · November 2027",
-    intro: "TTFC 2027 travels across Canada: five focused one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then The Tech Festival Canada, two days in Toronto in November 2027. Dates to be announced for every event. Join the waitlist and our team will keep you posted.",
+    description: "TTFC 2027 across Canada: one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then two days in Toronto on Oct 21–22, 2027. Join the waitlist.",
+    h1: "TTFC 2027 · Toronto · October 21–22, 2027",
+    intro: "TTFC 2027 travels across Canada: five focused one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then The Tech Festival Canada, two days in Toronto on October 21–22, 2027. Dates are announced as each event is confirmed. Join the waitlist and our team will keep you posted.",
     links: [["/awards", "Catalyst Awards 2026 winners"], ["/speakers", "TTFC 2026 speakers"], ["/contact", "Contact us"]],
   },
   {

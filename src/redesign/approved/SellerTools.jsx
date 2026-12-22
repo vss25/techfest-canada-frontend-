@@ -4,7 +4,7 @@ import { ITINERARY_PATH, ROI_PATH } from "./ItineraryBar";
 import { cityPath, eventPagePath } from "./liveShared";
 import { PILLARS, PILLAR_LABEL } from "../../lib/itinerary";
 import { WAYS, audienceNote, hasAudience, matchScore, prospectsFor, suppliersFor } from "../../lib/prospects";
-import { GOALS, SELLER_DEFAULTS, calcSeller, recommend } from "../../lib/sellerRoi";
+import { BUDGET, GOALS, SELLER_DEFAULTS, calcSeller, recommend, tidy } from "../../lib/sellerRoi";
 import { count, dollars, times } from "../../lib/roi";
 import { shortTime } from "../../data/approvedAgendas";
 import { currentLang } from "../../i18n/lang";
@@ -191,22 +191,30 @@ export function Report({ cur, asked, side, pillars, togglePillar, plan, go }) {
 }
 
 /* ---------------------------------------------------------
-   The seller's calculator
+   The seller's calculator: one page, your numbers beside your estimate (Dec 22 2026, the owner: "minimum
+   budget at 3500 … number of meetings scale as the budget increases … an explanation on how it works …
+   less cluttered, minimalistic, compressed so it's visible in one page … optimize for mobile users").
+   On a phone the two halves are two tabs, so each fits a screen.
 --------------------------------------------------------- */
 
-const STEPS = ["Your company", "Your goals", "Your potential", "Your results"];
 const VALUES = [10000, 50000, 100000, 500000, 1000000];
 const short = (n) => (n >= 1000000 ? `$${n / 1000000}M` : `$${n / 1000}K`);
+const whole = (n) => String(Math.round(n));
 
 function Field({ label, hint, children }) {
   return <label className="nx-roi-f"><span>{label}</span>{children}{hint ? <small>{hint}</small> : null}</label>;
 }
-function Money({ value, onChange, step = 1000 }) {
-  return <span className="nx-roi-in"><i aria-hidden="true">$</i><input type="number" inputMode="decimal" min="0" step={step} value={value} onChange={(e) => onChange(e.target.value)} /></span>;
+function Slide({ k, v, on, min, max, step = 1, show }) {
+  const n = Math.max(min, Math.min(max, Number(v[k]) || min));
+  return <span className="nx-wiz-range"><input type="range" min={min} max={max} step={step} value={n} onChange={(e) => on(k)(e.target.value)} /><b translate="no">{show ? show(n) : n}</b></span>;
+}
+/* One line of "How we worked it out": words on the left, the number they lead to on the right. */
+function How({ sum = false, n, children }) {
+  return <li className={sum ? "sum" : ""}><span>{children}</span><b translate="no">{n}</b></li>;
 }
 
 export function SellerRoi({ stops, start, go }) {
-  const [step, setStep] = useState(0);
+  const [pane, setPane] = useState("in");   // phones show one half at a time
   const [city, setCity] = useState((start && start.city) || "");
   const [pillars, setPillars] = useState((start && start.pillars) || []);
   const [goals, setGoals] = useState(["customers"]);
@@ -218,136 +226,103 @@ export function SellerRoi({ stops, start, go }) {
 
   const found = useMemo(() => (cur ? prospectsFor(cur.id, pillars) : { groups: [], total: 0, people: [] }), [cur, pillars]);
   const fit = found.total ? found.groups.length / found.total : 0.6;
-  const way = recommend(goals);
-  const r = useMemo(() => calcSeller(v, way, fit), [v, way, fit]);
-  const best = WAYS.find((w) => w.id === way);
+  const r = useMemo(() => calcSeller(v, fit), [v, fit]);
+  const best = WAYS.find((w) => w.id === recommend(goals));
   const ask = cur ? eventPagePath(cur.id, "partner") : "/sponsor";
+  // Whole people, so the three parts add up to the total the page shows.
+  const total = Math.round(r.conversations), table = Math.round(r.table), booked = Math.min(total - table, Math.round(r.booked)), reached = total - table - booked;
+  const t = tidy(v);
 
   const copy = () => {
     const lines = [
       `${cur ? cur.name : "The City Briefing"} (${cur ? cur.when : ""})`,
       `Way of taking part: ${best.name}`,
-      `Buyer conversations: about ${count(r.conversations)}`,
+      `Budget: ${dollars(r.budget)}`,
+      `Buyer conversations: about ${total}`,
       `Estimated pipeline: ${dollars(r.pipeline)}`,
-      `Estimated revenue: ${dollars(r.revenue)}`,
+      `Estimated revenue: ${dollars(r.revenue)} (${times(r.ratio)} the budget)`,
       "An estimate from our own numbers on thetechfestival.com, not a promise.",
     ];
     try { navigator.clipboard.writeText(lines.join("\n")).then(() => setCopied(true)); } catch { /* no clipboard: nothing to copy to */ }
   };
+  const show = (to) => () => { setPane(to); try { document.querySelector(".nx-calc").scrollIntoView({ block: "start" }); } catch { /* not drawn yet */ } };
 
   return (
-    <div className="nx-wiz">
-      <ol className="nx-wiz-steps">
-        {STEPS.map((s, i) => (
-          <li key={s}><button type="button" className={i === step ? "on" : i < step ? "done" : ""} aria-current={i === step ? "step" : undefined} onClick={() => setStep(i)}><i translate="no">{i + 1}</i><span>{s}</span></button></li>
-        ))}
-      </ol>
+    <div className="nx-calc" data-pane={pane}>
+      <div className="nx-tabs nx-calc-tabs" role="group" aria-label="Calculator">
+        <button type="button" className={pane === "in" ? "on" : ""} aria-pressed={pane === "in"} onClick={show("in")}>Your numbers</button>
+        <button type="button" className={pane === "out" ? "on" : ""} aria-pressed={pane === "out"} onClick={show("out")}>Your estimate</button>
+      </div>
 
-      <div className="nx-card nx-wiz-card">
-        {step === 0 ? (
-          <>
-            <h2>Who is coming, and what do you sell?</h2>
-            <p className="nx-muted">Choose the event and your field. We use it to count the buyers in the room for you.</p>
-            <Field label="Event">
-              <select value={cur ? cur.id : ""} onChange={(e) => setCity(e.target.value)}>
-                {stops.map((x) => <option key={x.id} value={x.id}>{`${x.name} · ${x.when}`}</option>)}
-              </select>
-            </Field>
-            <div className="nx-roi-f"><span>What you sell</span>
-              <div className="nx-pform-pick" role="group" aria-label="Technology areas">
-                {PILLARS.map((k) => <button key={k} type="button" className={pillars.includes(k) ? "on" : ""} aria-pressed={pillars.includes(k)} onClick={() => flip(pillars, setPillars)(k)}>{PILLAR_LABEL[k]}</button>)}
-              </div>
-            </div>
-            <Field label="People from your team">
-              <span className="nx-roi-in"><input type="number" inputMode="numeric" min="1" max="20" value={v.people} onChange={(e) => on("people")(e.target.value)} /></span>
-            </Field>
-            <Field label="One-to-one meetings each person plans to book" hint="Booked in the event app, on top of the roundtable.">
-              <span className="nx-wiz-range"><input type="range" min="0" max="15" value={Number(v.booked) || 0} onChange={(e) => on("booked")(e.target.value)} /><b translate="no">{Number(v.booked) || 0}</b></span>
-            </Field>
-          </>
-        ) : null}
-
-        {step === 1 ? (
-          <>
-            <h2>What do you want from the day?</h2>
-            <p className="nx-muted">Choose all that apply. We suggest the way of taking part that fits.</p>
-            <div className="nx-wiz-goals" role="group" aria-label="Goals">
-              {GOALS.map((g) => (
-                <button key={g.id} type="button" className={goals.includes(g.id) ? "on" : ""} aria-pressed={goals.includes(g.id)} onClick={() => flip(goals, setGoals)(g.id)}>{g.label}</button>
-              ))}
-            </div>
-          </>
-        ) : null}
-
-        {step === 2 ? (
-          <>
-            <h2>Put a value on a new customer</h2>
-            <p className="nx-muted">First-year value of one new customer. Your best estimate.</p>
-            <Field label="Value of one new customer"><Money value={v.dealValue} onChange={on("dealValue")} /></Field>
-            <div className="nx-roi-pass" role="group" aria-label="Common values">
+      <div className="nx-card nx-calc-in">
+        <Field label="Event">
+          <select value={cur ? cur.id : ""} onChange={(e) => setCity(e.target.value)}>
+            {stops.map((x) => <option key={x.id} value={x.id}>{`${x.name} · ${x.when}`}</option>)}
+          </select>
+        </Field>
+        <div className="nx-roi-f"><span>What you sell</span>
+          <div className="nx-calc-pick" role="group" aria-label="Technology areas">
+            {PILLARS.map((k) => <button key={k} type="button" className={pillars.includes(k) ? "on" : ""} aria-pressed={pillars.includes(k)} onClick={() => flip(pillars, setPillars)(k)}>{PILLAR_LABEL[k]}</button>)}
+          </div>
+        </div>
+        <div className="nx-roi-f"><span>What do you want from the day?</span>
+          <div className="nx-calc-pick" role="group" aria-label="Goals">
+            {GOALS.map((g) => <button key={g.id} type="button" className={goals.includes(g.id) ? "on" : ""} aria-pressed={goals.includes(g.id)} onClick={() => flip(goals, setGoals)(g.id)}>{g.label}</button>)}
+          </div>
+        </div>
+        <div className="nx-calc-two">
+          <Field label="People from your team"><Slide k="people" v={v} on={on} min={1} max={10} /></Field>
+          <Field label="Meetings each books"><Slide k="booked" v={v} on={on} min={0} max={15} /></Field>
+        </div>
+        <div className="nx-roi-f"><span>Value of one new customer</span>
+          <div className="nx-calc-val">
+            <span className="nx-roi-in"><i aria-hidden="true">$</i><input type="number" inputMode="decimal" min="0" step="1000" aria-label="Value of one new customer" value={v.dealValue} onChange={(e) => on("dealValue")(e.target.value)} /></span>
+            <div className="nx-calc-pick" role="group" aria-label="Common values">
               {VALUES.map((n) => <button key={n} type="button" className={Number(v.dealValue) === n ? "on" : ""} onClick={() => on("dealValue")(n)}>{short(n)}</button>)}
             </div>
-            <details className="nx-wiz-more">
-              <summary>Assumptions you can change</summary>
-              <p className="nx-tool-note">Planning figures, not measured results. Change them to match your business.</p>
-              <Field label="Conversations that become a real opportunity">
-                <span className="nx-roi-in"><input type="number" min="0" max="100" value={v.toOpp} onChange={(e) => on("toOpp")(e.target.value)} /><i aria-hidden="true">%</i></span>
-              </Field>
-              <Field label="Opportunities you win">
-                <span className="nx-roi-in"><input type="number" min="0" max="100" value={v.toWin} onChange={(e) => on("toWin")(e.target.value)} /><i aria-hidden="true">%</i></span>
-              </Field>
-              <Field label="Your budget for the day" hint="Optional. Add your own figure to see a return multiple. Our team sends package details on request.">
-                <Money value={v.budget} onChange={on("budget")} step={500} />
-              </Field>
-            </details>
-          </>
-        ) : null}
-
-        {step === 3 ? (
-          <div aria-live="polite">
-            <span className="nx-agt-eyebrow">Your estimate</span>
-            <h2><span>Best fit for your goals:</span> {best.name}</h2>
-            <p className="nx-muted">{best.line}</p>
-            <div className="nx-wiz-nums">
-              <div><b>{shown(r.conversations)}</b><span>Buyer conversations</span></div>
-              <div><b>{dollars(r.pipeline)}</b><span>Estimated pipeline</span></div>
-              <div><b>{dollars(r.revenue)}</b><span>Estimated revenue</span></div>
-              {r.ratio !== null ? <div><b>{times(r.ratio)}</b><span>Revenue for every dollar of your budget</span></div> : null}
-            </div>
-            <h3>How the four ways compare</h3>
-            <ul className="nx-wiz-bars">
-              {r.ways.map((w) => {
-                const info = WAYS.find((x) => x.id === w.id);
-                return (
-                  <li key={w.id} className={w.id === way ? "on" : ""}>
-                    <span>{info.name}</span>
-                    <i aria-hidden="true"><em style={{ width: `${Math.round(w.share * 100)}%` }} /></i>
-                    <b>{dollars(w.pipeline)}</b>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="nx-tool-note">Estimated pipeline for each way of taking part, from the numbers you entered.</p>
-            {found.groups.length ? (
-              <>
-                <h3>The buyers in the room for you</h3>
-                <ul className="nx-wiz-chips">{found.groups.slice(0, 6).map((g) => <li key={g.title}>{g.title}</li>)}</ul>
-              </>
-            ) : null}
-            <p className="nx-tool-note">An estimate from the numbers on this page, not a promise. Nothing you enter is sent to us or saved.</p>
-            <div className="nx-tool-ctas">
-              <a href={ask} className="nx-btn nx-solid" onClick={go(ask)}>Get the package details</a>
-              <a href={ITINERARY_PATH} className="nx-btn nx-ghost" onClick={go(ITINERARY_PATH)}>See who is in the room</a>
-              <button type="button" className="nx-btn nx-ghost" onClick={copy}>{copied ? "Copied" : "Copy this summary"}</button>
-              <button type="button" className="nx-btn nx-ghost" onClick={() => window.print()}>Print or save</button>
-            </div>
           </div>
-        ) : null}
-
-        <div className="nx-wiz-nav">
-          {step > 0 ? <button type="button" className="nx-more" onClick={() => setStep(step - 1)}>Back</button> : <span />}
-          {step < 3 ? <button type="button" className="nx-btn nx-solid" onClick={() => setStep(step + 1)}>{step === 2 ? "See my results" : "Continue"}</button> : null}
         </div>
+        <details className="nx-wiz-more">
+          <summary>Assumptions you can change</summary>
+          <div className="nx-calc-two">
+            <Field label="Conversations that become a real opportunity"><Slide k="toOpp" v={v} on={on} min={1} max={100} show={(n) => `${n}%`} /></Field>
+            <Field label="Opportunities you win"><Slide k="toWin" v={v} on={on} min={1} max={100} show={(n) => `${n}%`} /></Field>
+          </div>
+        </details>
+        <button type="button" className="nx-btn nx-solid nx-calc-go" onClick={show("out")}>See my estimate</button>
+      </div>
+
+      <div className="nx-card nx-calc-out" aria-live="polite">
+        <p className="nx-calc-best"><span>Best fit for your goals:</span> <b>{best.name}</b></p>
+        <Field label="Your budget" hint="A bigger budget puts you in front of more of the room.">
+          <Slide k="budget" v={v} on={on} min={BUDGET.min} max={BUDGET.max} step={BUDGET.step} show={dollars} />
+        </Field>
+        <div className="nx-wiz-nums">
+          <div><b translate="no">{total}</b><span>Buyer conversations</span></div>
+          <div><b translate="no">{dollars(r.pipeline)}</b><span>Estimated pipeline</span></div>
+          <div><b translate="no">{dollars(r.revenue)}</b><span>Estimated revenue</span></div>
+          <div><b translate="no">{times(r.ratio)}</b><span>Revenue for every dollar of your budget</span></div>
+        </div>
+        <h3>How we worked it out</h3>
+        <ol className="nx-calc-how">
+          <How n={table}>Buyers at your roundtable</How>
+          <How n={`+ ${booked}`}>One-to-one meetings your team books</How>
+          <How n={`+ ${reached}`}>More buyers your budget puts you in front of</How>
+          <How sum n={total}>Buyer conversations</How>
+          <How n={shown(r.opportunities)}><span translate="no">{whole(t.toOpp)}%</span> <span>become real opportunities</span></How>
+          <How sum n={dollars(r.pipeline)}><span>Pipeline, each worth</span> <span translate="no">{dollars(t.dealValue)}</span></How>
+          <How sum n={dollars(r.revenue)}><span>Revenue, when you win</span> <span translate="no">{whole(t.toWin)}%</span></How>
+          <How n={times(r.ratio)}><span>Divided by your budget of</span> <span translate="no">{dollars(r.budget)}</span></How>
+        </ol>
+        <p className="nx-tool-note">An estimate from your numbers and the size of the room, not a promise. Nothing you enter is sent to us or saved.</p>
+        <div className="nx-tool-ctas">
+          <a href={ask} className="nx-btn nx-solid" onClick={go(ask)}>Get the package details</a>
+          <a href={ITINERARY_PATH} className="nx-btn nx-ghost" onClick={go(ITINERARY_PATH)}>See who is in the room</a>
+        </div>
+        <p className="nx-calc-links">
+          <button type="button" onClick={copy}>{copied ? "Copied" : "Copy this summary"}</button>
+          <button type="button" onClick={() => window.print()}>Print or save</button>
+        </p>
       </div>
     </div>
   );

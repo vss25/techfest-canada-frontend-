@@ -154,6 +154,62 @@
 .ap-root .nx-wiz-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
 .ap-root .nx-wiz-nav .nx-more { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
 
+/* The seller's calculator on one page (SellerTools.jsx SellerRoi): your numbers beside your estimate; on a
+   phone the two are tabs, so each fits a screen. Small type, tight rows. */
+.ap-root .nx-calc { scroll-margin-top: 76px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; max-width: 1040px; }
+.ap-root .nx-calc-tabs { display: none; }
+.ap-root .nx-calc > .nx-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.ap-root .nx-calc > .nx-card:hover { transform: none; }
+.ap-root .nx-calc .nx-roi-f { gap: 5px; font-size: 12px; }
+.ap-root .nx-calc .nx-roi-f small { font-size: 11px; }
+.ap-root .nx-calc select, .ap-root .nx-calc .nx-roi-in input { box-sizing: border-box; width: 100%; height: 38px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--nl-line2, rgba(255, 255, 255, 0.22)); background: rgba(255, 255, 255, 0.06); color: var(--nl-text); font: inherit; font-size: 14px; }
+.ap-root .nx-calc select option { color: #151035; background: #FFFFFF; }
+.ap-root .nx-calc .nx-roi-in i { height: 38px; font-size: 14px; }
+.ap-root .nx-calc .nx-roi-in i:first-child + input { padding-left: 24px; }
+.ap-root .nx-calc-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.ap-root .nx-calc-pick button { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: transparent; color: #E8E5F1; font: inherit; font-size: 12px; line-height: 1.3; text-align: left; cursor: pointer; }
+.ap-root .nx-calc-pick button.on { border-color: transparent; background: linear-gradient(90deg, #8259ED, #C5408A); color: #FFFFFF; font-weight: 600; }
+.ap-root .nx-calc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.ap-root .nx-calc-val { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px; align-items: center; }
+.ap-root .nx-calc .nx-wiz-range { gap: 10px; }
+.ap-root .nx-calc .nx-wiz-range input { min-width: 0; height: 28px; }
+.ap-root .nx-calc .nx-wiz-range b { min-width: 3ch; font-size: 15px; text-align: right; white-space: nowrap; }
+.ap-root .nx-calc .nx-wiz-more summary { font-size: 12px; font-weight: 600; color: var(--nl-muted); }
+.ap-root .nx-calc .nx-wiz-more[open] { gap: 10px; }
+.ap-root .nx-calc-go { display: none; }
+.ap-root .nx-calc-best { margin: 0; font-size: 14px; color: var(--nl-muted); }
+.ap-root .nx-calc-best b { color: var(--nl-text); font-weight: 700; }
+.ap-root .nx-calc .nx-wiz-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ap-root .nx-calc .nx-wiz-nums div { padding: 10px 12px; gap: 2px; border-radius: 10px; }
+.ap-root .nx-calc .nx-wiz-nums b { font-size: 22px; }
+.ap-root .nx-calc .nx-wiz-nums span { font-size: 11px; line-height: 1.35; }
+.ap-root .nx-calc h3 { margin: 2px 0 -6px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #E984B4; }
+.ap-root .nx-calc-how { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: 12px; line-height: 1.4; color: var(--nl-muted); }
+.ap-root .nx-calc-how li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 0; }
+.ap-root .nx-calc-how li b { font-weight: 500; color: var(--nl-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ap-root .nx-calc-how li.sum { border-top: 1px solid var(--nl-line); color: var(--nl-text); }
+.ap-root .nx-calc-how li.sum b { font-weight: 700; }
+.ap-root .nx-calc .nx-tool-note { margin: 0; font-size: 11px; }
+.ap-root .nx-calc .nx-tool-ctas { margin-top: 0; gap: 8px; }
+.ap-root .nx-calc .nx-tool-ctas .nx-btn { flex: 1 1 auto; height: 40px; font-size: 13px; }
+.ap-root .nx-calc-links { margin: 0; display: flex; gap: 16px; font-size: 12px; }
+.ap-root .nx-calc-links button { padding: 0; border: 0; background: none; font: inherit; color: var(--nl-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ap-root .nx-roi-mode { margin-bottom: 16px; }
+@media (max-width: 820px) {
+  .ap-root .nx-calc { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ap-root .nx-calc-tabs { display: flex; }
+  .ap-root .nx-calc-tabs button { flex: 1 1 0; }
+  .ap-root .nx-calc[data-pane="in"] .nx-calc-out, .ap-root .nx-calc[data-pane="out"] .nx-calc-in { display: none; }
+  .ap-root .nx-calc-go { display: inline-flex; width: 100%; height: 42px; }
+  .ap-root .nx-calc > .nx-card { padding: 16px; gap: 12px; }
+  .ap-root .nx-calc-val { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .ap-root .nx-calc { grid-template-columns: minmax(0, 1fr); }
+  .ap-root .nx-calc-tabs, .ap-root .nx-calc-in, .ap-root .nx-calc-go, .ap-root .nx-calc-links { display: none !important; }
+  .ap-root .nx-calc .nx-calc-out { display: flex !important; }
+}
+
 /* The band on the Tickets, Sponsor and Exhibit pages that leads to the two tools (ItineraryBar.jsx ToolsBand). */
 .ap-root .nx-tools-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin: 0 0 28px; }
 .ap-root .nx-tools-band h3 { margin: 4px 0 4px; font-size: 20px; line-height: 1.2; color: var(--nl-text); }

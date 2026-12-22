@@ -8,7 +8,7 @@ import {
 } from "./stayUpdated.js";
 import { DEFAULT_JOURNEY_JSON } from "./stayJourney.js";
 
-test("the defaults: the organiser's facts (the journey, Toronto in November 2027, no attendee count; the backend's words)", () => {
+test("the defaults: the organiser's facts (the journey, Toronto on October 21–22, 2027, no attendee count; the backend's words)", () => {
   assert.equal(STAY_KEYS.length, 28); // + stay.interest_delegate (Oct 27 2026)
   // Name and company (Oct 24 2026): their labels are staff-edited like the rest.
   assert.equal(STAY_DEFAULTS["stay.field_name"], "Your name");
@@ -17,12 +17,12 @@ test("the defaults: the organiser's facts (the journey, Toronto in November 2027
   assert.equal(STAY_DEFAULTS["stay.form_intro"], "Only your email is needed; your name, company and phone number help our team reach out. Tick anything else you'd like to talk to us about.");
   assert.doesNotMatch(Object.values(STAY_DEFAULTS).join(" "), /email and phone|phone (number )?(is )?required/i);
   assert.ok(STAY_KEYS.indexOf("stay.field_name") < STAY_KEYS.indexOf("stay.field_company") && STAY_KEYS.indexOf("stay.field_company") < STAY_KEYS.indexOf("stay.field_email"));
-  assert.deepEqual(heroParts(STAY_DEFAULTS["stay.hero_title"]), { lead: "TTFC 2027", rest: ["Toronto", "November 2027"] });
+  assert.deepEqual(heroParts(STAY_DEFAULTS["stay.hero_title"]), { lead: "TTFC 2027", rest: ["Toronto", "October 21–22, 2027"] });
   assert.equal(STAY_DEFAULTS["stay.journey_title"], "TTFC 2027 across Canada");
-  assert.equal(STAY_DEFAULTS["stay.journey_intro"], "Five focused one-day briefings, each on one technology pillar and one sector, lead to two days in Toronto in November 2027. Dates to be announced for every event.");
+  assert.equal(STAY_DEFAULTS["stay.journey_intro"], "Five focused one-day briefings, each on one technology pillar and one sector, lead to two days in Toronto on October 21–22, 2027. Dates are announced as each event is confirmed.");
   assert.equal(STAY_DEFAULTS["stay.journey"], DEFAULT_JOURNEY_JSON);
-  assert.match(STAY_DEFAULTS["stay.hero_intro"], /five focused one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then The Tech Festival Canada, two days in Toronto in November 2027\. Dates to be announced for every event\./);
-  assert.match(STAY_DEFAULTS["stay.email_intro"], /one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then The Tech Festival Canada, two days in Toronto in November 2027/);
+  assert.match(STAY_DEFAULTS["stay.hero_intro"], /five focused one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then The Tech Festival Canada, two days in Toronto on October 21–22, 2027\. Dates are announced as each event is confirmed\./);
+  assert.match(STAY_DEFAULTS["stay.email_intro"], /one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then The Tech Festival Canada, two days in Toronto on October 21–22, 2027/);
   assert.ok(STAY_DEFAULTS["stay.seo_description"].length <= 160);
   // The 5 × 5 programme, "What to expect", the old events list and the attendee line are gone (the organiser, Oct 23 2026).
   for (const k of ["stay.program_title", "stay.program_intro", "stay.pillars_title", "stay.pillars", "stay.sectors_title", "stay.sectors",
@@ -43,7 +43,7 @@ test("stayFrom: staff's text over the defaults; empty or missing = the default",
 
 test("heroParts: the headline's parts", () => {
   assert.deepEqual(heroParts("TTFC 2027"), { lead: "TTFC 2027", rest: [] });
-  assert.deepEqual(heroParts("TTFC 2027 | Toronto • November 2027"), { lead: "TTFC 2027", rest: ["Toronto", "November 2027"] });
+  assert.deepEqual(heroParts("TTFC 2027 | Toronto • October 21–22, 2027"), { lead: "TTFC 2027", rest: ["Toronto", "October 21–22, 2027"] });
 });
 
 const OK = { name: "Jane Doe", company: "Acme Inc.", email: "jane@acme.example", phone: "+1 (416) 555-0100" };

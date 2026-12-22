@@ -475,7 +475,7 @@ export default function Tickets() {
 
           {seeYouSoon ? (
           <div style={{ textAlign:"center", padding:"clamp(120px, 16vw, 170px) 24px clamp(90px, 12vw, 140px)", maxWidth:720, margin:"0 auto" }}>
-            <div style={{ fontFamily:"'Orbitron', sans-serif", fontWeight:800, fontSize:"0.68rem", letterSpacing:"1.6px", textTransform:"uppercase", color: dark?"#f5a623":"#d98a14", marginBottom:18 }}>TTFC 2027 · Toronto · November 2027</div>
+            <div style={{ fontFamily:"'Orbitron', sans-serif", fontWeight:800, fontSize:"0.68rem", letterSpacing:"1.6px", textTransform:"uppercase", color: dark?"#f5a623":"#d98a14", marginBottom:18 }}>TTFC 2027 · Toronto · October 21–22, 2027</div>
             <h1 style={{ fontFamily:"'Orbitron', sans-serif", fontWeight:900, fontSize:"clamp(2.2rem, 6vw, 3.6rem)", letterSpacing:"-1px", lineHeight:1.12, marginBottom:22, color:textMain }}>See You <span style={{ backgroundImage:"#D6308C", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", color:"transparent" }}>Soon</span></h1>
             <p style={{ fontSize:"1.05rem", color:textMuted, lineHeight:1.75, maxWidth:560, margin:"0 auto" }}>{site["site.ticket_sales_message"]}</p>
             <Link to={EARLY_BIRD_PATH} style={{ display:"inline-block", marginTop:34, padding:"16px 32px", borderRadius:12, background:"#D6308C", color:"#ffffff", fontFamily:"'Orbitron', sans-serif", fontSize:"0.75rem", fontWeight:800, letterSpacing:"1.4px", textTransform:"uppercase", textDecoration:"none", boxShadow:"0 8px 24px rgba(214,48,140,0.35)" }}>Get Early Bird Alerts</Link>

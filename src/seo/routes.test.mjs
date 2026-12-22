@@ -66,7 +66,7 @@ test("every page: a title of 60 characters at most, a description of 160 at most
     assert.ok(!titles.has(p.title), `${p.path}: a title of its own`);
     titles.add(p.title);
     const text = [p.title, p.description, p.h1, p.intro].join(" ");
-    // No 2027 dates or venue beyond what the site says (Toronto, November 2027), no attendee numbers, no info@.
+    // No 2027 dates or venue beyond what the site says (Toronto, October 21–22, 2027), no attendee numbers, no info@.
     assert.doesNotMatch(text, /\b(?:January|February|March|April|May|June|July|August|September|October|December)\s+\d{1,2},?\s+2027|\d{1,2}\s*[–-]\s*\d{1,2}\s+\w+\s+2027/, p.path);
     assert.doesNotMatch(text, /\battendees\b|info@/i, p.path);
     if (/2027/.test(text)) assert.doesNotMatch(text, /Westin/, `${p.path}: no 2027 venue`);

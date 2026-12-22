@@ -12,7 +12,7 @@
    2026): five one-day briefings (March Vancouver, April
    Montreal, June Calgary and Toronto, September Ottawa), each on
    one technology pillar and one sector, then the festival in
-   Toronto, two days in November 2027; dates to be announced for
+   Toronto, two days on October 21–22, 2027; dates announced as each is confirmed for
    every event; no attendee count on 2027 material. The journey
    itself is stay.journey (src/lib/stayJourney.js, edited in Admin ›
    … › 2027 journey). The 5 × 5 programme and "What to expect" were
@@ -37,12 +37,12 @@ import { DEFAULT_JOURNEY_JSON, JOURNEY_KEY } from "./stayJourney.js";
 
 export const STAY_DEFAULTS = Object.freeze({
   "stay.seo_title": "Stay updated: TTFC 2027 in Toronto | The Tech Festival Canada",
-  "stay.seo_description": "TTFC 2027 across Canada: one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then two days in Toronto in November 2027. Join the waitlist.",
+  "stay.seo_description": "TTFC 2027 across Canada: one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then two days in Toronto on Oct 21–22, 2027. Join the waitlist.",
   "stay.eyebrow": "Stay updated",
-  "stay.hero_title": "TTFC 2027 · Toronto · November 2027",
-  "stay.hero_intro": "TTFC 2027 travels across Canada: five focused one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then The Tech Festival Canada, two days in Toronto in November 2027. Dates to be announced for every event. Join the waitlist and our team will keep you posted.",
+  "stay.hero_title": "TTFC 2027 · Toronto · October 21–22, 2027",
+  "stay.hero_intro": "TTFC 2027 travels across Canada: five focused one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then The Tech Festival Canada, two days in Toronto on October 21–22, 2027. Dates are announced as each event is confirmed. Join the waitlist and our team will keep you posted.",
   "stay.journey_title": "TTFC 2027 across Canada",
-  "stay.journey_intro": "Five focused one-day briefings, each on one technology pillar and one sector, lead to two days in Toronto in November 2027. Dates to be announced for every event.",
+  "stay.journey_intro": "Five focused one-day briefings, each on one technology pillar and one sector, lead to two days in Toronto on October 21–22, 2027. Dates are announced as each event is confirmed.",
   [JOURNEY_KEY]: DEFAULT_JOURNEY_JSON,
   "stay.form_title": "Join the TTFC 2027 waitlist",
   "stay.form_intro": "Only your email is needed; your name, company and phone number help our team reach out. Tick anything else you'd like to talk to us about.",
@@ -61,7 +61,7 @@ export const STAY_DEFAULTS = Object.freeze({
   "stay.thanks": "Thank you for your interest. Someone from our team will reach out.",
   "stay.email_subject": "You're on the TTFC 2027 waitlist",
   "stay.email_heading": "You're on the TTFC 2027 waitlist.",
-  "stay.email_intro": "Thank you for your interest in TTFC 2027: one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then The Tech Festival Canada, two days in Toronto in November 2027. Dates to be announced for every event.",
+  "stay.email_intro": "Thank you for your interest in TTFC 2027: one-day briefings in Vancouver, Montreal, Calgary, Toronto and Ottawa, then The Tech Festival Canada, two days in Toronto on October 21–22, 2027. Dates are announced as each event is confirmed.",
   "stay.email_next": "Someone from our team will reach out.",
   "stay.email_button": "See what's coming in 2027",
 });

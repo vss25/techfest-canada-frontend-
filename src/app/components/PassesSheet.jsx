@@ -57,7 +57,7 @@ export default function PassesSheet() {
       <div className="sheet-scroll passes">
         {seeYouSoon ? (
           <header className="passes-head">
-            <p className="eyebrow">TTFC 2027 · Toronto · November 2027</p>
+            <p className="eyebrow">TTFC 2027 · Toronto · October 21–22, 2027</p>
             <h3>See you soon.</h3>
             <p className="muted">{pausedNote}</p>
             <Link className="btn btn-primary btn-lg btn-block" to="/stay-updated" onClick={closePasses}>Get early bird alerts</Link>

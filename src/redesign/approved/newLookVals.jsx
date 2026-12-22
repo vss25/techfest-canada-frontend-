@@ -16,6 +16,7 @@ import { homeEyebrow } from "../../lib/homeLayout";
 import { SPK_MIN } from "./speakerGrid";
 import { heroStillOnly } from "../../lib/siteFiles";
 import { EventBar, PartnerForm, TopBar } from "./SiteBars";
+import ItineraryBar, { ITINERARY_PATH, ROI_PATH } from "./ItineraryBar";
 import { INVITED_NOTE, VANCOUVER_2027_INVITED } from "../../data/invitedVancouver2027";
 import { MONTREAL_INVITED_NOTE, MONTREAL_2027_INVITED } from "../../data/invitedMontreal2027";
 import { PRESS } from "../../data/press";
@@ -287,7 +288,9 @@ export function applyNewLook(v, self, opts) {
   }
   const pages = v.openPage || {};
   // Website review (Nov 30 2026): no "Past events" here (redundant: the post-show report does that job).
-  const ttfc = [["About us", pages.about], ["Newsroom", pages.news], ["Contact", pages.contact], ["Get the app", pages.app]].filter((x) => x[1]).map(([label, go]) => ({ label, go }));
+  // Dec 22 2026: the site's two tools lead the menu ("plan my day" and the ROI calculator, ToolPages.jsx).
+  const toTool = (path) => () => { p.navigate(path); if (typeof window !== "undefined") window.scrollTo(0, 0); };
+  const ttfc = [["Plan my day", toTool(ITINERARY_PATH)], ["ROI calculator", toTool(ROI_PATH)], ["About us", pages.about], ["Newsroom", pages.news], ["Contact", pages.contact], ["Get the app", pages.app]].filter((x) => x[1]).map(([label, go]) => ({ label, go }));
   // Vancouver's partners section (Website review, Nov 30 2026): until it has partners of its own, "Who's invited"
   // with the organizations from its prospectus, labelled Vancouver 2027 (not Toronto 2026's logos).
   // Dec 1 2026: the list is edited in Admin › Event pages (Who's invited); Vancouver's built-in one until it's saved there.
@@ -361,7 +364,8 @@ export function applyNewLook(v, self, opts) {
     // The tagline is the page's heading now that the banner has no other text.
     // Dec 6 2026, the owner: the TTFC logo appears above it once the hero video ends (desktop and large screens).
     v.heroTag = <><HeroEndLogo /><h1 className="nx-tagline" aria-label="Meet, Build, Scale"><span>Meet</span><i aria-hidden="true" /><span>Build</span><i aria-hidden="true" /><span>Scale</span></h1></>;
-    v.homeNext = <Pillars />;
+    // Dec 22 2026: "plan my day" sits under the five pillars (its matcher works by pillar, src/lib/itinerary.js).
+    v.homeNext = <><Pillars /><section className="nx-s nx-plan-sec"><div className="nx-wrap"><ItineraryBar /></div></section></>;
     // Past speakers: last year's (Toronto 2026). Website review (Nov 30 2026): smaller and more of them,
     // ten in two rows of five (phones: two across), so the featured names such as Evan Solomon all show.
     // Nov 30 2026, the owner: a third row with David Merriby, Kulbir "Colin" Singh Dhillon, Lisa Lambert, Thiru
@@ -435,7 +439,7 @@ export function applyNewLook(v, self, opts) {
     // so this strip shows it once, as text with the weekday, beside the same kind of icon as the other facts.
     if (c.startDate) { const wd = weekdayOf(c.startDate), wd2 = c.endDate && c.endDate > c.startDate ? weekdayOf(c.endDate) : ""; const days = wd2 && wd2 !== wd ? `${wd}–${wd2}` : wd; if (days && c.date && !String(c.date).startsWith(wd)) v.c = { ...v.c, date: `${days}, ${c.date}` }; }
     // One page per event (the owner, Nov 27 2026): the whole agenda and every speaker of this event are here.
-    if (hasAgenda) v.dayGlance = <DayGlance alt full sessions={rows} id={phone ? "m-agenda" : "ev-agenda"} head={agendaHead(city, c)} apply={applyFor(c)} />;
+    if (hasAgenda) v.dayGlance = <DayGlance alt full sessions={rows} id={phone ? "m-agenda" : "ev-agenda"} head={agendaHead(city, c)} apply={applyFor(c)} plan={<ItineraryBar city={city} />} />;
     // Up to eight of the event's own speakers on its page; with more, "See all speakers" opens its whole list
     // (…/speakers). Partners likewise past twelve (…/partners). The owner, Nov 27 2026: "only open and show the CTA
     // when there are enough partners/speakers".
@@ -491,7 +495,7 @@ export function applyNewLook(v, self, opts) {
     );
   } else if (v.isAgenda) {
     v.agendaPage = (
-      <AgendaPage rail={v.seasonRail} sessions={rows} onTickets={onSale ? openTix : null} tz={agendaHead(city, c).tz} apply={applyFor(c)}
+      <AgendaPage rail={v.seasonRail} sessions={rows} onTickets={onSale ? openTix : null} tz={agendaHead(city, c).tz} apply={applyFor(c)} plan={hasAgenda ? <ItineraryBar city={city} /> : null}
         hero={{ img: c.img, label: [c.name, c.date].filter(Boolean).join(" · "), title: "Agenda", line: c.blurb, back: c.title, onBack: goEvent }} />
     );
   }

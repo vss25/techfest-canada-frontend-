@@ -29,11 +29,20 @@ export function CompanyInput({ value, onChange, city = "" }) {
     return () => { clearTimeout(t); stop.abort(); };
   }, [value, own.length, known]);
   const names = own.length || known ? own : (far.q === fold(value) ? [...new Set(far.names)].filter((n) => fold(n) !== fold(value)) : []);
+  /* What the visitor is told while the lookup runs and when it finds nothing (Dec 22 2026, the owner: "create a
+     loading graphic … if no company name is found, let users know they can type their custom name"). */
+  const asked = String(value || "").trim().length >= 3 && !own.length && !known;
+  const state = !asked ? "" : far.q !== fold(value) ? "busy" : far.names.length ? "" : "none";
   return (
-    <>
-      <input type="text" name="organization" autoComplete="off" list={id} maxLength={120} placeholder="Company or organisation" value={value} onChange={onChange} translate="no" />
+    <div className="nx-co" data-state={state || undefined}>
+      <input type="text" name="organization" autoComplete="off" list={id} maxLength={120} placeholder="Company or organisation" value={value} onChange={onChange} translate="no" aria-busy={state === "busy"} />
+      {state === "busy" ? <i className="nx-co-spin" aria-hidden="true" /> : null}
       <datalist id={id} translate="no">{names.map((n) => <option key={n} value={n} />)}</datalist>
-    </>
+      <small className="nx-co-note" role="status">
+        {state === "busy" ? <span key="busy">Searching…</span> : null}
+        {state === "none" ? <span key="none">Not found. Keep the name you typed.</span> : null}
+      </small>
+    </div>
   );
 }
 

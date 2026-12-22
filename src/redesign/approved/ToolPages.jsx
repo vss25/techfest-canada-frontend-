@@ -6,7 +6,7 @@ import "./newLook.css";
 import "./toolPages.css";
 import { TopBar } from "./SiteBars";
 import { AgendaTable, PageHero } from "./NewLook";
-import { ITINERARY_PATH, ROI_PATH } from "./ItineraryBar";
+import { CompanyInput, ITINERARY_PATH, ROI_PATH } from "./ItineraryBar";
 import { CITY_EVENT, PAGE_PATH, cityPath, eventPagePath } from "./liveShared";
 import { findEvent, useEvents } from "../../lib/events";
 import { seasonStops } from "../../lib/seasonRail";
@@ -155,7 +155,7 @@ export function ItineraryPage() {
     <Shell stops={stops} label="Plan my day" title="Your day, built around your role" line="Tell us where you work and what you do. We mark the sessions that fit and choose between the ones that run at the same time.">
       <section className="nx-s"><div className="nx-wrap">
         <form className="nx-plan nx-plan-page" onSubmit={submit} aria-label="Plan my day">
-          <label><span>I work at</span><input type="text" name="organization" autoComplete="organization" maxLength={120} placeholder="Company or organisation" value={f.company} onChange={set("company")} translate="no" /></label>
+          <label><span>I work at</span><CompanyInput value={f.company} onChange={set("company")} city={cur ? cur.id : ""} /></label>
           <label><span>as a</span><input type="text" name="job-title" autoComplete="organization-title" maxLength={120} placeholder="Job title" value={f.role} onChange={set("role")} translate="no" /></label>
           <label><span>Event</span>
             <select value={cur ? cur.id : ""} onChange={(e) => setCity(e.target.value)} disabled={!ready.length}>

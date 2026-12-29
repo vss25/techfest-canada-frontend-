@@ -6,6 +6,7 @@ import { useApi } from "../hooks";
 import { useAdmin } from "../adminContext";
 import { Banner, Card, PageHeader, StatTile, focusRing } from "../ui";
 import { num } from "../format";
+import { dueLine } from "../sales/proposalsShared";
 import { useAdminEvent, withEvent } from "../eventContext";
 
 /* Sold vs target for the chosen event (Nov 22 2026): targets come from Website › Events › Settings. */
@@ -65,6 +66,8 @@ export default function Overview() {
   const targets = (evConfigs.data?.events || []).find((e) => e.eventKey === eventKey)?.settings?.targets || {};
   const exhibitorsSoFar = exPasses.data ? new Set((exPasses.data.rows || []).map((r) => String(r.company || r.name || "").trim().toLowerCase()).filter(Boolean)).size : null;
   const cms = useApi("/cms/status");
+  // Dec 29 2026: proposal follow-ups that are overdue or due today (Sales › Proposals).
+  const proposals = useApi("/console/proposals/due");
   const s = stats.data || {};
   const totals = sales.data?.totals || {};
   const first = (me?.name || "").split(" ")[0];
@@ -72,6 +75,7 @@ export default function Overview() {
   const todo = [
     attention.changes > 0 && { t: `${num(attention.changes)} website change${attention.changes === 1 ? "" : "s"} waiting to publish`, where: "Website  ›  Publish changes", cta: "Review", to: "/admin/content/changes", c: "#5B21B6" },
     attention.sos > 0 && { t: `${num(attention.sos)} open SOS request${attention.sos === 1 ? "" : "s"}`, where: "Event day  ›  SOS & help", cta: "Reply", to: "/admin/app/sos", c: "#B91C1C" },
+    dueLine(proposals.data?.counts) && { t: dueLine(proposals.data.counts), where: "Sales  ›  Proposals", cta: "Follow up", to: "/admin/proposals", c: "#D6308C" },
     s.openReports > 0 && { t: `${num(s.openReports)} report${s.openReports === 1 ? "" : "s"} to look at`, where: "Event day  ›  App moderation", cta: "Review", to: "/admin/app/moderation", c: "#F5A623" },
   ].filter(Boolean);
 

@@ -49,6 +49,11 @@ export const HELP = {
     steps: ["Look at New first: these have an email or a phone number and nobody has followed up.", "Reach out yourself by email or phone. Nothing is sent automatically.", "Set Follow-up to Contacted once you have, and Closed when there is nothing more to do."],
     tips: ["A cart leaves the list by itself as soon as it is paid for.", "Value is the list price of the tickets, before discounts and tax.", "Carts with no email or phone are hidden until you tick the box.", "Downloading as CSV is for management."],
   },
+  proposals: {
+    what: "Every sponsorship and partner proposal we've sent: who it went to, where it stands, what happened last and when to follow up.",
+    steps: ["Send the proposal from your own email as usual.", "Click Add proposal: the organisation, what was offered, the contact and the day you sent it. Leave Next follow-up empty and it's set a week after it was sent.", "When you follow up (an email, a call, a meeting, or they reply), open the proposal, say what happened under Log a follow-up and pick the next follow-up day. Click Log it.", "Move the stage as it goes: In discussion, Verbal yes, Agreement sent, then Won or Lost."],
+    tips: ["Each open proposal's next follow-up is a task in My work for its owner. Moving the task's date there moves it here too.", "Email me my follow-ups sends you your own list now.", "No file is uploaded and nothing here is on the website. Values are seen by management only.", "Once management turns on reminder emails, owners also get follow-ups in their morning task email."],
+  },
   "past-participants": {
     what: "People and organisations who took part in an earlier event and aren't part of the event chosen at the top yet. Nothing here is a sale for this event: it's who to invite back.",
     steps: ["Choose the event at the top.", "Filter by what they were: sponsor, partner, exhibitor, speaker, media or delegate.", "Email them, then click “I've reached out”. Your name is recorded and a follow-up task is added to My work.", "Change where it stands: We reached out, Interested in this event, or Not this time."],

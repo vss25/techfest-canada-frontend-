@@ -6,6 +6,7 @@ import { MapPinned,
 import { Boxes, LayoutTemplate, PenLine, CalendarRange, Clapperboard, FileSignature, Flame, History, Percent } from "lucide-react";
 import { Globe, Newspaper, Timer, Type } from "lucide-react";
 import { CalendarClock, ShoppingCart } from "lucide-react";
+import { BadgeDollarSign, Grid3x3, KanbanSquare, Landmark as Bank } from "lucide-react";
 import { CircleHelp, ClipboardList, ListTodo, Gavel, Gift, GitPullRequestArrow, LifeBuoy, ListChecks, ListPlus, Medal, MessageSquareText, Network, Trophy } from "lucide-react";
 
 /* =========================================================
@@ -38,6 +39,7 @@ const RAIL = {
   people: "M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
   day: "M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10",
   awards: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3",
+  ss: "M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2h-1M8 8h5M8 12h5M8 16h3",
   settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",
 };
 
@@ -201,6 +203,32 @@ export const WORKSPACES = [
       { to: "app/pwa", label: "Web app installs", icon: Download },
     ] },
   ] },
+  // Dec 29 2026: startupstory.ca, the third brand beside TTFC and ON:SITE (Canadian startup stories, the startup
+  // directory, the 5x5 hubs, leads and sponsored placements). Every page is under /admin/ss; `ssMin` is the lowest
+  // StartupStory role that sees it (startupstory/ssRights.js; TTFC staff are StartupStory admins).
+  { id: "startupstory", label: "StartupStory", railLabel: "Startups", rail: RAIL.ss, job: "startupstory.ca: stories and interviews, the startup directory, the 5x5 hubs, leads and sponsored placements.", groups: [
+    { title: "", items: [
+      { to: "ss", label: "StartupStory overview", menuLabel: "Overview", icon: LayoutDashboard, end: true },
+    ] },
+    { title: "Newsroom", items: [
+      { to: "ss/stories", label: "Stories", icon: Newspaper },
+      { to: "ss/interviews", label: "Interviews", icon: Mic2 },
+    ] },
+    { title: "Directory", items: [
+      { to: "ss/startups", label: "Startup directory", icon: Building2 },
+      { to: "ss/funding", label: "Funding rounds", icon: Bank },
+      { to: "ss/hubs", label: "5x5 grid & hubs", icon: Grid3x3 },
+    ] },
+    { title: "Business", items: [
+      { to: "ss/submissions", label: "Get-featured submissions", icon: Inbox },
+      { to: "ss/leads", label: "Leads & PR deals", icon: KanbanSquare },
+      { to: "ss/placements", label: "Placements", icon: BadgeDollarSign },
+    ] },
+    { title: "Site", items: [
+      { to: "ss/site-text", label: "StartupStory site text", menuLabel: "Site text", icon: Type, ssMin: "editor" },
+      { to: "ss/staff", label: "StartupStory staff & rights", menuLabel: "Staff & rights", icon: UserCog, ssMin: "admin" },
+    ] },
+  ] },
   { id: "settings", label: "Settings", rail: RAIL.settings, bottom: true, job: "Access, form inboxes and the change log.", groups: [
     { title: "", items: [
       { to: "staff", label: "Staff accounts", icon: UserCog, management: true },
@@ -258,4 +286,7 @@ export function titleFor(pathname) {
 }
 
 /** "More › Records": the small section heading of a page in the folded section. */
+/** The StartupStory workspace (its pages for a StartupStory brand account's own panel). */
+export const SS_WORKSPACE = WORKSPACES.find((w) => w.id === "startupstory");
+
 export const moreEyebrow = (sub) => `More › ${sub}`;

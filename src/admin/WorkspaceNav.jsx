@@ -7,6 +7,7 @@ import { useAdmin } from "./adminContext";
 import { useAdminEvent } from "./eventContext";
 import { EventChip } from "./EventSwitcher";
 import { ReadinessStrip } from "./cms/ReadinessCard";
+import { SS_SITE } from "./startupstory/ssFormat";
 import { ONSITE_LIVE, ONSITE_PAGES, ONSITE_STAGING, leaveOnsitePage, onsitePagePath } from "./cms/onsiteSite";
 
 /* =========================================================
@@ -56,7 +57,7 @@ function RailButton({ w, current, onNavigate, badge = 0 }) {
       {current && <span className="absolute -left-1.5 top-3.5 h-7 w-1 rounded bg-[#D6308C]" aria-hidden="true" />}
       <Gold n={badge} className="absolute right-3 top-[5px]" />
       <RailIcon d={w.rail} />
-      {w.label}
+      {w.railLabel || w.label}
     </Link>
   );
 }
@@ -180,8 +181,8 @@ export function WorkspaceMenu({ onNavigate }) {
         </div>
       ))}
       <div className="flex-1" />
-      <a href="/" target="_blank" rel="noopener noreferrer" className={cx("rounded-[9px] px-2.5 py-2 text-xs font-medium text-[#6B6688] hover:text-[#151035]", RING)}>
-        Open the website ↗
+      <a href={ws.id === "startupstory" ? SS_SITE : "/"} target="_blank" rel="noopener noreferrer" className={cx("rounded-[9px] px-2.5 py-2 text-xs font-medium text-[#6B6688] hover:text-[#151035]", RING)}>
+        {ws.id === "startupstory" ? "Open startupstory.ca ↗" : "Open the website ↗"}
       </a>
     </aside>
   );

@@ -5,7 +5,7 @@ import { MapPinned,
 } from "lucide-react";
 import { Boxes, LayoutTemplate, PenLine, CalendarRange, Clapperboard, FileSignature, Flame, History, Percent } from "lucide-react";
 import { Globe, Newspaper, Timer, Type } from "lucide-react";
-import { CalendarClock, ShoppingCart } from "lucide-react";
+import { CalendarClock, FileText, ShoppingCart } from "lucide-react";
 import { CircleHelp, ClipboardList, ListTodo, Gavel, Gift, GitPullRequestArrow, LifeBuoy, ListChecks, ListPlus, Medal, MessageSquareText, Network, Trophy } from "lucide-react";
 
 /* =========================================================
@@ -123,9 +123,11 @@ export const WORKSPACES = [
       { to: "app/unsubscribes", label: "Unsubscribed", icon: MailX },
     ] },
   ] },
-  { id: "sales", scoped: true, label: "Sales", rail: RAIL.sales, job: "Selling sponsorship and exhibiting: contracts, exhibitors and revenue.", groups: [
+  { id: "sales", scoped: true, label: "Sales", rail: RAIL.sales, job: "Selling sponsorship and exhibiting: proposals, contracts, exhibitors and revenue.", groups: [
     // Nov 18 2026: contracts built from the offerings catalogue (only the super admin edits the catalogue).
     { title: "Agreements", items: [
+      // Dec 29 2026: every proposal sent, its stage, last action and next follow-up (a task in My work).
+      { to: "proposals", label: "Proposals", icon: FileText },
       { to: "contracts", label: "Contracts", icon: FileSignature },
       // Nov 23 2026: MOUs with community, media and ecosystem partners, from their own catalogue.
       { to: "mous", label: "MOUs", icon: Handshake },

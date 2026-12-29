@@ -35,7 +35,7 @@ function Overview() {
           <StatTile label="Stories published, 7 days" value={data?.storiesPublished7d} icon={Newspaper} to="/admin/ss/stories" />
           <StatTile label="New startups, 7 days" value={data?.startupsNew7d} icon={Building2} to="/admin/ss/startups" />
           <StatTile label="Claimed profiles" value={data?.startupsClaimed} icon={UserCheck} />
-          {data?.leadsQualified !== undefined && <StatTile label="Qualified leads" value={data.leadsQualified} icon={BadgeDollarSign} to="/admin/ss/leads" />}
+          {data?.leadsQualified != null && <StatTile label="Qualified leads" value={data.leadsQualified} icon={BadgeDollarSign} to="/admin/ss/leads" />}
           <StatTile label="Daily Story subscribers" value={data?.subscribers} icon={Mail} />
           <StatTile label="New submissions" value={data?.submissionsNew} icon={Inbox} to="/admin/ss/submissions" tone={data?.submissionsNew ? "pink" : "neutral"} hint={data?.submissionsNew ? "Waiting for a look" : undefined} />
         </div>

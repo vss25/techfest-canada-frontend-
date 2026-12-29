@@ -5,6 +5,7 @@ import { useToast } from "../toastContext";
 import { Badge, Banner, Button, ConfirmDialog, Drawer, ErrorState, Field, Input, LoadingState, Modal, PageHeader, Select, Switch, TableWrap, Textarea } from "../ui";
 import { ListState, Pager, SSPage, SearchBox, TaxonomySelect } from "./SSParts";
 import { useSS } from "./ssContext";
+import { atLeast } from "./ssRights";
 import { useTaxonomy } from "./ssHooks";
 import { ssApi } from "./ssApi";
 import { idOf, itemsOf, ssPath } from "./ssPaths";
@@ -32,11 +33,13 @@ const formOf = (d) => ({
   linkedin: s(d?.socials?.linkedin), x: s(d?.socials?.x),
 });
 const num = (v) => (String(v).trim() === "" ? null : Number(v));
-const bodyOf = (f) => ({
+/** The save body. Publishing, hiding and verifying are an editor's call: a writer's save leaves status and verified out
+ *  (the server refuses a writer's save that carries them, except status "draft" on a new startup). */
+const bodyOf = (f, { editor = true } = {}) => ({
   name: f.name.trim(), slug: f.slug.trim() || slugify(f.name), website: f.website.trim() || null, tagline: f.tagline.trim() || null, taglineFr: f.taglineFr.trim() || null,
   description: f.description.trim() || null, descriptionFr: f.descriptionFr.trim() || null, logoUrl: f.logoUrl.trim() || null, stage: f.stage || null,
   foundedYear: num(f.foundedYear), city: f.city.trim() || null, province: f.province || null, teamSize: num(f.teamSize), totalRaisedCad: num(f.totalRaisedCad),
-  pillar: f.pillar || null, sector: f.sector || null, status: f.status, verified: !!f.verified,
+  pillar: f.pillar || null, sector: f.sector || null, ...(editor ? { status: f.status, verified: !!f.verified } : {}),
   founders: f.founders.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [name, title = "", linkedin = ""] = l.split("|").map((x) => x.trim()); return { name, title, linkedin }; }).filter((x) => x.name),
   socials: { linkedin: f.linkedin.trim(), x: f.x.trim() },
 });
@@ -52,7 +55,8 @@ function StartupForm({ record, onSaved, onDeleted, onClose }) {
   const save = async () => {
     setBusy(true);
     try {
-      const out = isNew ? await ssApi.createStartup(bodyOf(form)) : await ssApi.updateStartup(idOf(record), bodyOf(form));
+      const editor = atLeast(ss.role, "editor");
+      const out = isNew ? await ssApi.createStartup(bodyOf(form, { editor })) : await ssApi.updateStartup(idOf(record), bodyOf(form, { editor }));
       toast.success(isNew ? "Startup added." : "Saved.");
       onSaved(out?.startup || out);
     } catch (err) { toast.error(err); } finally { setBusy(false); }
@@ -75,8 +79,8 @@ function StartupForm({ record, onSaved, onDeleted, onClose }) {
           <Field label="Address" hint={`${SS_SITE}/startups/${form.slug || "…"}`}>{(id) => <Input id={id} value={form.slug} onChange={(e) => set({ slug: slugify(e.target.value) })} />}</Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Status">{(id) => <Select id={id} value={form.status} onChange={(e) => set({ status: e.target.value })}>{STARTUP_STATUSES.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</Select>}</Field>
-          <div className="flex items-end pb-1.5"><Switch checked={form.verified} onChange={(verified) => set({ verified })} label="Verified" description="We checked the details with the startup." /></div>
+          <Field label="Status" hint={atLeast(ss.role, "editor") ? undefined : "An editor publishes or hides a startup."}>{(id) => <Select id={id} value={form.status} disabled={!atLeast(ss.role, "editor")} onChange={(e) => set({ status: e.target.value })}>{STARTUP_STATUSES.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</Select>}</Field>
+          <div className="flex items-end pb-1.5"><Switch checked={form.verified} disabled={!atLeast(ss.role, "editor")} onChange={(verified) => set({ verified })} label="Verified" description="We checked the details with the startup." /></div>
         </div>
         {field("Website", "website", { placeholder: "https://…" })}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -132,7 +136,8 @@ function ImportCsv({ open, onClose, onDone }) {
     try { const out = await ssApi.importStartups(file); setResult(out || {}); onDone(); }
     catch (err) { toast.error(err); } finally { setBusy(false); }
   };
-  const errors = Array.isArray(result?.errors) ? result.errors : [];
+  // The server answers { imported, skipped: [{ line, reason }] }.
+  const errors = Array.isArray(result?.skipped) ? result.skipped : Array.isArray(result?.errors) ? result.errors : [];
   return (
     <Modal open={open} onClose={close} title="Import startups from a CSV" size="lg"
       description="Columns: name, website, city, province, stage, pillar, sector, founderName, linkedin. New startups arrive as drafts; nobody is subscribed to anything."
@@ -143,11 +148,11 @@ function ImportCsv({ open, onClose, onDone }) {
       {result ? (
         <div className="flex flex-col gap-3">
           <Banner tone={errors.length ? "warn" : "good"} title="Imported">
-            {["created", "updated", "skipped"].filter((k) => result[k] !== undefined).map((k) => `${result[k]} ${k}`).join(" · ") || "The file was read."}
+            {[`${Number(result.imported) || 0} imported`, errors.length && `${errors.length} skipped`].filter(Boolean).join(" · ")}
           </Banner>
           {errors.length > 0 && (
             <ul className="max-h-48 list-disc overflow-auto pl-5 text-sm text-[#991B1B]">
-              {errors.slice(0, 50).map((e, i) => <li key={i}>{typeof e === "string" ? e : [e.row && `Row ${e.row}`, e.error || e.message].filter(Boolean).join(": ")}</li>)}
+              {errors.slice(0, 50).map((e, i) => <li key={i}>{typeof e === "string" ? e : [(e.line || e.row) && `Line ${e.line || e.row}`, e.reason || e.error || e.message].filter(Boolean).join(": ")}</li>)}
             </ul>
           )}
         </div>

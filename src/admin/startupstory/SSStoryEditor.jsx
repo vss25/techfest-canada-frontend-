@@ -11,7 +11,7 @@ import { ListState, SSPage, StartupPicker, TaxonomySelect } from "./SSParts";
 import { useSS } from "./ssContext";
 import { useCmsDocs } from "./ssHooks";
 import { ssApi } from "./ssApi";
-import { idOf, itemsOf, ssPath } from "./ssPaths";
+import { cmsPath, idOf, itemsOf, ssPath } from "./ssPaths";
 import { FR_STATUSES, SS_SITE, fillSponsor, fromLocalInput, slugify, toLocalInput } from "./ssFormat";
 import { storyBody, storyForm, storyMissing, storyState } from "./ssStory";
 import { ptToPlain, wordCount } from "./portableText";
@@ -23,7 +23,7 @@ import { ptToPlain, wordCount } from "./portableText";
    (section, publish time, author), the placement label editors
    booked, the French version, the 5x5 cell, linked startups, and
    SEO and social. Saved through the content proxy
-   (/cms/story?brand=startupstory): Save draft keeps it in the
+   (/cms-ss/story): Save draft keeps it in the
    panel; Stage sends it to the StartupStory staging site; Publish
    puts the staged version on startupstory.ca. Writers save;
    editors and admins stage and publish (the server checks too).
@@ -37,11 +37,12 @@ function Editor() {
   const navigate = useNavigate();
   const toast = useToast();
   const ss = useSS();
-  const stories = useCmsDocs("story");
+  // The one story (GET /cms-ss/story/:id: the doc plus hasDraft, staged, unpublished, owner, canEdit).
+  const one = useApi(isNew ? null : cmsPath("story", param));
   const sections = useCmsDocs("section");
   const authors = useCmsDocs("author");
   const types = useApi(ssPath("/placement-types"));
-  const doc = useMemo(() => (isNew ? null : stories.docs.find((d) => idOf(d) === param) || null), [isNew, stories.docs, param]);
+  const doc = useMemo(() => (isNew || !one.data || idOf(one.data) !== param ? null : one.data), [isNew, one.data, param]);
 
   const [loadedFor, setLoadedFor] = useState(null);   // which story the form holds ("new" or an id)
   const [base, setBase] = useState(() => storyForm(null));
@@ -79,6 +80,9 @@ function Editor() {
   const state = storyState(doc);
   const canStage = ss.can("stories.stage");
   const canPublish = ss.can("stories.publish");
+  const canUnpublish = ss.can("stories.unpublish") && !!doc && !doc.unpublished;
+  // The server says whether this person may save this story (writers: their own only).
+  const readOnly = !!doc && doc.canEdit === false;
 
   const save = async () => {
     setBusy("save");
@@ -87,11 +91,7 @@ function Editor() {
       const out = isNew ? await ssApi.cmsCreate("story", body) : await ssApi.cmsUpdate("story", param, body);
       const savedForm = form;
       setBase(savedForm);
-      stories.setData((rows) => {
-        const list = Array.isArray(rows) ? rows : [];
-        const has = list.some((r) => idOf(r) === idOf(out));
-        return has ? list.map((r) => (idOf(r) === idOf(out) ? { ...r, ...out } : r)) : [...list, out];
-      });
+      if (!isNew) one.setData((d) => ({ ...(d || {}), ...out }));
       if (isNew && idOf(out)) { setLoadedFor(idOf(out)); navigate(`/admin/ss/stories/${encodeURIComponent(idOf(out))}`, { replace: true }); }
       return out;
     } catch (err) { toast.error(err); return null; } finally { setBusy(""); }
@@ -105,13 +105,18 @@ function Editor() {
     try {
       await ssApi.cmsStage("story", idOf(saved));
       toast.success("Sent to staging. Check it there, then publish.");
-      stories.reload();
+      one.reload();
     } catch (err) { toast.error(err); } finally { setBusy(""); }
   };
   const publish = async () => {
     await ssApi.cmsPublish("story", idOf(doc));
     toast.success(state === "scheduled" ? "Published. It appears on startupstory.ca at its publish time." : "Published. It's on startupstory.ca within a few minutes.");
-    stories.reload();
+    one.reload();
+  };
+  const unpublish = async () => {
+    await ssApi.cmsUnpublish("story", idOf(doc));
+    toast.success("Unpublished. It's off startupstory.ca and kept here as a draft.");
+    one.reload();
   };
   const remove = async () => {
     await ssApi.cmsDelete("story", idOf(doc));
@@ -133,7 +138,7 @@ function Editor() {
 
   if (!isNew && !doc) {
     return (
-      <ListState loading={stories.loading} error={stories.error} onRetry={stories.reload} empty
+      <ListState loading={one.loading} error={one.error} onRetry={one.reload} empty
         emptyTitle="This story isn't here" emptyBody="It may have been deleted, or it belongs to someone else."
         emptyAction={<Link to="/admin/ss/stories" className="font-semibold text-ttfc-pink hover:underline">Back to Stories</Link>} />
     );
@@ -155,11 +160,13 @@ function Editor() {
         actions={<>
           <Link to="/admin/ss/stories" className="inline-flex items-center gap-1 text-sm font-semibold text-ttfc-muted hover:text-ttfc-text"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Stories</Link>
           {dirty && <span className="text-xs font-semibold text-[#92400E]">Not saved yet</span>}
-          <Button icon={Save} loading={busy === "save"} disabled={!!busy || !form.title.trim() || (!dirty && !isNew)} onClick={onSave} variant={canStage ? "secondary" : "primary"}>Save draft</Button>
+          <Button icon={Save} loading={busy === "save"} disabled={readOnly || !!busy || !form.title.trim() || (!dirty && !isNew)} onClick={onSave} variant={canStage ? "secondary" : "primary"}>Save draft</Button>
           {canStage && <Button icon={Send} loading={busy === "stage"} disabled={!!busy || (!dirty && !doc?.hasDraft && !isNew)} onClick={stage} variant={staged ? "secondary" : "primary"} title={missing.length ? `Add ${missing.join(", ")}` : undefined}>Stage</Button>}
+          {canUnpublish && <Button variant="secondary" disabled={!!busy} onClick={() => setConfirm("unpublish")}>Unpublish</Button>}
           {canPublish && doc && <Button icon={staged ? Upload : Lock} disabled={!!busy || !staged} variant={staged ? "primary" : "secondary"} onClick={() => setConfirm("publish")} title={staged ? undefined : "Stage the latest changes first"}>Publish</Button>}
         </>}
       />
+      {readOnly && <Banner tone="warn" className="mb-4" title="Read only">This story belongs to {doc.owner || "someone else"}. Writers can edit their own stories only.</Banner>}
       {!canStage && <Banner className="mb-4" title="You save drafts; an editor publishes">When it's ready, tell an editor. They stage it, check it and publish it.</Banner>}
       {missing.length > 0 && canStage && (dirty || doc?.hasDraft || isNew) && <p className="mb-4 text-xs text-ttfc-muted">Before it can be staged: {missing.join(", ")}.</p>}
 
@@ -276,6 +283,8 @@ function Editor() {
       <ConfirmDialog open={confirm === "publish"} onClose={() => setConfirm(null)} onConfirm={publish} tone="default" confirmLabel="Publish to startupstory.ca"
         title={`Publish “${form.title}”?`}
         body={state === "scheduled" ? "The staged version goes live at its publish time." : "The staged version goes on startupstory.ca for every visitor."} />
+      <ConfirmDialog open={confirm === "unpublish"} onClose={() => setConfirm(null)} onConfirm={unpublish} confirmLabel="Unpublish"
+        title={`Unpublish “${form.title}”?`} body="It comes off startupstory.ca. Nothing is lost: the story stays here as a draft you can stage and publish again." />
       <ConfirmDialog open={confirm === "delete"} onClose={() => setConfirm(null)} onConfirm={remove} confirmLabel="Delete story"
         title={`Delete “${form.title || "this story"}”?`} body="It comes off startupstory.ca, staging and this panel. This can't be undone." />
     </>

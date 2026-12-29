@@ -39,7 +39,7 @@ function HubEditor({ cellId, title, doc, stories, canEdit, onChanged, onClose })
   const [form, setForm] = useState(() => formOf(doc));
   const [base, setBase] = useState(() => formOf(doc));
   const [busy, setBusy] = useState("");
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState(""); // "publish" | "unpublish"
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const dirty = JSON.stringify(form) !== JSON.stringify(base);
   const save = async () => {
@@ -66,7 +66,8 @@ function HubEditor({ cellId, title, doc, stories, canEdit, onChanged, onClose })
         {doc && <ChangeBadge doc={doc} />}
         <Button loading={busy === "save"} disabled={!!busy || !dirty} onClick={() => save().then((ok) => ok && toast.success("Saved. Not on the site yet."))}>Save draft</Button>
         <Button variant={staged ? "secondary" : "primary"} icon={Send} loading={busy === "stage"} disabled={!!busy || (!dirty && !doc?.hasDraft && !!doc)} onClick={stage}>Stage</Button>
-        <Button variant={staged ? "primary" : "secondary"} icon={Upload} disabled={!!busy || !staged} onClick={() => setConfirm(true)}>Publish</Button>
+        <Button variant={staged ? "primary" : "secondary"} icon={Upload} disabled={!!busy || !staged} onClick={() => setConfirm("publish")}>Publish</Button>
+        {doc && !doc.unpublished && <Button variant="ghost" disabled={!!busy} onClick={() => setConfirm("unpublish")}>Unpublish</Button>}
       </> : <span className="text-xs text-ttfc-muted">Editors and admins change hub pages.</span>}>
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Headline">{(id) => <Input id={id} value={form.headline} disabled={!canEdit} placeholder={title} onChange={(e) => set({ headline: e.target.value })} />}</Field>
@@ -93,7 +94,10 @@ function HubEditor({ cellId, title, doc, stories, canEdit, onChanged, onClose })
           ))}
         </div>
       </fieldset>
-      <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} tone="default" confirmLabel="Publish hub" title={`Publish the ${title} hub?`}
+      <ConfirmDialog open={confirm === "unpublish"} onClose={() => setConfirm("")} confirmLabel="Unpublish hub" title={`Unpublish the ${title} hub?`}
+        body="Its page on startupstory.ca goes back to the standard hub; the text is kept here as a draft."
+        onConfirm={async () => { await ssApi.cmsUnpublish("hubCell", idOf(doc)); toast.success("Unpublished."); onChanged(); }} />
+      <ConfirmDialog open={confirm === "publish"} onClose={() => setConfirm("")} tone="default" confirmLabel="Publish hub" title={`Publish the ${title} hub?`}
         body="The staged version goes on startupstory.ca."
         onConfirm={async () => { await ssApi.cmsPublish("hubCell", idOf(doc)); toast.success("Published."); onChanged(); }} />
     </EditPanel>
@@ -133,8 +137,9 @@ function Hubs() {
   const ss = useSS();
   const tax = useTaxonomy();
   const cells = useApi(PUBLIC_CELLS);
-  const hubs = useCmsDocs("hubCell");
-  const stories = useCmsDocs("story");
+  // Hub pages and the story picker go through /cms-ss, editor+ for hubs: writers see the grid and counts only.
+  const hubs = useCmsDocs(ss.can("site.edit") ? "hubCell" : null);
+  const stories = useCmsDocs(ss.can("site.edit") ? "story" : null);
   const [open, setOpen] = useState("");
   const [labels, setLabels] = useState(false);
   const byCell = useMemo(() => Object.fromEntries(hubs.docs.map((d) => [d.cellId, d])), [hubs.docs]);

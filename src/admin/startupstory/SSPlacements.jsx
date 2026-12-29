@@ -185,7 +185,9 @@ function TypeForm({ record, onClose, onSaved }) {
 function Placements() {
   const ss = useSS();
   const tax = useTaxonomy();
-  const [view, setView] = useState("bookings");
+  const [viewPick, setView] = useState("bookings");
+  // Bookings (GET /placements) are editors' and admins'; writers see the placement types only.
+  const view = ss.can("placements.book") ? viewPick : "types";
   const [status, setStatus] = useState("live");
   const [typeKey, setTypeKey] = useState("");
   const [open, setOpen] = useState(null);
@@ -204,7 +206,7 @@ function Placements() {
       <PageHeader title="Placements" description="What is featured, sponsored or presented on startupstory.ca, and when. The site shows each one's label while it is live."
         actions={view === "bookings" ? ss.can("placements.book") && <Button variant="primary" icon={Plus} disabled={!types.length} onClick={() => setOpen("new")}>Book a placement</Button>
           : ss.can("placementTypes.edit") && <Button variant="primary" icon={Plus} onClick={() => setOpenType("new")}>Add a type</Button>} />
-      <Tabs label="Placements" value={view} onChange={setView} tabs={[{ key: "bookings", label: "Bookings" }, { key: "types", label: "Placement types" }]} />
+      {ss.can("placements.book") && <Tabs label="Placements" value={view} onChange={setView} tabs={[{ key: "bookings", label: "Bookings" }, { key: "types", label: "Placement types" }]} />}
       {view === "bookings" ? (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-2">

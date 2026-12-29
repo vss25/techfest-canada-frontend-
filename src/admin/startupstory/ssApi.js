@@ -3,7 +3,8 @@
    (docs/CONTRACT.md §2, §4, §6). Same server, same staff JWT as
    the rest of the panel (../api.js).
      /console/ss/*                  the console API (requireSS)
-     /cms/<type>?brand=startupstory the content proxy: stories,
+     /cms-ss/<type>                 the content proxy (StartupStory's
+                                    own Sanity project): stories,
                                     sections, authors, hubs, the
                                     home page and site settings go
                                     save → stage → publish there
@@ -78,7 +79,8 @@ export const ssApi = {
   quoteCheck: (id, text) => api.post(ssPath(`/interviews/${encodeURIComponent(id)}/quote-check`), { text }),
   toStory: (id, body) => api.post(ssPath(`/interviews/${encodeURIComponent(id)}/to-story`), body),
   // Submissions, leads
-  setSubmission: (id, status) => api.patch(ssPath(`/submissions/${encodeURIComponent(id)}`), { status }),
+  // { publishStartup: true } also publishes the submission's startup profile (shortlisting, editors only).
+  setSubmission: (id, status, extra = {}) => api.patch(ssPath(`/submissions/${encodeURIComponent(id)}`), { status, ...extra }),
   updateLead: (id, body) => api.patch(ssPath(`/leads/${encodeURIComponent(id)}`), body),
   // Placements
   createPlacementType: (body) => api.post(ssPath("/placement-types"), body),
@@ -87,14 +89,18 @@ export const ssApi = {
   updatePlacement: (id, body) => api.patch(ssPath(`/placements/${encodeURIComponent(id)}`), body),
   deletePlacement: (id) => api.del(ssPath(`/placements/${encodeURIComponent(id)}`)),
   // Staff
+  staffOptions: () => api.get(ssPath("/staff/options")),
   invite: (body) => api.post(ssPath("/staff/invite"), body),
   setStaffRole: (id, brandRole) => api.patch(ssPath(`/staff/${encodeURIComponent(id)}`), { brandRole }),
   // Content (Sanity, through the proxy, §4). Saves are always drafts: nothing is public until it is published.
+  // Every save is unsent work first (the proxy has no straight-to-live edit).
   cmsList: (type) => api.get(cmsPath(type, "", "", { drafts: 1 })),
-  cmsCreate: (type, body) => api.post(cmsPath(type, "", "", { draft: 1 }), body),
-  cmsUpdate: (type, id, body) => api.patch(cmsPath(type, id, "", { draft: 1 }), body),
+  cmsGet: (type, id) => api.get(cmsPath(type, id)),
+  cmsCreate: (type, body) => api.post(cmsPath(type), body),
+  cmsUpdate: (type, id, body) => api.patch(cmsPath(type, id), body),
   cmsStage: (type, id) => api.post(cmsPath(type, id, "stage")),
   cmsPublish: (type, id) => api.post(cmsPath(type, id, "publish")),
+  cmsUnpublish: (type, id) => api.post(cmsPath(type, id, "unpublish")),
   cmsDelete: (type, id) => api.del(cmsPath(type, id)),
   uploadImage: (dataUrl, filename) => api.post(cmsPath("upload"), { data: dataUrl, filename }),
 };

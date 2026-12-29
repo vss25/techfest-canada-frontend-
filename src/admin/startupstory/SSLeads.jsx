@@ -7,7 +7,10 @@ import { ListState, SSPage, SearchBox } from "./SSParts";
 import { useSS } from "./ssContext";
 import { ssApi } from "./ssApi";
 import { idOf, itemsOf, ssPath } from "./ssPaths";
-import { LEAD_STAGES, fromLocalInput, labelIn, leadsByStage, money, shortDate, shortDateTime, toDateInput } from "./ssFormat";
+import { LEAD_STAGES, labelIn, leadsByStage, money, shortDate, shortDateTime, toDateInput } from "./ssFormat";
+
+/** A follow-up day for the date input: "YYYY-MM-DD" as it is (no time-zone shift), or from an ISO time. */
+const dayOf = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : toDateInput(v));
 
 /* =========================================================
    StartupStory › Leads & PR deals: a board by stage (New, Contacted,
@@ -22,7 +25,7 @@ import { LEAD_STAGES, fromLocalInput, labelIn, leadsByStage, money, shortDate, s
 
 const SOURCE = { "startupstory-feature": "Get featured", "startupstory-claim": "Profile claim", sendler: "LinkedIn outreach", import: "Import" };
 const STAGE_TONE = { new: "pink", contacted: "purple", proposal: "orange", won: "good", nurture: "neutral", lost: "neutral" };
-const nameOf = (l) => l?.name || [l?.firstName, l?.lastName].filter(Boolean).join(" ") || l?.email || "No name";
+const nameOf = (l) => l?.leadName || l?.name || [l?.firstName, l?.lastName].filter(Boolean).join(" ") || l?.email || "No name";
 const assigneeOf = (l) => (l?.assignedTo && typeof l.assignedTo === "object" ? l.assignedTo.name || l.assignedTo.email : l?.assignedToName || "");
 
 function LeadPanel({ lead, offerings, staff, onClose, onSaved }) {
@@ -30,7 +33,7 @@ function LeadPanel({ lead, offerings, staff, onClose, onSaved }) {
   const toast = useToast();
   const assignedId = String(lead.assignedTo && typeof lead.assignedTo === "object" ? idOf(lead.assignedTo) : lead.assignedTo || "");
   const [form, setForm] = useState({
-    ssStage: lead.ssStage || "new", assignedTo: assignedId, followUpDate: toDateInput(lead.followUpDate),
+    ssStage: lead.ssStage || "new", assignedTo: assignedId, followUpDate: dayOf(lead.followUpDate),
     dealSize: lead.dealSize ?? "", offeringKeys: Array.isArray(lead.offeringKeys) ? lead.offeringKeys : [], note: "",
   });
   const [busy, setBusy] = useState(false);
@@ -39,9 +42,10 @@ function LeadPanel({ lead, offerings, staff, onClose, onSaved }) {
     setBusy(true);
     try {
       const body = {
-        ssStage: form.ssStage, followUpDate: fromLocalInput(form.followUpDate) || null, offeringKeys: form.offeringKeys,
+        // The server keeps followUpDate as "YYYY-MM-DD" (a day, no time zone) and wants dealSize as a number.
+        ssStage: form.ssStage, followUpDate: form.followUpDate || null, offeringKeys: form.offeringKeys,
         ...(staff ? { assignedTo: form.assignedTo || null } : {}),
-        ...(ss.can("leads.dealSize.edit") ? { dealSize: form.dealSize === "" ? null : Number(form.dealSize) } : {}),
+        ...(ss.can("leads.dealSize.edit") && form.dealSize !== "" ? { dealSize: Number(form.dealSize) || 0 } : {}),
         ...(form.note.trim() ? { note: form.note.trim() } : {}),
       };
       const out = await ssApi.updateLead(idOf(lead), body);
@@ -49,9 +53,13 @@ function LeadPanel({ lead, offerings, staff, onClose, onSaved }) {
       onSaved(out?.lead || out || { ...lead, ...body });
     } catch (err) { toast.error(err); } finally { setBusy(false); }
   };
-  const notes = Array.isArray(lead.notes) ? lead.notes : [];
+  // The lead's notes: the text it came with (lead.notes, a string) and the notes added here (contactLog, when sent).
+  const notes = [
+    ...(typeof lead.notes === "string" && lead.notes.trim() ? [{ text: lead.notes.trim(), at: lead.createdAt }] : Array.isArray(lead.notes) ? lead.notes : []),
+    ...(Array.isArray(lead.contactLog) ? lead.contactLog.map((c) => ({ text: c.notes || "", at: c.date || "" })) : []),
+  ].filter((n) => n.text || typeof n === "string");
   return (
-    <Drawer open onClose={onClose} title={nameOf(lead)} description={[lead.company, SOURCE[lead.source] || lead.source, shortDate(lead.createdAt)].filter(Boolean).join(" · ")}
+    <Drawer open onClose={onClose} title={nameOf(lead)} description={[lead.companyName || lead.company, SOURCE[lead.source] || lead.source, shortDate(lead.createdAt)].filter(Boolean).join(" · ")}
       footer={<><Button variant="primary" loading={busy} onClick={save}>Save</Button><Button onClick={onClose} disabled={busy}>Cancel</Button></>}>
       <div className="flex flex-col gap-4">
         {lead.email && <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#E3E0EE] px-3 py-1.5 text-[13px] font-semibold text-[#151035] hover:bg-[#F6F5FA]"><Mail className="h-4 w-4" aria-hidden="true" />{lead.email}</a>}
@@ -113,7 +121,8 @@ function Leads() {
   const term = useDebounced(q.trim(), 300);
   const { data, error, loading, reload, setData } = useApi(ssPath("/leads", { q: term, limit: 500 }));
   const types = useApi(ssPath("/placement-types"));
-  const staffRes = useApi(ss.can("staff") ? ssPath("/staff") : null);
+  // Who a lead can be given to: editors and admins (GET /staff/options → { items: [{ id, name }] }); writers don't assign.
+  const staffRes = useApi(ss.can("leads.all") ? ssPath("/staff/options") : null);
   const leads = itemsOf(data);
   const cols = useMemo(() => leadsByStage(leads), [leads]);
   const offerings = useMemo(() => {
@@ -152,7 +161,7 @@ function Leads() {
                 <button key={idOf(l)} type="button" draggable onDragStart={() => setDrag(idOf(l))} onDragEnd={() => setDrag("")} onClick={() => setOpen(l)}
                   className={`flex flex-col gap-1 rounded-[10px] border border-[#E3E0EE] bg-white p-2.5 text-left shadow-sm hover:border-[#CFCBE0] ${focusRing}`}>
                   <b className="text-sm text-[#151035]">{nameOf(l)}</b>
-                  {l.company && <span className="text-xs text-[#4A4566]">{l.company}</span>}
+                  {(l.companyName || l.company) && <span className="text-xs text-[#4A4566]">{l.companyName || l.company}</span>}
                   <span className="flex flex-wrap gap-1">
                     {l.source && <Badge>{SOURCE[l.source] || l.source}</Badge>}
                     {(l.offeringKeys || []).slice(0, 2).map((k) => <Badge key={k} tone="purple">{offerings.find((o) => o.key === k)?.name || k}</Badge>)}

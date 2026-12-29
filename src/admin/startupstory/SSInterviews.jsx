@@ -132,7 +132,9 @@ function Detail({ id }) {
   const makeDraft = () => act("draft", () => ssApi.draft(id, notes.trim() ? { notes: notes.trim() } : {}), "Claude is drafting. This page updates by itself.").then(() => { setQuotes(null); setHeadline(0); });
   const checkQuotes = () => act("quotes", async () => { const out = await ssApi.quoteCheck(id, draft?.bodyMarkdown || ""); setQuotes(out?.quotes || []); return out; });
   const toStory = () => act("story", async () => {
-    const out = await ssApi.toStory(id, draft?.headlines?.[headline] ? { headline: draft.headlines[headline] } : {});
+    // The server reads { title } (the chosen headline). A 409 with a storyId: this interview already has its story.
+    const out = await ssApi.toStory(id, draft?.headlines?.[headline] ? { title: draft.headlines[headline] } : {})
+      .catch((err) => { if (err?.status === 409 && err?.data?.storyId) return { storyId: err.data.storyId }; throw err; });
     if (out?.storyId) navigate(`/admin/ss/stories/${encodeURIComponent(out.storyId)}`);
     else throw new Error("The story wasn't made. Try again.");
     return out;

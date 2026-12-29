@@ -34,7 +34,7 @@ export function storyForm(doc) {
 
 const orNull = (v) => { const t = typeof v === "string" ? v.trim() : v; return t === "" || t === undefined ? null : t; };
 
-/** The body of a save (POST / PATCH /cms/story?brand=startupstory&draft=1). Empty fields are sent as null (cleared). */
+/** The body of a save (POST / PATCH /cms-ss/story, always saved as unsent work). Empty fields are sent as null (cleared). */
 export function storyBody(f) {
   return {
     title: f.title.trim(), slug: orNull(f.slug), dek: orNull(f.dek),

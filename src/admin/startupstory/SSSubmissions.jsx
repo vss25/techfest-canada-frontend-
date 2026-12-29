@@ -36,7 +36,7 @@ function Detail({ sub, onChanged }) {
   const status = sub.status || "new";
   const run = async (next) => {
     setBusy(next);
-    try { const out = await ssApi.setSubmission(idOf(sub), next); toast.success(`Marked ${labelIn(SUBMISSION_STATUSES, next).toLowerCase()}.`); onChanged(out?.submission || out || { ...sub, status: next }); }
+    try { const out = await ssApi.setSubmission(idOf(sub), next, next === "shortlisted" ? { publishStartup: true } : {}); toast.success(`Marked ${labelIn(SUBMISSION_STATUSES, next).toLowerCase()}.`); onChanged(out?.id ? out : { ...sub, status: next }); }
     catch (err) { toast.error(err); throw err; } finally { setBusy(""); }
   };
   const fields = submissionFields(sub).map((f) => {

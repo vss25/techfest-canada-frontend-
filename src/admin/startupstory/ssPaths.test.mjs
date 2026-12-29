@@ -11,11 +11,12 @@ test("query strings leave out empty values", () => {
   assert.equal(ssPath("/me"), "/console/ss/me");
 });
 
-test("content proxy paths always carry the brand", () => {
-  assert.equal(cmsPath("story", "", "", { drafts: 1 }), "/cms/story?brand=startupstory&drafts=1");
-  assert.equal(cmsPath("story", "abc", "stage"), "/cms/story/abc/stage?brand=startupstory");
-  assert.equal(cmsPath("story", "a/b", "", { draft: 1 }), "/cms/story/a%2Fb?brand=startupstory&draft=1");
-  assert.equal(cmsPath("upload"), "/cms/upload?brand=startupstory");
+test("content proxy paths go to /cms-ss (StartupStory's own Sanity project)", () => {
+  assert.equal(cmsPath("story", "", "", { drafts: 1 }), "/cms-ss/story?drafts=1");
+  assert.equal(cmsPath("story", "abc", "stage"), "/cms-ss/story/abc/stage");
+  assert.equal(cmsPath("story", "abc", "unpublish"), "/cms-ss/story/abc/unpublish");
+  assert.equal(cmsPath("story", "a/b"), "/cms-ss/story/a%2Fb");
+  assert.equal(cmsPath("upload"), "/cms-ss/upload");
 });
 
 test("ids and list answers", () => {

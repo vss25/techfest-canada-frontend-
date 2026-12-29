@@ -133,8 +133,8 @@ function SettingsTab() {
             <span />
             <Field label="Description" hint="For search engines and link previews.">{(id) => <Textarea id={id} rows={3} value={f.description} disabled={ro} onChange={(e) => set({ description: e.target.value })} />}</Field>
             <Field label="Description in French">{(id) => <Textarea id={id} rows={3} value={f.descriptionFr} disabled={ro} onChange={(e) => set({ descriptionFr: e.target.value })} />}</Field>
-            <Field label="Menu" hint="One link per line: Words | /startups or https://…">{(id) => <Textarea id={id} rows={6} value={f.nav} disabled={ro} onChange={(e) => set({ nav: e.target.value })} />}</Field>
-            <Field label="Footer links" hint="One link per line: Words | /about">{(id) => <Textarea id={id} rows={6} value={f.footerLinks} disabled={ro} onChange={(e) => set({ footerLinks: e.target.value })} />}</Field>
+            <Field label="Menu" hint="One link per line: Words | /startups or https://… (add | French words for the French site)">{(id) => <Textarea id={id} rows={6} value={f.nav} disabled={ro} onChange={(e) => set({ nav: e.target.value })} />}</Field>
+            <Field label="Footer links" hint="One link per line: Words | /about | French words (optional)">{(id) => <Textarea id={id} rows={6} value={f.footerLinks} disabled={ro} onChange={(e) => set({ footerLinks: e.target.value })} />}</Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {SOCIALS.map(([k, l]) => <Field key={k} label={l}>{(id) => <Input id={id} value={f.social[k]} disabled={ro} placeholder="https://…" onChange={(e) => set({ social: { ...f.social, [k]: e.target.value } })} />}</Field>)}

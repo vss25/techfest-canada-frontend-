@@ -24,7 +24,8 @@ export const PRICE_UNITS = list([["month", "per month"], ["year", "per year"], [
 export const HUB_MODULES = list([["stories", "Stories"], ["startups", "Startups"], ["cta", "Get featured call to action"], ["event", "TTFC event"], ["neighbours", "Neighbouring cells"]]);
 export const FR_STATUSES = list([["none", "No French yet (English shown with a notice)"], ["auto", "Machine translation, not reviewed"], ["reviewed", "Reviewed French"]]);
 /* The Stories list's tabs. The contract's GET /stories takes ?status=; these are the newsroom's stages. */
-export const STORY_TABS = list([["pitched", "Pitched"], ["interview", "Interview"], ["draft", "Draft & review"], ["scheduled", "Scheduled"], ["published", "Published"]]);
+/* The stages GET /console/ss/stories?status= knows: draft (saved in the panel), staged (on the staging site), published. */
+export const STORY_TABS = list([["draft", "Drafts"], ["staged", "On staging"], ["published", "Published"], ["all", "All"]]);
 
 /* The 5x5 as seeded on the server (the same lists as TTFC's Catalyst Awards). Only used when the server's
    GET /public/taxonomy/5x5 can't be reached, so the pickers still work; the server's labels win. */
@@ -122,8 +123,17 @@ const SUBMISSION_LABELS = {
   pillar: "Pillar", sector: "Sector", prompt1: "Prompt 1", prompt2: "Prompt 2", prompt3: "Prompt 3", prompt4: "Prompt 4", prompt5: "Prompt 5",
   consent: "Consent to be contacted", locale: "Language",
 };
+/** The console's flat submission row (GET /console/ss/submissions: company, founderName, …, prompts: [5]) as answers. */
+function flatAnswers(sub) {
+  const out = {};
+  for (const k of ["company", "website", "founderName", "email", "city", "province", "stage", "pillar", "sector", "locale"]) {
+    if (sub?.[k] !== undefined && sub[k] !== null && sub[k] !== "") out[k] = sub[k];
+  }
+  (Array.isArray(sub?.prompts) ? sub.prompts : []).forEach((t, i) => { if (t) out[`prompt${i + 1}`] = t; });
+  return out;
+}
 export function submissionFields(sub) {
-  const raw = sub?.fields ?? sub?.data ?? {};
+  const raw = sub?.fields ?? sub?.data ?? flatAnswers(sub);
   const rows = Array.isArray(raw)
     ? raw.map((f) => ({ key: String(f?.key ?? f?.name ?? ""), label: f?.label || SUBMISSION_LABELS[f?.key] || f?.key || "", value: f?.value }))
     : Object.entries(raw || {}).map(([key, value]) => ({ key, label: SUBMISSION_LABELS[key] || key, value }));
@@ -169,6 +179,12 @@ export function quotePieces(text, quotes = []) {
 }
 
 /** Lines "Label | https://…" ⇄ [{ label, href }]. */
+/* Menu and footer links as text, one per line: "Words | /href" or, with the French label, "Words | /href | Mots".
+   → [{ label, href, labelFr? }] (the site's navLink: label, labelFr, href). */
 export const linesToLinks = (text) => String(text || "").split("\n").map((l) => l.trim()).filter(Boolean)
-  .map((l) => { const [label, ...rest] = l.split("|"); return { label: label.trim(), href: rest.join("|").trim() }; }).filter((x) => x.label || x.href);
-export const linksToLines = (links) => (Array.isArray(links) ? links : []).map((x) => `${x?.label || ""} | ${x?.href || x?.url || ""}`).join("\n");
+  .map((l) => {
+    const [label = "", href = "", labelFr = ""] = l.split("|").map((x) => x.trim());
+    return { label, href, ...(labelFr ? { labelFr } : {}) };
+  }).filter((x) => x.label || x.href);
+export const linksToLines = (links) => (Array.isArray(links) ? links : [])
+  .map((x) => [x?.label || "", x?.href || x?.url || "", ...(x?.labelFr ? [x.labelFr] : [])].join(" | ")).join("\n");

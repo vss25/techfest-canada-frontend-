@@ -148,7 +148,10 @@ export function CmsFlowButtons({ type, doc, dirty, canEdit, onSave, onChanged, w
   const toast = useToast();
   const [busy, setBusy] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [confirmOff, setConfirmOff] = useState(false);
   if (!canEdit) return <span className="text-xs text-ttfc-muted">Editors and admins change this.</span>;
+  // Unpublish (editors, POST /cms-ss/:type/:id/unpublish): off the site, kept as a draft. Not for the two singletons.
+  const canUnpublish = !!doc && !doc.unpublished && !["ssHome", "ssSettings"].includes(type);
   const staged = !!doc?.staged && !doc?.hasDraft && !dirty;
   const save = async () => { setBusy("save"); try { const out = await onSave(); if (out) toast.success("Saved. Not on startupstory.ca yet."); return out; } finally { setBusy(""); } };
   const stage = async () => {
@@ -165,8 +168,11 @@ export function CmsFlowButtons({ type, doc, dirty, canEdit, onSave, onChanged, w
       <Button size="sm" loading={busy === "save"} disabled={off || !dirty} onClick={save}>Save draft</Button>
       <Button size="sm" variant={staged ? "secondary" : "primary"} icon={Send} loading={busy === "stage"} disabled={off || (!dirty && !!doc && !doc.hasDraft)} onClick={stage}>Stage</Button>
       <Button size="sm" variant={staged ? "primary" : "secondary"} icon={Upload} disabled={off || !staged} onClick={() => setConfirm(true)}>Publish</Button>
+      {canUnpublish && <Button size="sm" variant="ghost" disabled={off} onClick={() => setConfirmOff(true)}>Unpublish</Button>}
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} tone="default" confirmLabel="Publish" title={`Publish ${what}?`} body="The staged version goes on startupstory.ca."
         onConfirm={async () => { await ssApi.cmsPublish(type, idOf(doc)); toast.success("Published."); onChanged?.(); }} />
+      <ConfirmDialog open={confirmOff} onClose={() => setConfirmOff(false)} confirmLabel="Unpublish" title={`Unpublish ${what}?`} body="It comes off startupstory.ca and is kept here as a draft."
+        onConfirm={async () => { await ssApi.cmsUnpublish(type, idOf(doc)); toast.success("Unpublished."); onChanged?.(); }} />
     </>
   );
 }

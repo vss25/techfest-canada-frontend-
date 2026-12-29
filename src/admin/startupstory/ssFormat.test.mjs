@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT_TAXONOMY, LEAD_STAGES, cellIdOf, clock, fillSponsor, fromLocalInput, leadsByStage, money, parseCellId, quotePieces, slugify,
-  submissionFields, submissionValue, taxonomyOf, toLocalInput,
+  linesToLinks, linksToLines, submissionFields, submissionValue, taxonomyOf, toLocalInput,
 } from "./ssFormat.js";
 
 test("the 5x5: server labels win, the seeded lists fill a missing half", () => {
@@ -50,6 +50,10 @@ test("submission answers from a list or an object, in the form's order", () => {
   assert.deepEqual(submissionFields(arr).map((f) => [f.key, f.label]), [["company", "Company"], ["website", "Site"]]);
   assert.equal(submissionValue(arr, "website"), "acme.ca");
   assert.equal(submissionValue({}, "website"), "");
+  // The console's flat row (submissionView): prompts as a list, empty answers left out.
+  const flat = { id: "1", status: "new", company: "Acme", founderName: "Ada", email: "a@acme.ca", website: "", prompts: ["Why", "", "", "", "Last"], createdAt: "x" };
+  assert.deepEqual(submissionFields(flat).map((f) => f.key), ["company", "founderName", "email", "prompt1", "prompt5"]);
+  assert.equal(submissionValue(flat, "founderName"), "Ada");
 });
 
 test("leads in kanban columns", () => {
@@ -65,4 +69,10 @@ test("quote pieces: quotes the check knows are marked found or not, the rest is 
   assert.equal(pieces.map((p) => p.text).join(""), text);
   assert.deepEqual(pieces.filter((p) => p.quote).map((p) => [p.text, p.quote.found, p.quote.start]), [["“we ship weekly”", true, 12.5], ["\"never   on Fridays\"", false, null]]);
   assert.deepEqual(quotePieces("", []), []);
+});
+
+test("menu links as text, with an optional French label", () => {
+  const links = linesToLinks("Startups | /startups\nAbout | /about | À propos\n\n");
+  assert.deepEqual(links, [{ label: "Startups", href: "/startups" }, { label: "About", href: "/about", labelFr: "À propos" }]);
+  assert.equal(linksToLines(links), "Startups | /startups\nAbout | /about | À propos");
 });

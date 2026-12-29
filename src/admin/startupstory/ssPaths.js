@@ -1,7 +1,5 @@
 /* Pure path builders and answer readers for the StartupStory calls (ssApi.js). No imports from ../api.js, so the
    node tests can load them (ssPaths.test.mjs). */
-import { SS_BRAND } from "./ssRights.js";
-
 export const SS = "/console/ss";
 
 /** "?a=1&b=x" from an object; empty, null and undefined values are left out. "" when nothing is left. */
@@ -18,10 +16,12 @@ export function qs(params = {}) {
 /** A console path with its query: ssPath("/startups", { q: "x", page: 2 }) → "/console/ss/startups?q=x&page=2". */
 export const ssPath = (path, params) => `${SS}${path}${qs(params)}`;
 
-/** A content-proxy path for the StartupStory brand: cmsPath("story", "abc", "stage") → "/cms/story/abc/stage?brand=startupstory". */
+/** StartupStory's content proxy (the backend's /api/cms-ss, its own Sanity project):
+ *  cmsPath("story", "abc", "stage") → "/cms-ss/story/abc/stage". */
+export const CMS_SS = "/cms-ss";
 export function cmsPath(type, id = "", action = "", params = {}) {
-  const parts = ["/cms", type, id && encodeURIComponent(id), action].filter(Boolean).join("/");
-  return `${parts}${qs({ brand: SS_BRAND, ...params })}`;
+  const parts = [CMS_SS, type, id && encodeURIComponent(id), action].filter(Boolean).join("/");
+  return `${parts}${qs(params)}`;
 }
 
 /** The id a row carries (Mongo `_id` or `id`, Sanity `_id`). */

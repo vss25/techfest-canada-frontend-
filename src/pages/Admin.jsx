@@ -58,7 +58,7 @@ import MyAccount from "../admin/staff/MyAccount";
 import BrochureDownloads from "../admin/leads/BrochureDownloads";
 import Waitlist2027 from "../admin/leads/Waitlist2027";
 import AbandonedCarts from "../admin/sales/AbandonedCarts";
-import Proposals from "../admin/sales/Proposals";
+import Prospects from "../admin/sales/Prospects";
 import Videos from "../admin/cms/Videos";
 import SiteCopy from "../admin/cms/SiteCopy";
 import HomePage from "../admin/cms/HomePage";
@@ -324,7 +324,9 @@ function AdminPanel() {
             <Route path="hot-leads" element={<HotLeads />} />
             <Route path="past-participants" element={<PastParticipants />} />
             <Route path="abandoned-carts" element={<AbandonedCarts />} />
-            <Route path="proposals" element={<Proposals />} />
+            <Route path="prospects" element={<Prospects />} />
+            {/* Dec 30 2026: Proposals became Prospects; old links (emails, bookmarks) still land there. */}
+            <Route path="proposals" element={<Navigate to="/admin/prospects" replace />} />
             <Route path="content/changes" element={<Changes />} />
             <Route path="content/events" element={<EventPages />} />
             <Route path="content/agenda" element={<AgendaAdmin />} />

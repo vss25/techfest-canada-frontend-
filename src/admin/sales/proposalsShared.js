@@ -1,7 +1,14 @@
-/* Sales › Proposals (Dec 29 2026): small shared helpers for the page and the Today overview. */
-export const STAGE_TONE = { draft: "neutral", sent: "purple", discussing: "pink", verbal: "orange", agreement: "orange", on_hold: "neutral", won: "good", lost: "bad" };
-export const FOLLOW_UP_TONE = { overdue: "bad", today: "pink", soon: "warn", later: "neutral", none: "neutral", closed: "neutral" };
-export const FOLLOW_UP_LABEL = { overdue: "Overdue", today: "Today", soon: "This week", later: "Later", none: "No date", closed: "Closed" };
+/* Sales › Prospects (Dec 29 2026, asks Dec 30 2026): small shared helpers for the page and the Today overview. */
+export const STAGE_TONE = {
+  requested: "warn", draft: "neutral", sent: "purple", discussing: "pink", verbal: "orange", agreement: "orange",
+  won: "good", lost: "bad", not_pursuing: "neutral", duplicate: "neutral", not_ask: "neutral",
+};
+export const FOLLOW_UP_TONE = { overdue: "bad", today: "pink", soon: "warn", later: "neutral", none: "neutral", snoozed: "neutral", closed: "neutral" };
+export const FOLLOW_UP_LABEL = { overdue: "Overdue", today: "Today", soon: "This week", later: "Later", none: "No date", snoozed: "Snoozed", closed: "Closed" };
+/** Where a nudge showed. */
+export const CHANNEL_LABEL = { my_work: "My work", today: "Today", email: "Email" };
+/** "Deck: Partner deck" · "Proposal" — what was asked for, in a few words. */
+export const askLine = (a) => `${a.askTypeLabel || "Proposal"}${a.title ? `: ${a.title}` : ""}`;
 
 export function addDays(day, n) {
   const d = new Date(`${day}T12:00:00Z`);
@@ -15,12 +22,12 @@ export function sinceLabel(days) {
   if (days === 1) return "yesterday";
   return days < 14 ? `${days} days ago` : `${Math.round(days / 7)} weeks ago`;
 }
-/** The Today overview line: "3 proposal follow-ups overdue, 1 due today". */
+/** The Today overview line: "3 prospect follow-ups: 2 overdue, 1 due today". */
 export function dueLine(counts = {}) {
   const parts = [];
   if (counts.overdue) parts.push(`${counts.overdue} overdue`);
   if (counts.today) parts.push(`${counts.today} due today`);
   if (!parts.length) return "";
   const n = (counts.overdue || 0) + (counts.today || 0);
-  return `${n} proposal follow-up${n === 1 ? "" : "s"}: ${parts.join(", ")}`;
+  return `${n} prospect follow-up${n === 1 ? "" : "s"}: ${parts.join(", ")}`;
 }

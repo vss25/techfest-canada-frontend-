@@ -127,7 +127,8 @@ export const WORKSPACES = [
     // Nov 18 2026: contracts built from the offerings catalogue (only the super admin edits the catalogue).
     { title: "Agreements", items: [
       // Dec 29 2026: every proposal sent, its stage, last action and next follow-up (a task in My work).
-      { to: "proposals", label: "Proposals", icon: FileText },
+      // Dec 30 2026: now Prospects: every company and everything it asked for, nudged every 2 days (/admin/proposals redirects here).
+      { to: "prospects", label: "Prospects", icon: FileText },
       { to: "contracts", label: "Contracts", icon: FileSignature },
       // Nov 23 2026: MOUs with community, media and ecosystem partners, from their own catalogue.
       { to: "mous", label: "MOUs", icon: Handshake },

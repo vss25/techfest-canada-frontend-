@@ -141,7 +141,8 @@ test("every admin page is in exactly one workspace, and every route in Admin.jsx
   const tos = WORKSPACES.flatMap((w) => w.groups.flatMap((g) => g.items.map((it) => it.to)));
   assert.equal(new Set(tos).size, tos.length, "no page twice");
   const routes = [...read("pages/Admin.jsx").matchAll(/<Route path="([^"]+)"/g)].map((m) => m[1])
-    .filter((p) => !p.includes(":") && p !== "*" && p !== "content" && p !== "kill-switch");
+    // "proposals" only redirects to Prospects (Dec 30 2026), like "content" redirects to its first page.
+    .filter((p) => !p.includes(":") && p !== "*" && p !== "content" && p !== "kill-switch" && p !== "proposals");
   for (const r of routes) assert.ok(tos.includes(r), `route ${r} has no place in a workspace`);
 });
 

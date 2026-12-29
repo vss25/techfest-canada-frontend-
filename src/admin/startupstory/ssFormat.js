@@ -167,3 +167,8 @@ export function quotePieces(text, quotes = []) {
   if (last < src.length) pieces.push({ text: src.slice(last), quote: null });
   return pieces;
 }
+
+/** Lines "Label | https://…" ⇄ [{ label, href }]. */
+export const linesToLinks = (text) => String(text || "").split("\n").map((l) => l.trim()).filter(Boolean)
+  .map((l) => { const [label, ...rest] = l.split("|"); return { label: label.trim(), href: rest.join("|").trim() }; }).filter((x) => x.label || x.href);
+export const linksToLines = (links) => (Array.isArray(links) ? links : []).map((x) => `${x?.label || ""} | ${x?.href || x?.url || ""}`).join("\n");

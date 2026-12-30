@@ -75,7 +75,7 @@ export default function Overview() {
   const todo = [
     attention.changes > 0 && { t: `${num(attention.changes)} website change${attention.changes === 1 ? "" : "s"} waiting to publish`, where: "Website  ›  Publish changes", cta: "Review", to: "/admin/content/changes", c: "#5B21B6" },
     attention.sos > 0 && { t: `${num(attention.sos)} open SOS request${attention.sos === 1 ? "" : "s"}`, where: "Event day  ›  SOS & help", cta: "Reply", to: "/admin/app/sos", c: "#B91C1C" },
-    dueLine(proposals.data?.counts) && { t: dueLine(proposals.data.counts), where: "Sales  ›  Proposals", cta: "Follow up", to: "/admin/proposals", c: "#D6308C" },
+    dueLine(proposals.data?.counts) && { t: dueLine(proposals.data.counts), where: "Sales  ›  Prospects", cta: "Follow up", to: "/admin/prospects?status=open", c: "#D6308C" },
     s.openReports > 0 && { t: `${num(s.openReports)} report${s.openReports === 1 ? "" : "s"} to look at`, where: "Event day  ›  App moderation", cta: "Review", to: "/admin/app/moderation", c: "#F5A623" },
   ].filter(Boolean);
 

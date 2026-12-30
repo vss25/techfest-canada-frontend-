@@ -166,7 +166,7 @@ function Row({ item, me, onDone, onFlag, onResolve, onEdit }) {
           {item.dueDate ? ` · ${item.state === "overdue" ? "was due" : "due"} ${prettyDay(item.dueDate)}` : " · no date"}
           {item.about ? ` · ${item.about}` : ""}
           {done && item.doneByName ? ` · done by ${item.doneByName}` : ""}
-          {item.source === "proposal" && <> · <Link to="/admin/proposals" className="font-semibold text-[#9D1D63] hover:underline">Open the proposal to log it</Link></>}
+          {item.source === "proposal" && <> · <Link to="/admin/prospects" className="font-semibold text-[#9D1D63] hover:underline">Open it in Prospects to log it</Link></>}
         </p>
         {item.flag?.open && (
           <p className="mt-1.5 rounded-lg bg-[#FEF2F2] px-2.5 py-1.5 text-[13px] text-[#991B1B]">

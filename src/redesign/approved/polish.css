@@ -1,0 +1,63 @@
+/* Polish pass (Dec 31 2026): small fixes from a design audit. No colour or layout changes.
+   Loaded after the other new-look stylesheets; delete this file and its two imports to undo all of it. */
+
+/* ---- 1. Labels in sentence case, not spaced capitals ---- */
+.ap-root .nx-label,
+.ap-root .nx-stats span,
+.ap-root .nx-kind-chip,
+.ap-root .nx-logostrip-ttl,
+.ap-root .nx-mx-corner small,
+.ap-root .nx-mx-col,
+.ap-root .nx-globe-h,
+.ap-root .nl-mcontact-a > p:first-child,
+.ap-root .nx-pkg-table .nx-pkg-corner,
+.ap-root .nx-pkg-group th,
+.ap-root .nl-stops > li.nl-rail-sep span,
+.ap-root .nl-head2-name,
+.ap-root .nl-sub-name,
+.ap-root .nl-top-group,
+.ap-root .nx-inv-label,
+.ap-root .nx-agt-eyebrow,
+.ap-root .nx-agt-head span,
+.ap-root .nx-agt-day,
+.ap-root p[style*="font-weight: 600"][style*="color: rgb(240, 106, 176)"],
+.ap-root .nl-hero :is(.p-in, .m-in) > p:first-child,
+.ap-root .nl-cd > span,
+.ap-root .nl-rail-ttl,
+.ap-root.ap-root .nx-plan-t,
+.ap-root.ap-root .nx-rep-ring small,
+.ap-root.ap-root .nx-rep-tag,
+.ap-root.ap-root .nx-rep-ses small,
+.ap-root.ap-root .nx-calc h3,
+.ap-root.ap-root .nx-tools-mini p b,
+.ap-root .p-menu[aria-label="Choose an event"] > span,
+.ap-phone .ap-root a.m-press ~ span[style*="letter-spacing: 0.1em"],
+.ap-root #ev-contact > div > div:first-child > p:first-child,
+.ap-root p[style*="color: rgb(214, 48, 140)"],
+.ap-root [style*="letter-spacing: 0.1em"],
+.ap-root [style*="text-transform: uppercase"],
+.sa-kind { text-transform: none !important; letter-spacing: 0 !important; }
+
+/* Small labels that were spaced but not capitals. */
+.ap-root .nx-stub small,
+.ap-root .nl-top-mo,
+.ap-root .nx-att-you,
+.ap-root .nx-ptile > span:last-child { letter-spacing: 0 !important; }
+
+/* ---- 2. Nothing readable under 11px ---- */
+.ap-root .nx-stub small,
+.ap-phone .ap-root footer a.nl-here::after,
+.ap-root .nl-evhero .nx-cd .nl-cd > span,
+.ap-root .nl-cd > span,
+.ap-root .nl-top-phone .nl-top-mo,
+.ap-root .nx-att-you,
+.ap-root.ap-root .nx-rep-ring small,
+.ap-root.ap-root .nx-plan .nx-co-note span { font-size: 11px !important; }
+
+/* ---- 3. Keyboard focus outline shows at once (it used to fade in) ---- */
+.ap-root .nl-topic:focus-visible { transition: border-color 0.2s, transform 0.2s; }
+.sa-box input:focus-visible, .sa-box textarea:focus-visible { transition: none; }
+
+/* ---- 4. A button that is off says so with the pointer too, not only by fading ---- */
+.ap-root .nx-cpn-btn:disabled,
+.ap-root.ap-root .nx-plan-go:disabled { cursor: not-allowed; }

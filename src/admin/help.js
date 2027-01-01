@@ -409,6 +409,62 @@ export const HELP = {
     steps: ["Pick the dates and, if you like, one person.", "Open Details for their sessions, time per day and pages and edits by hour."],
     tips: ["Time counts only while someone is using the panel; 15 idle minutes end a session.", "Records changed = saves, deletes and other changes made in the panel. Kept for 180 days."],
   },
+  /* ---------- StartupStory (startupstory.ca, Dec 29 2026) ---------- */
+  ss: {
+    what: "StartupStory's week at a glance: stories published, new and claimed startups, submissions, subscribers, and placements ending soon.",
+    steps: ["Read the numbers at the top; click one to open its page.", "Check Placements ending soon and renew or let them end.", "Use the shortcuts to write a story, upload an interview or add a startup."],
+    tips: ["Writers don't see lead or revenue numbers.", "Use the site switcher at the top (TTFC, ON:SITE, StartupStory) to move between the three websites."],
+  },
+  "ss/stories": {
+    what: "Every StartupStory story, from pitch to published, by stage.",
+    steps: ["Pick a stage tab: Pitched, Interview, Draft & review, Scheduled or Published.", "Search by title or startup.", "Open a story to edit it, or click New story."],
+    tips: ["Writers see their own stories; editors and admins see everyone's.", "A future publish time makes a published story Scheduled: it appears then."],
+  },
+  "ss/interviews": {
+    what: "Founder interviews from audio to a first draft: upload, transcribe, draft with Claude, check the quotes, then open it in the Story editor.",
+    steps: ["Click New interview, pick the startup, confirm the founder agreed to be recorded and choose the audio file.", "Click Transcribe; the page updates by itself when it's done.", "Add notes if you like and click Draft with Claude.", "Pick a headline, click Check the quotes and fix any red ones.", "Click Open in Story editor to make the draft story."],
+    tips: ["Interviews are private: never on the website.", "Every quote must be in the transcript word for word; paraphrase without quotation marks otherwise.", "Click a time in the transcript to play the audio from there."],
+  },
+  "ss/startups": {
+    what: "Every startup in the StartupStory directory, with filters by province, stage and 5x5 cell.",
+    steps: ["Filter or search to find a startup, then click it to edit it in the side panel.", "Click Add a startup, fill in what you know and set Status to Published when it's checked.", "To add many, click Import CSV."],
+    tips: ["Only published startups are on startupstory.ca.", "Imported startups arrive as drafts and nobody is subscribed to anything.", "Only admins delete startups."],
+  },
+  "ss/funding": {
+    what: "Canadian startup funding rounds for startupstory.ca/funding and The Funding Desk.",
+    steps: ["Click Add a round, pick the startup and fill in the stage, amount, investors and date.", "Set Status to Published to show it on the site.", "Click Draft this week's Funding Desk to make a draft story from the last 7 days' published rounds."],
+    tips: ["Copy a round's id to put it in a story's funding table.", "Amounts in US dollars need their value in CAD too, for totals."],
+  },
+  "ss/hubs": {
+    what: "The 5x5: five technology pillars across five sectors. Each cell has a hub page on startupstory.ca/hubs.",
+    steps: ["Read the number of startups in each cell.", "Click a cell to edit its hub: headline, intro in English and French, lead story, what it shows and the TTFC event.", "Save, stage and publish the hub."],
+    tips: ["Editors and admins change hubs; writers can look.", "Admins can rename pillars and sectors. Their keys, used in addresses, never change."],
+  },
+  "ss/submissions": {
+    what: "Founders asking to be featured, from the Get featured form on startupstory.ca.",
+    steps: ["Pick a status tab and a submission.", "Read the answers.", "Shortlist, Decline or mark it Spam."],
+    tips: ["Shortlisting moves its lead to Contacted and publishes the startup's profile.", "Every submission also arrives as a draft startup and a new lead.", "Writers can read submissions; editors and admins change their status."],
+  },
+  "ss/leads": {
+    what: "Everyone who may buy a feature, a sponsored story or a hub sponsorship, on a board by stage.",
+    steps: ["Drag a card to another column to change its stage.", "Click a card to set who handles it, the follow-up date, what they're interested in, and to add a note."],
+    tips: ["Writers see their own leads and never deal values.", "Only admins set a deal's value.", "A follow-up date in the past shows in red."],
+  },
+  "ss/placements": {
+    what: "What is featured, sponsored or presented on startupstory.ca, and when: each booking, and the placement types that can be sold.",
+    steps: ["Pick a status to see its bookings.", "Click Book a placement, choose the type, what it's on, the sponsor and the dates.", "Admins: open Placement types to change labels, limits and prices, or add a type."],
+    tips: ["The site shows the type's label (Sponsored, Presented by …) while the placement is live.", "A type that needs payment stays off the site while awaiting payment.", "Set a placement to Cancelled to stop it but keep the record; only admins delete."],
+  },
+  "ss/site-text": {
+    what: "What frames the stories on startupstory.ca: the home page's picks, the site's name, menu and footer, the sections and the authors.",
+    steps: ["Pick a tab.", "Change what you need and click Save draft.", "Click Stage, check it on staging, then Publish."],
+    tips: ["Editors and admins only.", "French descriptions show on the French site at startupstory.ca/fr."],
+  },
+  "ss/staff": {
+    what: "Who works on startupstory.ca, their role, and what each role can do.",
+    steps: ["Click Invite someone, enter their name and email and pick a role.", "Change someone's role in the list."],
+    tips: ["Admins only.", "StartupStory accounts sign in at /admin and see StartupStory only.", "TTFC staff are StartupStory admins already."],
+  },
   account: {
     what: "Your own staff sign-in.",
     steps: ["Change your password here."],

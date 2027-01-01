@@ -11,6 +11,9 @@ import { useAdmin } from "./adminContext";
 import GlobalSearch from "./search/GlobalSearch";
 import { AdminEventProvider, EventSwitcher, HomePageMenu, PhoneEventChip } from "./EventSwitcher";
 import { AccountMenu, AlertsBell } from "./TopBarMenus";
+import SiteSwitcher from "./SiteSwitcher";
+import { siteOf } from "./siteOf";
+import { SS_SITE } from "./startupstory/ssFormat";
 
 const cx = (...a) => a.filter(Boolean).join(" ");
 
@@ -67,6 +70,8 @@ export default function AdminShell({ me, onSignOut, children }) {
   // The home page and its logos aren't about any event (Dec 6 2026, the owner: "The home page is just one page. Its not
   // tied to an event"): while they're open, the top bar shows the Home page menu as where you are, and no event.
   const onHome = /^\/admin\/content\/home(-sponsors)?(\/|$)/.test(location.pathname);
+  // StartupStory's pages (Dec 29 2026) are about no TTFC event: no event switcher or TTFC home page menu there.
+  const onSS = siteOf(location.pathname) === "startupstory";
 
 
   return (
@@ -105,20 +110,23 @@ export default function AdminShell({ me, onSignOut, children }) {
               </button>
             )}
           </div>
+          {/* Which website (TTFC, ON:SITE, StartupStory) */}
+          {!isVolunteer && <div className="overflow-x-auto px-4 pb-3"><SiteSwitcher dark /></div>}
           {/* The chosen event, on the event pages (board 18) */}
-          {!isVolunteer && scopedHere && !onHome && <div className="px-4 pb-3"><PhoneEventChip /></div>}
+          {!isVolunteer && scopedHere && !onHome && !onSS && <div className="px-4 pb-3"><PhoneEventChip /></div>}
         </header>
 
         {/* Desktop top bar (board 17): event switcher, search, View site, alerts, you */}
         <header className="sticky top-0 z-30 hidden border-b border-[#E3E0EE] bg-white lg:block">
           <div className="flex h-16 items-center gap-3 px-6">
-            {!isVolunteer && !onHome && <EventSwitcher />}
-            {!isVolunteer && <HomePageMenu active={onHome} />}
+            {!isVolunteer && <SiteSwitcher />}
+            {!isVolunteer && !onHome && !onSS && <EventSwitcher />}
+            {!isVolunteer && !onSS && <HomePageMenu active={onHome} />}
             <div className="adm-desk-search flex min-w-0 flex-[0_1_380px] items-center">
               <GlobalSearch onNavigated={() => setSearchNonce((n) => n + 1)} />
             </div>
             <div className="ml-auto flex items-center gap-2.5">
-              <a href="/" target="_blank" rel="noopener noreferrer"
+              <a href={onSS ? SS_SITE : "/"} target="_blank" rel="noopener noreferrer"
                 className={cx("flex h-9 items-center rounded-[9px] border border-[#E3E0EE] px-3 text-[13px] font-semibold text-[#151035] hover:bg-[#F6F5FA]", focusRing)}>
                 View site
               </a>
@@ -129,7 +137,7 @@ export default function AdminShell({ me, onSignOut, children }) {
         </header>
 
         <main id="admin-main" className="mx-auto w-full max-w-[1400px] px-4 pb-[96px] pt-4 sm:px-6 lg:px-7 lg:pb-10 lg:pt-6" tabIndex={-1}>
-          {!isVolunteer && <EventTabs />}
+          {!isVolunteer && !onSS && <EventTabs />}
           <Fragment key={searchNonce}>{children}</Fragment>
         </main>
       </div>

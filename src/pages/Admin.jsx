@@ -96,6 +96,8 @@ import PeopleDirectory from "../admin/people/PeopleDirectory";
 import PersonProfile from "../admin/people/PersonProfile";
 import { NotForVolunteers, VolunteerDirectory, VolunteerProfile } from "../admin/people/VolunteerPeople";
 import BrandPanel from "../admin/brand/BrandPanel";
+import SSBrandPanel from "../admin/startupstory/SSBrandPanel";
+import { SS_ROUTES } from "../admin/startupstory/ssScreens";
 
 // Existing admin features — wrapped and restyled, logic unchanged.
 import CheckIn from "../components/CheckIn";
@@ -261,6 +263,16 @@ function AdminPanel() {
   // A sister site's editor (role "brand"): that site's pages only, in a bare panel. None of the staff shell
   // (menu, search, events, alerts) is mounted, so nothing else is shown or asked of the server.
   if (kind === "brand") {
+    // StartupStory's editors (Dec 29 2026) get StartupStory's pages, with the menu their StartupStory role allows.
+    if (String(me.brand) === "startupstory") {
+      return (
+        <AdminContext.Provider value={ctx}>
+          <Toaster>
+            <SSBrandPanel me={me} onSignOut={handleSignOut} />
+          </Toaster>
+        </AdminContext.Provider>
+      );
+    }
     return (
       <Toaster>
         <BrandPanel me={me} onSignOut={handleSignOut} />
@@ -387,6 +399,9 @@ function AdminPanel() {
             <Route path="email-tracking" element={<EmailTracking />} />
             <Route path="account" element={<MyAccount />} />
             <Route path="kill-switch" element={<KillSwitchRemoved />} />
+
+            {/* StartupStory (startupstory.ca, Dec 29 2026): its screens, admin/startupstory/ssScreens.js. */}
+            {SS_ROUTES.map((r) => { const Screen = r[1]; return <Route key={r[0]} path={r[0]} element={<Screen />} />; })}
 
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>

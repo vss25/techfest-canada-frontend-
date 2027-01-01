@@ -131,8 +131,9 @@ test("the search for volunteers: People results only, masked, no pages, never a 
 
 // The approved admin design (Nov 2026): nine workspaces; every page that had a place in the old sidebar still has one,
 // at the same address.
-test("eight workspaces (Nov 26 2026: Today, Website…), Settings at the bottom of the rail", () => {
-  assert.deepEqual(WORKSPACES.map((w) => w.label), ["Today", "Website", "Marketing", "Sales", "People", "Awards", "Event day", "Settings"]);
+// Dec 29 2026: StartupStory (startupstory.ca), the third website, is a workspace of its own before Settings.
+test("nine workspaces (Nov 26 2026: Today, Website…; Dec 29 2026: StartupStory), Settings at the bottom of the rail", () => {
+  assert.deepEqual(WORKSPACES.map((w) => w.label), ["Today", "Website", "Marketing", "Sales", "People", "Awards", "Event day", "StartupStory", "Settings"]);
   assert.deepEqual(WORKSPACES.filter((w) => w.bottom).map((w) => w.id), ["settings"]);
   for (const w of WORKSPACES) assert.ok(w.rail && w.job && w.groups.length, w.id);
 });

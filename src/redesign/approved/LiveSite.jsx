@@ -18,6 +18,7 @@ import "./siteLook.css"; // the new look (Nov 25 2026): light, compact type, the
 import "./siteDark.css"; // only applies with ?theme=dark (src/lib/siteDarkPreview.js)
 import SeasonRail from "./SeasonRail";
 import "./newLook.css";
+import "./polish.css"; // small fixes from the Dec 31 2026 design audit; loaded last
 import { applyNewLook } from "./newLookVals";
 import AttendeeForm from "./AttendeeForm";
 import CouponBox from "./CouponBox";
